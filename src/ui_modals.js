@@ -17,6 +17,7 @@
   var podiumRaf = null;
   var activeChallengeHandle = null;
   var activeTimerId = null;
+  var autoMoveTimerId = null;
   var activeNumericInput = null;
   var checkVerifiedState = {};
 
@@ -40,6 +41,13 @@
     if (activeTimerId) {
       clearInterval(activeTimerId);
       activeTimerId = null;
+    }
+  }
+
+  function clearUiTimers() {
+    if (autoMoveTimerId) {
+      clearTimeout(autoMoveTimerId);
+      autoMoveTimerId = null;
     }
   }
 
@@ -153,7 +161,40 @@
     $('btn-title-review').addEventListener('click', function () { SFX.playClick(); openReviewModal(); });
   }
 
+  function triggerRollDice() {
+    if (!engine) return;
+    var st = engine.getState();
+    var cur = engine.getCurrentPlayer();
+    if (!st || !cur || cur.isAI || st.phase !== 'ready') return;
+    clearUiTimers();
+    engine.rollDice(function () {
+      if (!engine) return;
+      var curNow = engine.getCurrentPlayer();
+      if (curNow && !engine.hasStepModTool(curNow)) {
+        autoMoveTimerId = setTimeout(function () {
+          autoMoveTimerId = null;
+          if (!engine) return;
+          var s = engine.getState();
+          if (s && s.phase === 'rolled') {
+            triggerExecuteMove();
+          }
+        }, 550);
+      }
+    });
+  }
+
+  function triggerExecuteMove() {
+    clearUiTimers();
+    if (!engine) return;
+    var st = engine.getState();
+    var cur = engine.getCurrentPlayer();
+    if (!st || !cur || cur.isAI || st.phase !== 'rolled') return;
+    SFX.playClick();
+    engine.executeMove(handleTileArrival);
+  }
+
   function startSession(config) {
+    clearUiTimers();
     $('screen-title').classList.add('hidden');
     $('screen-game').classList.remove('hidden');
 
@@ -175,6 +216,9 @@
     renderer = new PA.BoardRenderer(canvas, function (tileIdx) {
       SFX.playClick();
       openTileInspector(tileIdx);
+    }, {
+      onCenterRoll: triggerRollDice,
+      onCenterMove: triggerExecuteMove
     });
 
     engine.initGame(config);
@@ -285,20 +329,19 @@
     } else if (st.phase === 'ready') {
       actBox.innerHTML =
         '<div class="turn-banner">Am Zug: <b>' + escapeHtml(cur.name) + '</b> · Feld: <b>' + escapeHtml(tile.name) + '</b></div>' +
-        '<button type="button" id="btn-roll-dice" class="btn btn-primary btn-lg full-w">🎲 Würfeln &amp; Bauen!</button>';
-      $('btn-roll-dice').addEventListener('click', function () {
-        engine.rollDice();
-      });
+        '<button type="button" id="btn-roll-dice" class="btn btn-primary btn-lg full-w">🎲 Würfeln &amp; Bauen! (Leertaste)</button>';
+      $('btn-roll-dice').addEventListener('click', triggerRollDice);
+    } else if (st.phase === 'rolling') {
+      actBox.innerHTML = '<div class="turn-banner">🎲 32-Bit Würfel rollt in der Arena …</div>';
     } else if (st.phase === 'rolled') {
+      var hasToolPause = engine.hasStepModTool(cur);
       actBox.innerHTML =
-        '<div class="turn-banner">Würfel: <b class="dice-num">' + st.lastRoll + '</b> → Zugweite: <b class="mono">' + st.pendingSteps + ' Felder</b></div>' +
+        '<div class="turn-banner">Würfel: <b class="dice-num">' + st.lastRoll + '</b> → Zugweite: <b class="mono">' + st.pendingSteps + ' Felder</b>' +
+        (hasToolPause ? ' <span class="muted-small">(Werkzeug unten nutzbar)</span>' : '') + '</div>' +
         '<button type="button" id="btn-execute-move" class="btn btn-gold btn-lg full-w">▶ ' + st.pendingSteps + ' Felder vorrücken</button>';
-      $('btn-execute-move').addEventListener('click', function () {
-        SFX.playClick();
-        engine.executeMove(handleTileArrival);
-      });
+      $('btn-execute-move').addEventListener('click', triggerExecuteMove);
     } else if (st.phase === 'moving') {
-      actBox.innerHTML = '<div class="turn-banner">🚧 Bauzug rückt vor (' + st.pendingSteps + ' Schritte) …</div>';
+      actBox.innerHTML = '<div class="turn-banner">🎥 BAU-CAM verfolgt Zug (' + st.pendingSteps + ' Schritte) …</div>';
     } else {
       actBox.innerHTML = '<div class="turn-banner">Baustellen-Entscheidung offen …</div>';
     }
@@ -426,12 +469,19 @@
     var ai = engine.getCurrentPlayer();
     if (!ai || !ai.isAI || st.phase === 'ended') return;
 
-    engine.rollDice();
-    setTimeout(function () {
-      engine.executeMove(function (tile, player) {
-        resolveAITile(tile, player);
-      });
-    }, 550);
+    clearUiTimers();
+    engine.rollDice(function () {
+      autoMoveTimerId = setTimeout(function () {
+        autoMoveTimerId = null;
+        if (!engine) return;
+        var curSt = engine.getState();
+        if (curSt && curSt.phase === 'rolled') {
+          engine.executeMove(function (tile, player) {
+            resolveAITile(tile, player);
+          });
+        }
+      }, 520);
+    });
   }
 
   function resolveAITile(tile, ai) {
@@ -1673,6 +1723,8 @@
       this.textContent = m ? '🔇 Ton aus' : '🔊 Ton an';
     });
     $('btn-top-menu').addEventListener('click', function () {
+      clearUiTimers();
+      if (engine && engine.clearPendingTimers) engine.clearPendingTimers();
       closeModal();
       closeOverlayDrawer();
       $('screen-game').classList.add('hidden');
@@ -1682,11 +1734,22 @@
       closeOverlayDrawer();
     });
 
-    // Globale Shortcuts T = Taschenbuch, C = Rechner
+    // Globale Shortcuts T = Taschenbuch, C = Rechner, Leertaste = Würfeln/Vorrücken
     document.addEventListener('keydown', function (e) {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
-      if (e.key === 't' || e.key === 'T') openHandbookModal();
-      if (e.key === 'c' || e.key === 'C') toggleCalculator();
+      if (e.key === 't' || e.key === 'T') { openHandbookModal(); return; }
+      if (e.key === 'c' || e.key === 'C') { toggleCalculator(); return; }
+      if (e.code === 'Space' || e.key === ' ') {
+        if (e.target && e.target.tagName === 'BUTTON') return;
+        var gameVis = $('screen-game') && !$('screen-game').classList.contains('hidden');
+        var noModal = $('modal-backdrop').classList.contains('hidden') && $('drawer-backdrop').classList.contains('hidden');
+        if (gameVis && noModal && engine) {
+          e.preventDefault();
+          var st = engine.getState();
+          if (st && st.phase === 'ready') triggerRollDice();
+          else if (st && st.phase === 'rolled') triggerExecuteMove();
+        }
+      }
     });
 
     window.addEventListener('resize', fitBoardCanvas);
@@ -1703,6 +1766,7 @@
   // Export for automated browser testing hooks
   root.BETONOPOLY_UI = {
     getEngine: function () { return engine; },
+    getRenderer: function () { return renderer; },
     openHandbookModal: openHandbookModal,
     openReviewModal: openReviewModal,
     openTrainingMenu: openTrainingMenu,

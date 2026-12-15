@@ -48,6 +48,16 @@
     }
   }
 
+  function playDiceBounce() {
+    playTone(170, 0.045, 'triangle', 0.055, 0);
+    playTone(290, 0.03, 'square', 0.03, 0.012);
+  }
+
+  function playDiceLand() {
+    playTone(392, 0.055, 'triangle', 0.05, 0);
+    playTone(587.33, 0.09, 'triangle', 0.055, 0.045);
+  }
+
   function playStep() {
     playTone(185, 0.055, 'triangle', 0.05, 0);
   }
@@ -89,6 +99,8 @@
   var SOUND_FX = {
     playClick: playClick,
     playDice: playDice,
+    playDiceBounce: playDiceBounce,
+    playDiceLand: playDiceLand,
     playStep: playStep,
     playSuccess: playSuccess,
     playError: playError,

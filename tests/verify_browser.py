@@ -212,14 +212,36 @@ def run():
         page.click("#btn-close-drawer")
         page.wait_for_timeout(150)
 
-        # Trigger deterministic roll onto Tile 2 (TUHH-Ereignis) to capture TUHH event card + rescue option!
-        page.click("#btn-roll-dice")
-        page.wait_for_timeout(150)
+        # Test manual center toggle (Skyline <-> Zoom-Cam) via real click coordinates
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
+        page.evaluate("""() => {
+            const c = document.getElementById('board-canvas');
+            const rect = c.getBoundingClientRect();
+            const r = window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle;
+            const cx = rect.left + ((r.x + r.w / 2) / c.width) * rect.width;
+            const cy = rect.top + ((r.y + r.h / 2) / c.height) * rect.height;
+            c.dispatchEvent(new MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+        }""")
+        page.wait_for_timeout(120)
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "cam"
+        page.evaluate("""() => {
+            const c = document.getElementById('board-canvas');
+            const rect = c.getBoundingClientRect();
+            const r = window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle;
+            const cx = rect.left + ((r.x + r.w / 2) / c.width) * rect.width;
+            const cy = rect.top + ((r.y + r.h / 2) / c.height) * rect.height;
+            c.dispatchEvent(new MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+        }""")
+        page.wait_for_timeout(120)
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
+
+        # Seed Player 0 without step-mod tool so Smart Auto-Lauf runs onto Tile 2 (TUHH-Ereignis)
         page.evaluate("""() => {
             const eng = window.BETONOPOLY_UI.getEngine();
             const st = eng.getState();
-            st.pendingSteps = 2;
+            st.nextForcedRoll = 2;
             const p = eng.getCurrentPlayer();
+            p.tools = ['spickzettel'];
             st.sites[1].ownerId = 0; st.sites[1].level = 3;
             st.sites[3].ownerId = 0; st.sites[3].level = 2;
             p.stats.answered = 6; p.stats.correct = 5;
@@ -232,8 +254,20 @@ def run():
                 st.tuhhDeck.push(c);
             }
         }""")
-        page.click("#btn-execute-move")
-        page.wait_for_timeout(750)
+        page.click("#btn-roll-dice")
+        page.wait_for_timeout(320)
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().phase") == "rolling"
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "dice"
+        page.screenshot(path=f"{ARTIFACT_DIR}/11_dice_animation.png")
+
+        # Wait for Smart Auto-Lauf to start moving and verify 2.4x Zoom Follow-Cam
+        page.wait_for_function("() => window.BETONOPOLY_UI.getEngine().getState().phase === 'moving'", timeout=3000)
+        page.wait_for_timeout(180)
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "cam"
+        page.screenshot(path=f"{ARTIFACT_DIR}/12_zoom_follow_cam.png")
+
+        # Wait for Tile 2 arrival modal
+        page.wait_for_selector("#modal-backdrop:not(.hidden)", timeout=3000)
         assert page.locator("#modal-backdrop").is_visible()
         page.screenshot(path=f"{ARTIFACT_DIR}/03_tuhh_event_card.png")
         if page.locator("#btn-ev-rescue").is_visible():
@@ -266,7 +300,7 @@ def run():
         assert_katex_clean(page, "#modal-body")
         page.screenshot(path=f"{ARTIFACT_DIR}/08_victory_debriefing.png")
 
-        # Test 1440x900 viewport, skip-intro persistence & Solo vs AI mode
+        # Test 1440x900 viewport, skip-intro persistence, tool-pause, Spacebar & Solo vs AI mode
         page.set_viewport_size({"width": 1440, "height": 900})
         page.click("#btn-vic-menu")
         page.wait_for_timeout(200)
@@ -278,12 +312,24 @@ def run():
 
         page.click('input[name="game-mode"][value="ai"]')
         page.click("#btn-start-game")
-        page.wait_for_timeout(350)
+        page.wait_for_timeout(300)
         assert not page.locator("#btn-guide-go").is_visible(), "Quick-Start Guide should stay skipped when checkbox is set!"
-        page.click("#btn-roll-dice")
-        page.wait_for_timeout(150)
-        page.click("#btn-execute-move")
-        page.wait_for_timeout(1400)
+
+        # Test tool-pause + Spacebar trigger: give human Player 0 feinvermessung tool
+        page.evaluate("""() => {
+            const eng = window.BETONOPOLY_UI.getEngine();
+            eng.getCurrentPlayer().tools = ['feinvermessung'];
+            eng.getState().nextForcedRoll = 3;
+            window.BETONOPOLY_UI.getRenderer();
+        }""")
+        page.keyboard.press("Space")
+        page.wait_for_function("() => window.BETONOPOLY_UI.getEngine().getState().phase === 'rolled'", timeout=2500)
+        page.wait_for_timeout(700)
+        # Because player has feinvermessung, Smart Auto-Lauf must stay paused in 'rolled'
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().phase") == "rolled", "Expected tool-pause to keep phase == 'rolled'"
+        assert page.locator("#btn-execute-move").is_visible()
+        page.keyboard.press("Space")
+        page.wait_for_timeout(1600)
 
         # Clear skip flag and verify Solo-Bauleiter opens Quick-Start Guide again
         page.evaluate("localStorage.removeItem('betonopoly_skip_intro')")

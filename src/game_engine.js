@@ -26,6 +26,15 @@
     hooks = hooks || {};
     var CB = root.CONTENT_BANK;
     var state = null;
+    var rollTimerId = null;
+    var stepTimerId = null;
+    var arriveTimerId = null;
+
+    function clearPendingTimers() {
+      if (rollTimerId) { clearTimeout(rollTimerId); rollTimerId = null; }
+      if (stepTimerId) { clearTimeout(stepTimerId); stepTimerId = null; }
+      if (arriveTimerId) { clearTimeout(arriveTimerId); arriveTimerId = null; }
+    }
 
     function emit(ev, payload) {
       if (hooks.onUpdate) hooks.onUpdate(state, ev, payload);
@@ -38,6 +47,7 @@
     }
 
     function initGame(config) {
+      clearPendingTimers();
       config = config || {};
       var mode = config.mode || 'hotseat'; // 'hotseat' | 'ai' | 'solo'
       var maxRounds = config.maxRounds || 8;
@@ -92,9 +102,13 @@
         aiLevel: aiLevel,
         players: players,
         currentPlayerIdx: 0,
-        phase: 'ready', // 'ready' | 'rolled' | 'moving' | 'action' | 'ended'
+        phase: 'ready', // 'ready' | 'rolling' | 'rolled' | 'moving' | 'action' | 'ended'
         lastRoll: null,
         pendingSteps: 0,
+        diceAnim: null,
+        moveAnim: null,
+        arrivalFocusUntil: 0,
+        nextForcedRoll: null,
         sites: sites,
         richtfestPot: 100000,
         tuhhDeck: shuffle(CB.TUHH_EVENTS),
@@ -235,7 +249,11 @@
       return state.tuhhDeck.pop();
     }
 
-    function rollDice() {
+    function hasStepModTool(player) {
+      return !!(player && !player.isAI && (player.tools.indexOf('feinvermessung') !== -1 || player.tools.indexOf('schnellbeton') !== -1));
+    }
+
+    function rollDice(onLanded) {
       if (!state || state.phase !== 'ready') return null;
       var p = getCurrentPlayer();
       if (p.skipTurns > 0) {
@@ -244,13 +262,39 @@
         endTurn();
         return null;
       }
-      var d = Math.floor(Math.random() * 6) + 1;
+      clearPendingTimers();
+      var d = (state.nextForcedRoll >= 1 && state.nextForcedRoll <= 6)
+        ? state.nextForcedRoll
+        : (Math.floor(Math.random() * 6) + 1);
+      state.nextForcedRoll = null;
+      state.phase = 'rolling';
       state.lastRoll = d;
       state.pendingSteps = d;
-      state.phase = 'rolled';
+      state.moveAnim = null;
+      state.diceAnim = {
+        active: true,
+        startTime: Date.now(),
+        durationMs: 800,
+        finalValue: d,
+        landedAt: 0
+      };
       if (root.SOUND_FX) root.SOUND_FX.playDice();
-      log(p.name + ' würfelt eine ' + d + '!', 'info');
-      emit('rolled', { roll: d });
+      emit('rolling', { roll: d });
+
+      rollTimerId = setTimeout(function () {
+        rollTimerId = null;
+        if (!state || state.phase !== 'rolling') return;
+        if (state.diceAnim) {
+          state.diceAnim.active = false;
+          state.diceAnim.landedAt = Date.now();
+        }
+        state.phase = 'rolled';
+        if (root.SOUND_FX && root.SOUND_FX.playDiceLand) root.SOUND_FX.playDiceLand();
+        log(p.name + ' würfelt eine ' + d + '!', 'info');
+        emit('rolled', { roll: d });
+        if (typeof onLanded === 'function') onLanded(d, p);
+      }, 800);
+
       return d;
     }
 
@@ -267,17 +311,35 @@
 
     function executeMove(onArrive) {
       if (!state || state.phase !== 'rolled') return;
+      if (stepTimerId) { clearTimeout(stepTimerId); stepTimerId = null; }
+      if (arriveTimerId) { clearTimeout(arriveTimerId); arriveTimerId = null; }
+
       var p = getCurrentPlayer();
       var steps = state.pendingSteps;
+      var totalTiles = CB.BOARD_TILES.length;
+      var targetIdx = (p.pos + steps) % totalTiles;
+      var stepDur = 210;
       state.phase = 'moving';
       emit('moving');
 
       var done = 0;
       function stepOnce() {
-        if (!state || state.phase === 'ended') return;
+        stepTimerId = null;
+        if (!state || state.phase !== 'moving') return;
         done++;
         var prev = p.pos;
-        p.pos = (p.pos + 1) % CB.BOARD_TILES.length;
+        var next = (p.pos + 1) % totalTiles;
+        p.pos = next;
+        state.moveAnim = {
+          playerId: p.id,
+          fromIdx: prev,
+          toIdx: next,
+          startTime: Date.now(),
+          durationMs: stepDur,
+          stepNum: done,
+          totalSteps: steps,
+          targetIdx: targetIdx
+        };
         if (root.SOUND_FX) root.SOUND_FX.playStep();
 
         if (p.pos === 0 && done < steps) {
@@ -288,14 +350,20 @@
         emit('step');
 
         if (done < steps) {
-          setTimeout(stepOnce, 145);
+          stepTimerId = setTimeout(stepOnce, stepDur);
         } else {
-          state.phase = 'action';
-          emit('arrived', { tileIdx: p.pos });
-          if (onArrive) onArrive(CB.BOARD_TILES[p.pos], p);
+          arriveTimerId = setTimeout(function () {
+            arriveTimerId = null;
+            if (!state || state.phase === 'ended') return;
+            state.moveAnim = null;
+            state.arrivalFocusUntil = Date.now() + 900;
+            state.phase = 'action';
+            emit('arrived', { tileIdx: p.pos });
+            if (onArrive) onArrive(CB.BOARD_TILES[p.pos], p);
+          }, stepDur + 260);
         }
       }
-      setTimeout(stepOnce, 110);
+      stepTimerId = setTimeout(stepOnce, 40);
     }
 
     function moveByOffset(player, offset, allowPassGo) {
@@ -334,7 +402,11 @@
 
     function finishGame(reason) {
       if (state.phase === 'ended') return;
+      clearPendingTimers();
       state.phase = 'ended';
+      state.diceAnim = null;
+      state.moveAnim = null;
+      state.arrivalFocusUntil = 0;
 
       var rankings = state.players.map(function (p) {
         var nw = calcNetWorth(p);
@@ -381,6 +453,7 @@
 
     function endTurn() {
       if (!state || state.phase === 'ended') return;
+      clearPendingTimers();
       if (checkInstantWin()) return;
 
       state.currentPlayerIdx++;
@@ -395,6 +468,9 @@
       state.phase = 'ready';
       state.lastRoll = null;
       state.pendingSteps = 0;
+      state.diceAnim = null;
+      state.moveAnim = null;
+      state.arrivalFocusUntil = 0;
       emit('turn_changed');
     }
 
@@ -405,6 +481,8 @@
       getCurrentPlayer: getCurrentPlayer,
       countCompletedStage3: countCompletedStage3,
       hasDistrictMonopoly: hasDistrictMonopoly,
+      hasStepModTool: hasStepModTool,
+      clearPendingTimers: clearPendingTimers,
       calcNetWorth: calcNetWorth,
       adjustBudget: adjustBudget,
       giveTool: giveTool,
