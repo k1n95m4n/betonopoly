@@ -11,18 +11,27 @@
 
   /**
    * Erzeugt und steuert eine der 5 interaktiven 32-Bit Canvas-Challenges in einem Container.
-   * @param {HTMLElement} container
-   * @param {string} challengeType
-   * @param {object} scenario
-   * @param {object} opts { spickzettelActive: boolean, learningMode: boolean, onResult: fn }
    */
   function mountInteractiveChallenge(container, challengeType, scenario, opts) {
     opts = opts || {};
     var EC2 = root.EC2_ENGINE;
+    var MR = root.MATH_RENDER;
     var destroyed = false;
     var damageMode = false;
     var damageTick = 0;
     var rafId = null;
+
+    function rt(str) {
+      return MR ? MR.renderRichText(str) : String(str || '');
+    }
+
+    function drawMath(ctx, txt, x, y, fontStr) {
+      if (MR && MR.drawMathCanvas) {
+        MR.drawMathCanvas(ctx, txt, x, y, { font: fontStr || ctx.font, align: ctx.textAlign });
+      } else {
+        ctx.fillText(txt, x, y);
+      }
+    }
 
     container.innerHTML = '';
 
@@ -53,7 +62,7 @@
     ctx.imageSmoothingEnabled = false;
 
     function showHint(text) {
-      hintBox.textContent = '💡 Hinweis: ' + text;
+      hintBox.innerHTML = '💡 Hinweis: ' + rt(text);
       hintBox.classList.remove('hidden');
     }
 
@@ -78,7 +87,7 @@
       var expectedFbd = EC2.calcFbd(scenario.fck, expectedBond.good, 16);
 
       state = {
-        selectedZone: null, // 'good' | 'moderate'
+        selectedZone: null,
         fbdVal: 2.80
       };
 
@@ -86,12 +95,12 @@
         '<div class="ctrl-group">' +
           '<label>1. Verbundbereich des Stabes wählen (oder im Querschnitt anklicken):</label>' +
           '<div class="seg-btns">' +
-            '<button type="button" class="seg-btn" data-zone="good">Guter Verbund (η₁ = 1,0)</button>' +
-            '<button type="button" class="seg-btn" data-zone="moderate">Mäßiger Verbund (η₁ = 0,7)</button>' +
+            '<button type="button" class="seg-btn" data-zone="good">' + rt('Guter Verbund ($\\eta_1 = 1{,}0$)') + '</button>' +
+            '<button type="button" class="seg-btn" data-zone="moderate">' + rt('Mäßiger Verbund ($\\eta_1 = 0{,}7$)') + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="ctrl-group">' +
-          '<label>2. Bemessungswert f<sub>bd</sub> einstellen (' + scenario.concrete + '): <strong id="ch-fbd-val" class="mono">2,80 N/mm²</strong></label>' +
+          '<label>2. Bemessungswert ' + rt('$f_{bd}$') + ' einstellen (' + scenario.concrete + '): <strong id="ch-fbd-val" class="mono">2,80 N/mm²</strong></label>' +
           '<input type="range" id="ch-fbd-range" min="1.50" max="4.50" step="0.01" value="2.80" />' +
         '</div>';
 
@@ -129,24 +138,21 @@
         }
       });
 
-      drawFrame = function (tick) {
+      drawFrame = function () {
         var w = canvas.width;
         var h = canvas.height;
         ctx.fillStyle = '#090E17';
         ctx.fillRect(0, 0, w, h);
 
-        // Querschnitt rechts/mitte
         var secX = 180;
         var secY = 34;
         var secW = 210;
         var secH = 182;
         var mmToPx = secH / scenario.hMm;
 
-        // Gute / Mäßige Zonen
         var modTopMm = scenario.hMm <= 300 ? 0 : (scenario.hMm <= 600 ? (scenario.hMm - 300) : 300);
         var modPx = modTopMm * mmToPx;
 
-        // Betonhintergrund + Körnung
         ctx.fillStyle = '#1E293B';
         ctx.fillRect(secX, secY, secW, secH);
 
@@ -157,7 +163,6 @@
         ctx.fillStyle = state.selectedZone === 'good' ? 'rgba(46, 196, 182, 0.32)' : 'rgba(46, 196, 182, 0.14)';
         ctx.fillRect(secX, secY + modPx, secW, secH - modPx);
 
-        // Umriss + Trennlinie
         ctx.strokeStyle = '#64748B';
         ctx.lineWidth = 2;
         ctx.strokeRect(secX, secY, secW, secH);
@@ -171,7 +176,6 @@
           ctx.setLineDash([]);
         }
 
-        // Bewehrungsstab
         var barY = secY + secH - scenario.barDistFromBottomMm * mmToPx;
         var barX = secX + secW / 2;
         var slipOff = damageMode ? Math.sin(damageTick * 0.25) * 4 : 0;
@@ -180,7 +184,6 @@
         ctx.fillStyle = '#FCA5A5';
         ctx.fillRect(barX - 7 + slipOff, barY - 7, 6, 6);
 
-        // Schadensbild: Setzungstasche unter dem Stab bei Fehler
         if (damageMode) {
           ctx.fillStyle = '#38BDF8';
           ctx.fillRect(barX - 12, barY + 11, 24, 6);
@@ -190,7 +193,6 @@
           ctx.fillText('SETZUNGSLUNKER / SCHLUPF!', barX, barY + 30);
         }
 
-        // Betonierrichtung links
         ctx.fillStyle = '#94A3B8';
         ctx.font = 'bold 11px Consolas, monospace';
         ctx.textAlign = 'left';
@@ -200,10 +202,10 @@
         ctx.fillRect(58, 122, 6, 54);
         ctx.fillRect(50, 128, 22, 5);
 
-        // Maße rechts (sauber getrennt ohne Überlappung)
         ctx.textAlign = 'left';
         ctx.fillStyle = '#CBD5E1';
-        ctx.font = 'bold 12px Consolas, monospace';
+        var infoFont = 'bold 12px Consolas, monospace';
+        ctx.font = infoFont;
         ctx.fillText('Beton: ' + scenario.concrete, 412, 54);
         ctx.fillText('Höhe h = ' + scenario.hMm + ' mm', 412, 76);
         ctx.fillText('Stab y = ' + scenario.barDistFromBottomMm + ' mm', 412, 98);
@@ -216,7 +218,7 @@
 
         if (opts.spickzettelActive) {
           ctx.fillStyle = '#FACC15';
-          ctx.fillText('Ziel f_bd ≈ ' + expectedFbd.toFixed(2), 412, 192);
+          drawMath(ctx, 'Ziel f_bd ≈ ' + expectedFbd.toFixed(2), 412, 192, infoFont);
         }
       };
 
@@ -229,13 +231,13 @@
         if (zoneOk && fbdOk) {
           return {
             ok: true,
-            feedback: 'Perfekt! ' + expectedBond.label + ', f_bd = ' + expectedFbd.toFixed(2).replace('.', ',') + ' N/mm². ' + expectedBond.reason
+            feedback: 'Perfekt! ' + expectedBond.label + ', $f_{bd} = ' + expectedFbd.toFixed(2).replace('.', ',') + '\\text{ N/mm}^2$. ' + expectedBond.reason
           };
         }
         damageMode = true;
         return {
           ok: false,
-          feedback: 'Verbundfehler! Richtig ist: ' + expectedBond.label + ' mit f_bd = ' + expectedFbd.toFixed(2).replace('.', ',') + ' N/mm². ' + expectedBond.reason
+          feedback: 'Verbundfehler! Richtig ist: ' + expectedBond.label + ' mit $f_{bd} = ' + expectedFbd.toFixed(2).replace('.', ',') + '\\text{ N/mm}^2$. ' + expectedBond.reason
         };
       };
     }
@@ -264,17 +266,17 @@
 
       controls.innerHTML =
         '<div class="ctrl-group">' +
-          '<label>1. Verankerungsform wählen (' + (scenario.isTension ? 'ZUGSTAB' : 'DRUCKSTAB') + ', Ø ' + scenario.dia + '):</label>' +
+          '<label>1. Verankerungsform wählen (' + (scenario.isTension ? 'ZUGSTAB' : 'DRUCKSTAB') + ', ' + rt('$\\varnothing\\,' + scenario.dia + '$') + '):</label>' +
           '<div class="seg-btns">' +
-            '<button type="button" class="seg-btn active" data-form="straight">Gerade (α₁=1,0)</button>' +
+            '<button type="button" class="seg-btn active" data-form="straight">' + rt('Gerade ($\\alpha_1 = 1{,}0$)') + '</button>' +
             '<button type="button" class="seg-btn" data-form="hook90">Winkelhaken 90°</button>' +
             '<button type="button" class="seg-btn" data-form="hook150">Haken 150°</button>' +
             '<button type="button" class="seg-btn" data-form="loop">Schlaufe</button>' +
           '</div>' +
         '</div>' +
         '<div class="ctrl-group row-split">' +
-          '<label class="chk-lbl"><input type="checkbox" id="ch-direct-sup" /> Direkte Auflagerung (α₅ = 2/3) ansetzen</label>' +
-          '<label>2. Länge l<sub>bd</sub>: <strong id="ch-lbd-val" class="mono">450 mm</strong></label>' +
+          '<label class="chk-lbl"><input type="checkbox" id="ch-direct-sup" /> ' + rt('Direkte Auflagerung ($\\alpha_5 = \\frac{2}{3}$) ansetzen') + '</label>' +
+          '<label>2. Länge ' + rt('$l_{bd}$') + ': <strong id="ch-lbd-val" class="mono">450 mm</strong></label>' +
         '</div>' +
         '<div class="ctrl-group">' +
           '<input type="range" id="ch-lbd-range" min="120" max="1150" step="5" value="450" />' +
@@ -305,7 +307,6 @@
         ctx.fillStyle = '#090E17';
         ctx.fillRect(0, 0, w, h);
 
-        // Balken + Endauflager
         ctx.fillStyle = '#1E293B';
         ctx.fillRect(40, 46, 380, 120);
         ctx.fillStyle = '#334155';
@@ -314,7 +315,6 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(40, 46, 380, 120);
 
-        // Auflagerlinie
         ctx.strokeStyle = '#FACC15';
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -323,7 +323,6 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Bewehrungsstab
         var barY = 144;
         var pxLen = Math.round((state.lengthMm / 1150) * 185);
         var startX = 48;
@@ -345,7 +344,6 @@
         }
         ctx.stroke();
 
-        // Schadensbild: Absprengung oder Herausziehen
         if (damageMode) {
           ctx.strokeStyle = '#EF4444';
           ctx.lineWidth = 2;
@@ -357,20 +355,21 @@
           ctx.stroke();
           ctx.fillStyle = '#EF4444';
           ctx.font = 'bold 11px Consolas, monospace';
-          ctx.fillText(!scenario.isTension && state.form !== 'straight' ? 'BETONABDECKUNG ABGESPRENGT!' : 'VERANKERUNGSBRUCH!', 180, 32);
+          ctx.textAlign = 'center';
+          ctx.fillText(!scenario.isTension && state.form !== 'straight' ? 'BETONABDECKUNG ABGESPRENGT!' : 'VERANKERUNGSBRUCH!', 215, 32);
         }
 
-        // Info rechts
         ctx.textAlign = 'left';
         ctx.fillStyle = '#CBD5E1';
-        ctx.font = 'bold 12px Consolas, monospace';
+        var infoFont = 'bold 12px Consolas, monospace';
+        ctx.font = infoFont;
         ctx.fillText('Beton: ' + scenario.concrete, 434, 60);
         ctx.fillText('Stab: Ø ' + scenario.dia + ' mm', 434, 80);
         ctx.fillText(scenario.isTension ? 'Beanspr.: ZUG' : 'Beanspr.: DRUCK', 434, 100);
-        ctx.fillText('c_d = ' + scenario.cdMm + ' mm', 434, 120);
+        drawMath(ctx, 'c_d = ' + scenario.cdMm + ' mm', 434, 120, infoFont);
         ctx.fillText('Verbund: ' + (scenario.isGoodBond ? 'gut' : 'mäßig'), 434, 140);
         ctx.fillStyle = '#FACC15';
-        ctx.fillText('l_bd = ' + state.lengthMm + ' mm', 434, 170);
+        drawMath(ctx, 'l_bd = ' + state.lengthMm + ' mm', 434, 170, infoFont);
         if (opts.spickzettelActive) {
           ctx.fillStyle = '#34D399';
           ctx.fillText('Ziel ≈ ' + Math.round(targetRes.lbd) + ' mm', 434, 195);
@@ -396,19 +395,19 @@
         }
         if (scenario.requiredForm === 'loop' && state.form !== 'loop') {
           damageMode = true;
-          return { ok: false, feedback: 'Hier ist die Schlaufenverankerung (α₁ = 0,5 bei D ≥ 15 Ø, c_d > 3 Ø) gefordert!' };
+          return { ok: false, feedback: 'Hier ist die Schlaufenverankerung ($\\alpha_1 = 0{,}5$ bei $D \\ge 15\\,\\varnothing$, $c_d > 3\\,\\varnothing$) gefordert!' };
         }
         if (scenario.allowAnyBentTension && state.form === 'straight') {
           damageMode = true;
-          return { ok: false, feedback: 'Gerade Verankerung passt hier nicht platzsparend – wähle Winkelhaken, Haken oder Schlaufe (α₁ = 0,7)!' };
+          return { ok: false, feedback: 'Gerade Verankerung passt hier nicht platzsparend – wähle Winkelhaken, Haken oder Schlaufe ($\\alpha_1 = 0{,}7$)!' };
         }
         if (scenario.isDirectSupport && !state.directSupport) {
           damageMode = true;
-          return { ok: false, feedback: 'Direkte Auflagerung vergessen! Bei direkter Lagerung darf α₅ = 2/3 angesetzt werden (Skript S. 166).' };
+          return { ok: false, feedback: 'Direkte Auflagerung vergessen! Bei direkter Lagerung darf $\\alpha_5 = \\frac{2}{3}$ angesetzt werden (Skript S. 166).' };
         }
         if (!scenario.isDirectSupport && state.directSupport) {
           damageMode = true;
-          return { ok: false, feedback: 'Hier liegt KEINE direkte Auflagerung vor – α₅ = 2/3 wäre unsicher/unzulässig!' };
+          return { ok: false, feedback: 'Hier liegt KEINE direkte Auflagerung vor – $\\alpha_5 = \\frac{2}{3}$ wäre unsicher/unzulässig!' };
         }
 
         var minAllowed = Math.max(targetRes.lbMin, targetRes.lbd * 0.93);
@@ -417,18 +416,18 @@
           damageMode = true;
           return {
             ok: false,
-            feedback: 'Zu kurz! Mit ' + state.lengthMm + ' mm versagt der Verbund. Erforderlich: l_bd = ' + Math.round(targetRes.lbd) + ' mm (l_b,min = ' + Math.round(targetRes.lbMin) + ' mm).'
+            feedback: 'Zu kurz! Mit $' + state.lengthMm + '\\text{ mm}$ versagt der Verbund. Erforderlich: $l_{bd} = ' + Math.round(targetRes.lbd) + '\\text{ mm}$ ($l_{b,\\min} = ' + Math.round(targetRes.lbMin) + '\\text{ mm}$).'
           };
         }
         if (state.lengthMm > maxAllowed) {
           return {
             ok: false,
-            feedback: 'Statisch zwar sicher, aber stark unwirtschaftlich! Sollwert ist l_bd ≈ ' + Math.round(targetRes.lbd) + ' mm (deine Wahl: ' + state.lengthMm + ' mm).'
+            feedback: 'Statisch zwar sicher, aber stark unwirtschaftlich! Sollwert ist $l_{bd} \\approx ' + Math.round(targetRes.lbd) + '\\text{ mm}$ (deine Wahl: $' + state.lengthMm + '\\text{ mm}$).'
           };
         }
         return {
           ok: true,
-          feedback: 'Normgerecht & wirtschaftlich verankert! l_b,rqd = ' + Math.round(targetRes.lbRqd) + ' mm → l_bd = ' + Math.round(targetRes.lbd) + ' mm (l_b,min = ' + Math.round(targetRes.lbMin) + ' mm).'
+          feedback: 'Normgerecht & wirtschaftlich verankert! $l_{b,\\mathrm{rqd}} = ' + Math.round(targetRes.lbRqd) + '\\text{ mm} \\Rightarrow l_{bd} = ' + Math.round(targetRes.lbd) + '\\text{ mm}$ ($l_{b,\\min} = ' + Math.round(targetRes.lbMin) + '\\text{ mm}$).'
         };
       };
     }
@@ -455,7 +454,7 @@
 
       controls.innerHTML =
         '<div class="ctrl-group">' +
-          '<label>1. Versatzmaß a<sub>l</sub> einstellen: <strong id="ch-al-val" class="mono">200 mm</strong></label>' +
+          '<label>1. Versatzmaß ' + rt('$a_l$') + ' einstellen: <strong id="ch-al-val" class="mono">200 mm</strong></label>' +
           '<input type="range" id="ch-al-range" min="0" max="800" step="10" value="200" />' +
         '</div>' +
         '<div class="ctrl-group row-split">' +
@@ -467,7 +466,7 @@
               '<option value="100">100 % durchlaufend</option>' +
             '</select>' +
           '</div>' +
-          '<div><label>3. Endauflager-Zugkraft F<sub>sd</sub> [kN]:</label>' +
+          '<div><label>3. Endauflager-Zugkraft ' + rt('$F_{sd}$') + ' [kN]:</label>' +
             '<input type="number" id="ch-fsd-inp" step="0.5" value="' + Math.round(targetShift.fsdKn) + '" />' +
           '</div>' +
         '</div>';
@@ -491,14 +490,12 @@
         ctx.fillStyle = '#090E17';
         ctx.fillRect(0, 0, w, h);
 
-        // Balkenansicht
         ctx.fillStyle = '#1E293B';
         ctx.fillRect(36, 26, 360, 74);
         ctx.strokeStyle = '#64748B';
         ctx.lineWidth = 2;
         ctx.strokeRect(36, 26, 360, 74);
 
-        // Fachwerkstreben im Balken
         ctx.strokeStyle = '#34D399';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -509,7 +506,6 @@
         }
         ctx.stroke();
 
-        // Durchlaufende Stäbe unten
         ctx.strokeStyle = state.supportSharePct >= 25 ? '#FACC15' : '#EF4444';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -522,7 +518,6 @@
         }
         ctx.stroke();
 
-        // M/z Diagramm + verschobene F_s Linie
         var baseLineY = 122;
         var maxDepth = 88;
         ctx.strokeStyle = '#64748B';
@@ -531,7 +526,6 @@
         ctx.lineTo(386, baseLineY);
         ctx.stroke();
 
-        // M/z Parabel
         ctx.strokeStyle = '#38BDF8';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -543,7 +537,6 @@
         }
         ctx.stroke();
 
-        // Verschobene F_s Linie (Versatzmaß a_l)
         var shiftPx = Math.round((state.alMm / 800) * 60);
         ctx.strokeStyle = '#FACC15';
         ctx.lineWidth = 2.5;
@@ -566,23 +559,26 @@
           ctx.stroke();
           ctx.fillStyle = '#EF4444';
           ctx.font = 'bold 11px Consolas, monospace';
-          ctx.fillText('SCHUB-BIEGERISS AM AUFLAGER!', 90, 224);
+          ctx.textAlign = 'center';
+          ctx.fillText('SCHUB-BIEGERISS AM AUFLAGER!', 215, 224);
         }
 
+        ctx.textAlign = 'left';
         ctx.fillStyle = '#CBD5E1';
-        ctx.font = '11px Consolas, monospace';
+        var infoFont = 'bold 12px Consolas, monospace';
+        ctx.font = infoFont;
         ctx.fillText(scenario.isSlab ? 'Bauteil: PLATTE' : 'Bauteil: BALKEN', 415, 50);
         ctx.fillText('z = ' + scenario.zMm + ' mm', 415, 72);
         ctx.fillText('d = ' + scenario.dMm + ' mm', 415, 92);
         ctx.fillText('cot θ = ' + scenario.cotTheta.toFixed(1), 415, 112);
-        ctx.fillText('V_Ed = ' + scenario.vEdKn + ' kN', 415, 132);
+        drawMath(ctx, 'V_Ed = ' + scenario.vEdKn + ' kN', 415, 132, infoFont);
         ctx.fillStyle = '#38BDF8';
-        ctx.fillText('— M_Ed / z', 415, 162);
+        drawMath(ctx, '— M_Ed / z', 415, 162, infoFont);
         ctx.fillStyle = '#FACC15';
-        ctx.fillText('— F_s (a_l=' + state.alMm + ')', 415, 182);
+        drawMath(ctx, '— F_s (a_l=' + state.alMm + ')', 415, 182, infoFont);
         if (opts.spickzettelActive) {
           ctx.fillStyle = '#34D399';
-          ctx.fillText('Ziel a_l=' + Math.round(targetShift.alMm) + ', F_sd=' + round1(targetShift.fsdKn), 415, 206);
+          drawMath(ctx, 'Ziel a_l=' + Math.round(targetShift.alMm) + ', F_sd=' + round1(targetShift.fsdKn), 415, 206, infoFont);
         }
       };
 
@@ -593,14 +589,14 @@
         if (alOk && shareOk && fsdOk) {
           return {
             ok: true,
-            feedback: 'Saubere Zugkraftdeckung! a_l = ' + Math.round(targetShift.alMm) + ' mm, F_sd = ' + round1(targetShift.fsdKn) + ' kN (≥ 0,5·V_Ed = ' + round1(targetShift.fsdMinKn) + ' kN) und ≥ 25 % zum Auflager.'
+            feedback: 'Saubere Zugkraftdeckung! $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$, $F_{sd} = ' + round1(targetShift.fsdKn) + '\\text{ kN}$ ($\\ge 0{,}5 \\cdot V_{Ed} = ' + round1(targetShift.fsdMinKn) + '\\text{ kN}$) und $\\ge 25\\,\\%$ zum Auflager.'
           };
         }
         damageMode = true;
         var reasons = [];
-        if (!alOk) reasons.push('Versatzmaß a_l = ' + Math.round(targetShift.alMm) + ' mm');
-        if (!shareOk) reasons.push('mind. 25 % der Feldbewehrung bis Auflager führen');
-        if (!fsdOk) reasons.push('F_sd = ' + round1(targetShift.fsdKn) + ' kN');
+        if (!alOk) reasons.push('Versatzmaß $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$');
+        if (!shareOk) reasons.push('mind. $25\\,\\%$ der Feldbewehrung bis Auflager führen');
+        if (!fsdOk) reasons.push('$F_{sd} = ' + round1(targetShift.fsdKn) + '\\text{ kN}$');
         return {
           ok: false,
           feedback: 'Zugkraftdeckung unzureichend! Gefordert: ' + reasons.join(' · ') + '.'
@@ -623,7 +619,7 @@
       });
 
       state = {
-        staggered: true, // true = 25% (<=33%), false = 100% (>33%)
+        staggered: true,
         alpha6: targetL0Res.alpha6,
         l0Mm: 700,
         transverseSteel: false,
@@ -638,7 +634,7 @@
               '<option value="100">Unversetzt (100 % je Schnitt &gt; 33 %)</option>' +
             '</select>' +
           '</div>' +
-          '<div><label>2. Beiwert α₆ (Tab. 6-10):</label>' +
+          '<div><label>2. Beiwert ' + rt('$\\alpha_6$') + ' (Tab. 6-10):</label>' +
             '<select id="ch-a6-sel">' +
               '<option value="1.0">1,0</option>' +
               '<option value="1.2">1,2</option>' +
@@ -648,12 +644,12 @@
           '</div>' +
         '</div>' +
         '<div class="ctrl-group">' +
-          '<label>3. Übergreifungslänge l<sub>0</sub>: <strong id="ch-l0-val" class="mono">700 mm</strong></label>' +
+          '<label>3. Übergreifungslänge ' + rt('$l_0$') + ': <strong id="ch-l0-val" class="mono">700 mm</strong></label>' +
           '<input type="range" id="ch-l0-range" min="200" max="1650" step="5" value="700" />' +
         '</div>' +
         '<div class="ctrl-group row-split">' +
-          '<label class="chk-lbl"><input type="checkbox" id="ch-trans-st" /> Querbewehrung ΣA<sub>st</sub> ≥ 1,0 A<sub>s</sub> vorsehen</label>' +
-          '<label class="chk-lbl"><input type="checkbox" id="ch-outer-st" /> Druckstoß-Zusatzstäbe (4 Ø außerhalb)</label>' +
+          '<label class="chk-lbl"><input type="checkbox" id="ch-trans-st" /> ' + rt('Querbewehrung $\\Sigma A_{st} \\ge 1{,}0\\,A_s$ vorsehen') + '</label>' +
+          '<label class="chk-lbl"><input type="checkbox" id="ch-outer-st" /> ' + rt('Druckstoß-Zusatzstäbe ($4\\,\\varnothing$ außerhalb)') + '</label>' +
         '</div>';
 
       controls.querySelector('#ch-stagger-sel').addEventListener('change', function () {
@@ -690,7 +686,6 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(24, 24, 380, 200);
 
-        // 4 Bewehrungsstäbe in Draufsicht
         var lapPx = Math.round((state.l0Mm / 1650) * 140);
         for (var b = 0; b < 4; b++) {
           var by = 58 + b * 40;
@@ -711,7 +706,6 @@
           ctx.lineTo(392, by + 7);
           ctx.stroke();
 
-          // Querbewehrung im Stoßbereich
           if (state.transverseSteel) {
             ctx.strokeStyle = '#34D399';
             ctx.lineWidth = 2;
@@ -743,19 +737,22 @@
           ctx.stroke();
           ctx.fillStyle = '#EF4444';
           ctx.font = 'bold 11px Consolas, monospace';
-          ctx.fillText('LÄNGS-SPALTRISS IM STOSS!', 120, 214);
+          ctx.textAlign = 'center';
+          ctx.fillText('LÄNGS-SPALTRISS IM STOSS!', 210, 214);
         }
 
+        ctx.textAlign = 'left';
         ctx.fillStyle = '#CBD5E1';
-        ctx.font = '11px Consolas, monospace';
+        var infoFont = 'bold 12px Consolas, monospace';
+        ctx.font = infoFont;
         ctx.fillText('Beton: ' + scenario.concrete, 420, 50);
         ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 420, 72);
-        ctx.fillText(scenario.largeSpacing ? 'a ≥ 8 Ø & c₁ ≥ 4 Ø' : 'enger Abstand a < 8 Ø', 420, 94);
+        drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abstand a < 8 Ø', 420, 94, infoFont);
         ctx.fillStyle = '#FACC15';
-        ctx.fillText('l_0 = ' + state.l0Mm + ' mm', 420, 126);
+        drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 420, 126, infoFont);
         if (opts.spickzettelActive) {
           ctx.fillStyle = '#34D399';
-          ctx.fillText('α₆=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 420, 152);
+          drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 420, 152, infoFont);
         }
       };
 
@@ -770,27 +767,27 @@
           largeSpacing: scenario.largeSpacing
         });
         if (scenario.isTension && !state.staggered) {
-          return { ok: false, feedback: 'Für optimierte Übergreifung bitte versetzte Anordnung (≤ 33 % gestoßen) wählen – das reduziert α₆ deutlich!' };
+          return { ok: false, feedback: 'Für optimierte Übergreifung bitte versetzte Anordnung ($\\le 33\\,\\%$ gestoßen) wählen – das reduziert $\\alpha_6$ deutlich!' };
         }
         if (Math.abs(state.alpha6 - userRes.alpha6) > 0.05) {
           damageMode = true;
-          return { ok: false, feedback: 'Falscher Beiwert α₆! Nach Tab. 6-10 gilt hier α₆ = ' + userRes.alpha6.toFixed(1).replace('.', ',') + '.' };
+          return { ok: false, feedback: 'Falscher Beiwert $\\alpha_6$! Nach Tab. 6-10 gilt hier $\\alpha_6 = ' + userRes.alpha6.toFixed(1).replace('.', ',') + '$.' };
         }
         if (state.l0Mm < userRes.l0 * 0.94 || state.l0Mm > userRes.l0 * 1.25) {
           damageMode = true;
-          return { ok: false, feedback: 'Übergreifungslänge unpassend! Erforderlich: l_0 = ' + Math.round(userRes.l0) + ' mm (l_0,min = ' + Math.round(userRes.l0Min) + ' mm).' };
+          return { ok: false, feedback: 'Übergreifungslänge unpassend! Erforderlich: $l_0 = ' + Math.round(userRes.l0) + '\\text{ mm}$ ($l_{0,\\min} = ' + Math.round(userRes.l0Min) + '\\text{ mm}$).' };
         }
         if (userRes.needsExtraTransverse && !state.transverseSteel) {
           damageMode = true;
-          return { ok: false, feedback: 'Querbewehrung fehlt! Bei Ø ≥ 20 mm oder Stoßanteil ≥ 25 % ist ΣA_st ≥ 1,0 A_s nötig (Kap. 6.8.1, S. 171).' };
+          return { ok: false, feedback: 'Querbewehrung fehlt! Bei $\\varnothing \\ge 20\\text{ mm}$ oder Stoßanteil $\\ge 25\\,\\%$ ist $\\Sigma A_{st} \\ge 1{,}0\\,A_s$ nötig (Kap. 6.8.1, S. 171).' };
         }
         if (userRes.needsCompressionOuterBars && !state.outerBars) {
           damageMode = true;
-          return { ok: false, feedback: 'Beim Druckstoß fehlt je ein Querbewehrungsstab außerhalb des Stoßendes (Abstand ≤ 4 Ø, Abb. 6-22 b, S. 171)!' };
+          return { ok: false, feedback: 'Beim Druckstoß fehlt je ein Querbewehrungsstab außerhalb des Stoßendes (Abstand $\\le 4\\,\\varnothing$, Abb. 6-22 b, S. 171)!' };
         }
         return {
           ok: true,
-          feedback: 'Stoß perfekt ausgebildet! α₆ = ' + userRes.alpha6.toFixed(1).replace('.', ',') + ', l_0 = ' + Math.round(userRes.l0) + ' mm inkl. normgerechter Querbewehrung.'
+          feedback: 'Stoß perfekt ausgebildet! $\\alpha_6 = ' + userRes.alpha6.toFixed(1).replace('.', ',') + '$, $l_0 = ' + Math.round(userRes.l0) + '\\text{ mm}$ inkl. normgerechter Querbewehrung.'
         };
       };
     }
@@ -804,14 +801,14 @@
         state = { diaN: 34.6, fixChoice: '' };
         controls.innerHTML =
           '<div class="ctrl-group row-split">' +
-            '<div><label>1. Vergleichsdurchmesser Ø<sub>n</sub> = Ø·√n<sub>b</sub> [mm]:</label>' +
+            '<div><label>1. Vergleichsdurchmesser ' + rt('$\\varnothing_n = \\varnothing \\cdot \\sqrt{n_b}$') + ' [mm]:</label>' +
               '<input type="number" id="ch-dian-inp" step="0.1" value="30.0" />' +
             '</div>' +
             '<div><label>2. Normgerechte Korrektur wählen:</label>' +
               '<select id="ch-bundle-fix">' +
                 '<option value="">-- Bitte wählen --</option>' +
-                '<option value="ok">Gerade Einzelstab-Verankerung + c_nom &gt; 35 mm</option>' +
-                '<option value="hook">Gemeinsamer 15 Ø-Haken + c_nom = 28 mm lassen</option>' +
+                '<option value="ok">Gerade Einzelstab-Verankerung + Betondeckung cₙₒₘ &gt; 35 mm</option>' +
+                '<option value="hook">Gemeinsamer 15 Ø-Haken + cₙₒₘ = 28 mm lassen</option>' +
                 '<option value="weld">Bündelenden komplett verschweißen</option>' +
               '</select>' +
             '</div>' +
@@ -827,32 +824,35 @@
           ctx.fillStyle = '#090E17'; ctx.fillRect(0, 0, w, h);
           ctx.fillStyle = '#1E293B'; ctx.fillRect(40, 34, 340, 180);
           ctx.strokeStyle = '#64748B'; ctx.lineWidth = 2; ctx.strokeRect(40, 34, 340, 180);
-          // 3 Stäbe Bündel + gebogener Fehler
           ctx.fillStyle = '#F59E0B';
           ctx.fillRect(105, 118, 28, 28);
           ctx.fillRect(135, 118, 28, 28);
           ctx.fillRect(120, 90, 28, 28);
           ctx.strokeStyle = '#EF4444'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.moveTo(220, 145); ctx.lineTo(340, 145); ctx.lineTo(340, 90); ctx.stroke();
-          ctx.fillStyle = '#EF4444'; ctx.font = 'bold 11px Consolas, monospace';
-          ctx.fillText('PLAN-FEHLER: c_nom=28mm & Winkelhaken!', 70, 56);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#EF4444';
+          var fBold = 'bold 11px Consolas, monospace';
+          drawMath(ctx, 'PLAN-FEHLER: c_nom = 28 mm & Winkelhaken!', 66, 56, fBold);
           if (damageMode) ctx.fillText('BETONDECKUNG ABGESPRENGT!', 100, 198);
           ctx.fillStyle = '#CBD5E1';
-          ctx.fillText('Bündel: ' + scenario.nb + ' × Ø ' + scenario.dia + ' mm', 402, 70);
-          ctx.fillText('geplant: c_nom = ' + scenario.proposedCoverMm + ' mm', 402, 92);
+          var infoFont = 'bold 12px Consolas, monospace';
+          ctx.font = infoFont;
+          ctx.fillText('Bündel: ' + scenario.nb + ' × Ø ' + scenario.dia + ' mm', 398, 70);
+          drawMath(ctx, 'geplant: c_nom = ' + scenario.proposedCoverMm + ' mm', 398, 92, infoFont);
           if (opts.spickzettelActive) {
             ctx.fillStyle = '#34D399';
-            ctx.fillText('Ø_n = ' + round1(bRes.diaN) + ' mm', 402, 124);
+            drawMath(ctx, 'Ø_n = ' + round1(bRes.diaN) + ' mm', 398, 124, infoFont);
           }
         };
         evaluate = function () {
           var diaOk = Math.abs(state.diaN - bRes.diaN) <= 1.0;
           var fixOk = state.fixChoice === 'ok';
           if (diaOk && fixOk) {
-            return { ok: true, feedback: 'Richtig! Ø_n = 20·√3 = 34,6 mm (≤ 55 mm), c_nom > Ø_n und nur gerade Einzelstab-Verankerung (Skript S. 183).' };
+            return { ok: true, feedback: 'Richtig! $\\varnothing_n = 20 \\cdot \\sqrt{3} = 34{,}6\\text{ mm}$ ($\\le 55\\text{ mm}$), $c_{\\mathrm{nom}} > \\varnothing_n$ und nur gerade Einzelstab-Verankerung (Skript S. 183).' };
           }
           damageMode = true;
-          return { ok: false, feedback: 'Fehler! Ø_n = ' + round1(bRes.diaN) + ' mm → es sind nur gerade Einzelstab-Verankerungen zulässig und c_nom > 35 mm nötig (S. 183).' };
+          return { ok: false, feedback: 'Fehler! $\\varnothing_n = ' + round1(bRes.diaN) + '\\text{ mm} \\Rightarrow$ es sind nur gerade Einzelstab-Verankerungen zulässig und $c_{\\mathrm{nom}} > 35\\text{ mm}$ nötig (S. 183).' };
         };
       } else if (scenario.subtype === 'mesh') {
         var mRes = EC2.calcMeshL0(scenario.asVorhCm2m, scenario.sqMm, scenario.dia, scenario.fck, true);
@@ -860,10 +860,10 @@
         state = { alpha7: 1.2, l0Mm: 480, transRule: '' };
         controls.innerHTML =
           '<div class="ctrl-group row-split">' +
-            '<div><label>1. α₇ = 0,4 + a<sub>s,vorh</sub>/8:</label>' +
+            '<div><label>1. ' + rt('$\\alpha_7 = 0{,}4 + \\frac{a_{s,\\mathrm{vorh}}}{8}$') + ':</label>' +
               '<input type="number" id="ch-a7-inp" step="0.1" value="1.2" />' +
             '</div>' +
-            '<div><label>2. Querstoß Tab. 6-11 (Ø ' + scenario.dia + '):</label>' +
+            '<div><label>2. Querstoß Tab. 6-11 (' + rt('$\\varnothing\\,' + scenario.dia + '$') + '):</label>' +
               '<select id="ch-mesh-trans">' +
                 '<option value="">-- wählen --</option>' +
                 '<option value="150">≥ 150 mm, 1 Masche</option>' +
@@ -874,7 +874,7 @@
             '</div>' +
           '</div>' +
           '<div class="ctrl-group">' +
-            '<label>3. Längs-Übergreifung l<sub>0</sub>: <strong id="ch-ml0-val" class="mono">480 mm</strong></label>' +
+            '<label>3. Längs-Übergreifung ' + rt('$l_0$') + ': <strong id="ch-ml0-val" class="mono">480 mm</strong></label>' +
             '<input type="range" id="ch-ml0-range" min="200" max="850" step="5" value="480" />' +
           '</div>';
         controls.querySelector('#ch-a7-inp').addEventListener('input', function () {
@@ -894,12 +894,10 @@
           ctx.fillStyle = '#090E17'; ctx.fillRect(0, 0, w, h);
           ctx.fillStyle = '#141D2F'; ctx.fillRect(28, 30, 355, 185);
           ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(28, 30, 355, 185);
-          // 2-Ebenen-Mattenstoß Längsschnitt (Abb. 6-23 b)
           ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 4;
           ctx.beginPath(); ctx.moveTo(42, 128); ctx.lineTo(260, 128); ctx.stroke();
           ctx.strokeStyle = '#FACC15';
           ctx.beginPath(); ctx.moveTo(150, 114); ctx.lineTo(368, 114); ctx.stroke();
-          // Querstäbe als Punkte
           ctx.fillStyle = '#CBD5E1';
           for (var qx = 60; qx <= 240; qx += 40) ctx.fillRect(qx - 3, 121, 6, 6);
           for (var qx2 = 165; qx2 <= 350; qx2 += 40) ctx.fillRect(qx2 - 3, 107, 6, 6);
@@ -907,14 +905,17 @@
             ctx.fillStyle = '#EF4444'; ctx.font = 'bold 11px Consolas, monospace';
             ctx.fillText('MATTENSTOSS ZU KURZ / RISS!', 105, 195);
           }
-          ctx.fillStyle = '#CBD5E1'; ctx.font = '11px Consolas, monospace';
-          ctx.fillText('2-Ebenen-Mattenstoß', 402, 56);
-          ctx.fillText('a_s,vorh = ' + scenario.asVorhCm2m + ' cm²/m', 402, 78);
-          ctx.fillText('Ø ' + scenario.dia + ' · ' + scenario.concrete, 402, 98);
-          ctx.fillText('l_b,rqd = ' + Math.round(mRes.lbRqd) + ' mm', 402, 118);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#CBD5E1';
+          var infoFont = 'bold 12px Consolas, monospace';
+          ctx.font = infoFont;
+          ctx.fillText('2-Ebenen-Mattenstoß', 398, 56);
+          drawMath(ctx, 'a_s,vorh = ' + scenario.asVorhCm2m + ' cm²/m', 398, 78, infoFont);
+          ctx.fillText('Ø ' + scenario.dia + ' · ' + scenario.concrete, 398, 98);
+          drawMath(ctx, 'l_b,rqd = ' + Math.round(mRes.lbRqd) + ' mm', 398, 118, infoFont);
           if (opts.spickzettelActive) {
             ctx.fillStyle = '#34D399';
-            ctx.fillText('α₇=' + round2(mRes.alpha7) + ', l_0≈' + Math.round(mRes.l0), 402, 148);
+            drawMath(ctx, 'α_7=' + round2(mRes.alpha7) + ', l_0≈' + Math.round(mRes.l0), 398, 148, infoFont);
           }
         };
         evaluate = function () {
@@ -922,17 +923,16 @@
           var l0Ok = state.l0Mm >= mRes.l0 * 0.94 && state.l0Mm <= mRes.l0 * 1.25;
           var trOk = state.transRule === String(transMin.minMm);
           if (a7Ok && l0Ok && trOk) {
-            return { ok: true, feedback: 'Mattenstoß normgerecht! α₇ = ' + round2(mRes.alpha7) + ', l_0 = ' + Math.round(mRes.l0) + ' mm, Querstoß ≥ ' + transMin.minMm + ' mm / ' + transMin.minMeshes + ' Maschen.' };
+            return { ok: true, feedback: 'Mattenstoß normgerecht! $\\alpha_7 = ' + round2(mRes.alpha7) + '$, $l_0 = ' + Math.round(mRes.l0) + '\\text{ mm}$, Querstoß $\\ge ' + transMin.minMm + '\\text{ mm}$ / ' + transMin.minMeshes + ' Maschen.' };
           }
           damageMode = true;
-          return { ok: false, feedback: 'Nicht bestanden! Soll: α₇ = ' + round2(mRes.alpha7) + ', l_0 = ' + Math.round(mRes.l0) + ' mm und Querstoß ≥ ' + transMin.minMm + ' mm (Tab. 6-11, S. 183).' };
+          return { ok: false, feedback: 'Nicht bestanden! Soll: $\\alpha_7 = ' + round2(mRes.alpha7) + '$, $l_0 = ' + Math.round(mRes.l0) + '\\text{ mm}$ und Querstoß $\\ge ' + transMin.minMm + '\\text{ mm}$ (Tab. 6-11, S. 183).' };
         };
       } else {
-        // coupler vs weld
         state = { choice: '' };
         controls.innerHTML =
           '<div class="ctrl-group">' +
-            '<label>Welche fachliche Entscheidung rettet den dynamisch belasteten Anschluss Ø 28?</label>' +
+            '<label>Welche fachliche Entscheidung rettet den dynamisch belasteten Anschluss ' + rt('$\\varnothing\\,28$') + '?</label>' +
             '<div class="seg-btns">' +
               '<button type="button" class="seg-btn" data-c="muffe">Schraubmuffe / Klemmanschluss (mit abZ) statt Schweißen in der Krümmung</button>' +
               '<button type="button" class="seg-btn" data-c="weld_in">Schweißnaht auf die Krümmungs-Innenseite verlegen</button>' +
@@ -957,7 +957,8 @@
           ctx.beginPath(); ctx.moveTo(70, 90); ctx.lineTo(260, 90); ctx.arc(260, 120, 30, -Math.PI / 2, 0); ctx.lineTo(290, 185); ctx.stroke();
           ctx.fillStyle = state.choice === 'muffe' ? '#34D399' : '#EF4444';
           ctx.fillRect(246, 78, 28, 22);
-          ctx.fillStyle = '#CBD5E1'; ctx.font = '11px Consolas, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 12px Consolas, monospace';
           ctx.fillText(state.choice === 'muffe' ? 'Schraubmuffe (abZ)' : 'Schweißung a < 4 Ø!', 402, 84);
           if (damageMode) {
             ctx.fillStyle = '#EF4444'; ctx.fillText('SPRÖDBRUCH IN WÄRMEZONE!', 95, 198);
@@ -965,10 +966,10 @@
         };
         evaluate = function () {
           if (state.choice === 'muffe') {
-            return { ok: true, feedback: 'Korrekt! Schweißen im Biegebereich unter dynamischer Last (D bis 500 Ø / Versprödung) wird durch mechanische Kupplung (abZ) sauber vermieden (S. 161, 174–178).' };
+            return { ok: true, feedback: 'Korrekt! Schweißen im Biegebereich unter dynamischer Last ($D$ bis $500\\,\\varnothing$ / Versprödung) wird durch mechanische Kupplung (abZ) sauber vermieden (S. 161, 174–178).' };
           }
           damageMode = true;
-          return { ok: false, feedback: 'Unzulässig! Schweißen im Biegebereich (Innenseite sogar D ≥ 500 Ø!) bzw. Warmbiegen ≥ 500 °C (f_yk sinkt auf 250 N/mm²) schwächt das Bauteil massiv.' };
+          return { ok: false, feedback: 'Unzulässig! Schweißen im Biegebereich (Innenseite sogar $D \\ge 500\\,\\varnothing$!) bzw. Warmbiegen $\\ge 500\\,^\\circ\\text{C}$ ($f_{yk}$ sinkt auf $250\\text{ N/mm}^2$) schwächt das Bauteil massiv.' };
         };
       }
     }

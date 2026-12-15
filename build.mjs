@@ -6,21 +6,28 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
+const VENDOR = path.join(ROOT, 'vendor');
 
 const jsOrder = [
-  'ec2_engine.js',
-  'content_bank.js',
-  'audio.js',
-  'pixel_art.js',
-  'challenges.js',
-  'game_engine.js',
-  'ui_modals.js'
+  path.join(VENDOR, 'katex.min.js'),
+  path.join(SRC, 'math_render.js'),
+  path.join(SRC, 'ec2_engine.js'),
+  path.join(SRC, 'content_bank.js'),
+  path.join(SRC, 'audio.js'),
+  path.join(SRC, 'pixel_art.js'),
+  path.join(SRC, 'challenges.js'),
+  path.join(SRC, 'game_engine.js'),
+  path.join(SRC, 'ui_modals.js')
 ];
 
-const css = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
-const jsChunks = jsOrder.map(fn => {
-  const code = fs.readFileSync(path.join(SRC, fn), 'utf8');
-  return `/* === ${fn} === */\n${code}`;
+const katexCss = fs.readFileSync(path.join(VENDOR, 'katex.inline.css'), 'utf8');
+const appCss = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
+const css = `/* === vendor/katex.inline.css === */\n${katexCss}\n\n/* === styles.css === */\n${appCss}`;
+
+const jsChunks = jsOrder.map(filePath => {
+  const rel = path.relative(ROOT, filePath);
+  const code = fs.readFileSync(filePath, 'utf8');
+  return `/* === ${rel} === */\n${code}`;
 });
 const htmlTemplate = fs.readFileSync(path.join(SRC, 'template.html'), 'utf8');
 
@@ -28,10 +35,19 @@ const bundled = htmlTemplate
   .replace('{{INLINE_CSS}}', () => css)
   .replace('{{INLINE_JS}}', () => jsChunks.join('\n\n'));
 
-// Sicherstellen, dass keine externen URLs (http:// oder https://) eingebettet sind
-const externalMatches = bundled.match(/https?:\/\/[^\s"'<>]+/g);
-if (externalMatches && externalMatches.length > 0) {
+// Sicherstellen, dass keine externen URLs (ausser W3C XML-Namespaces) oder unaufgeloesten Fonts eingebettet sind
+const allowedNamespaces = new Set([
+  'http://www.w3.org/2000/svg',
+  'http://www.w3.org/1998/Math/MathML'
+]);
+const externalMatches = (bundled.match(/https?:\/\/[^\s"'<>\\)]+/g) || [])
+  .filter(u => !allowedNamespaces.has(u));
+if (externalMatches.length > 0) {
   console.error('FEHLER: Externe URLs im Bundle gefunden:', externalMatches);
+  process.exit(1);
+}
+if (/url\(\s*['"]?fonts\//i.test(bundled) || /<script[^>]+src=/i.test(bundled) || /<link[^>]+href=/i.test(bundled)) {
+  console.error('FEHLER: Externe Font-/Script-/Stylesheet-Referenz im Bundle gefunden!');
   process.exit(1);
 }
 

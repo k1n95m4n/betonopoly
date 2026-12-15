@@ -7,6 +7,8 @@
   var SFX = null;
   var GE = null;
   var CH = null;
+  var MR = null;
+  var SKIP_INTRO_KEY = 'betonopoly_skip_intro';
 
   var engine = null;
   var renderer = null;
@@ -30,6 +32,10 @@
       .replace(/"/g, '&quot;');
   }
 
+  function rt(str) {
+    return MR ? MR.renderRichText(str) : escapeHtml(str);
+  }
+
   function clearTimer() {
     if (activeTimerId) {
       clearInterval(activeTimerId);
@@ -46,6 +52,8 @@
     activeNumericInput = null;
     var modal = $('modal-backdrop');
     if (modal) modal.classList.add('hidden');
+    var body = $('modal-body');
+    if (body) body.innerHTML = '';
   }
 
   function openModal(title, badgeHtml, bodyHtml, wide) {
@@ -139,6 +147,7 @@
       });
     });
 
+    $('btn-title-help').addEventListener('click', function () { SFX.playClick(); openQuickGuideModal({ isStartBriefing: false }); });
     $('btn-title-training').addEventListener('click', function () { SFX.playClick(); openTrainingMenu(); });
     $('btn-title-handbook').addEventListener('click', function () { SFX.playClick(); openHandbookModal(); });
     $('btn-title-review').addEventListener('click', function () { SFX.playClick(); openReviewModal(); });
@@ -171,7 +180,15 @@
     engine.initGame(config);
     fitBoardCanvas();
     startBoardLoop();
-    checkTurnStart();
+    renderHUD();
+
+    var skipIntro = false;
+    try { skipIntro = root.localStorage && root.localStorage.getItem(SKIP_INTRO_KEY) === '1'; } catch (e) {}
+    if (!skipIntro) {
+      openQuickGuideModal({ isStartBriefing: true, onClose: checkTurnStart });
+    } else {
+      checkTurnStart();
+    }
   }
 
   function fitBoardCanvas() {
@@ -627,8 +644,8 @@
       var canBuy = player.budget >= tile.buy;
       var html =
         '<div class="site-banner" style="border-left:5px solid ' + dist.color + '">' +
-          '<div><strong>' + escapeHtml(dist.name) + '</strong> · ' + escapeHtml(dist.topic) + '</div>' +
-          '<div class="muted-small">' + escapeHtml(dist.skriptRef) + '</div>' +
+          '<div><strong>' + escapeHtml(dist.name) + '</strong> · ' + rt(dist.topic) + '</div>' +
+          '<div class="muted-small">' + rt(dist.skriptRef) + '</div>' +
         '</div>' +
         '<p>Kaufpreis (Stufe 1 – Fundament): <strong class="mono">' + PA.formatEuro(tile.buy) + '</strong> · Dein Budget: <strong class="mono">' + PA.formatEuro(player.budget) + '</strong></p>' +
         '<p class="muted-small">Bestehe die Sichtprüfungs-Aufgabe für +30.000 € Effizienz-Bonus!</p>' +
@@ -812,11 +829,11 @@
     var html =
       '<div class="event-card-box">' +
         '<div class="ev-tag">' + escapeHtml(card.tag) + '</div>' +
-        '<h3>' + escapeHtml(card.title) + '</h3>' +
-        '<p>' + escapeHtml(card.text) + '</p>' +
+        '<h3>' + rt(card.title) + '</h3>' +
+        '<p>' + rt(card.text) + '</p>' +
       '</div>' +
       '<div class="stack-btns">' +
-        (card.rescuable ? '<button type="button" id="btn-ev-rescue" class="btn btn-gold">🛡️ ' + escapeHtml(card.rescueLabel || 'EC2-Rettungsfrage wagen!') + '</button>' : '') +
+        (card.rescuable ? '<button type="button" id="btn-ev-rescue" class="btn btn-gold">🛡️ ' + rt(card.rescueLabel || 'EC2-Rettungsfrage wagen!') + '</button>' : '') +
         '<button type="button" id="btn-ev-apply" class="btn btn-primary">' + (card.rescuable ? 'Ereignis direkt ausführen' : 'Weiter') + '</button>' +
       '</div>';
 
@@ -950,12 +967,12 @@
 
     var html =
       '<div class="task-q-box">' +
-        '<h4>' + escapeHtml(task.title) + '</h4>' +
-        '<p class="task-prompt">' + escapeHtml(task.prompt) + '</p>' +
+        '<h4>' + rt(task.title) + '</h4>' +
+        '<p class="task-prompt">' + rt(task.prompt) + '</p>' +
         '<div id="task-hint-area" class="challenge-hint-box hidden"></div>' +
         '<div class="choice-list" id="choice-list">' +
           task.options.map(function (opt, idx) {
-            return '<button type="button" class="choice-btn" data-opt="' + idx + '"><span class="opt-key">' + String.fromCharCode(65 + idx) + '</span><span>' + escapeHtml(opt) + '</span></button>';
+            return '<button type="button" class="choice-btn" data-opt="' + idx + '"><span class="opt-key">' + String.fromCharCode(65 + idx) + '</span><span>' + rt(opt) + '</span></button>';
           }).join('') +
         '</div>' +
         '<div class="btn-row" id="task-tools-row" style="margin-top:10px">' +
@@ -987,8 +1004,8 @@
       fb.className = 'feedback-box ' + (ok ? 'fb-ok' : 'fb-err');
       fb.innerHTML =
         '<div class="fb-head">' + (ok ? '✓ Normgerecht gelöst!' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Fachlicher Fehler!')) + '</div>' +
-        '<p>' + escapeHtml(task.explanation) + '</p>' +
-        '<div class="fb-meta"><code class="mono">' + escapeHtml(task.formula) + '</code><span>' + escapeHtml(task.skriptRef) + '</span></div>' +
+        '<p>' + rt(task.explanation) + '</p>' +
+        '<div class="fb-meta"><span class="formula-box">' + rt(task.formula) + '</span><span>' + rt(task.skriptRef) + '</span></div>' +
         '<button type="button" id="btn-fb-continue" class="btn btn-primary" style="margin-top:10px">Weiter</button>';
       fb.classList.remove('hidden');
       $('btn-fb-continue').addEventListener('click', function () {
@@ -1006,7 +1023,7 @@
     var hBtn = $('btn-show-hint');
     if (hBtn) {
       hBtn.addEventListener('click', function () {
-        $('task-hint-area').textContent = '💡 Hinweis: ' + task.hint;
+        $('task-hint-area').innerHTML = rt('💡 Hinweis: ' + task.hint);
         $('task-hint-area').classList.remove('hidden');
       });
     }
@@ -1026,7 +1043,7 @@
           }
         }
         if (task.hint) {
-          $('task-hint-area').textContent = '📄 Spickzettel (50/50): ' + task.hint;
+          $('task-hint-area').innerHTML = rt('📄 Spickzettel (50/50): ' + task.hint);
           $('task-hint-area').classList.remove('hidden');
         }
       });
@@ -1042,8 +1059,8 @@
 
     var html =
       '<div class="task-q-box">' +
-        '<h4>' + escapeHtml(scenario.title) + '</h4>' +
-        '<p class="task-prompt">' + escapeHtml(scenario.prompt) + '</p>' +
+        '<h4>' + rt(scenario.title) + '</h4>' +
+        '<p class="task-prompt">' + rt(scenario.prompt) + '</p>' +
         '<div id="stage2-mount"></div>' +
         '<div id="stage2-tools" style="margin-top:8px">' + (player ? renderSpickzettelBtn(player) : '') + '</div>' +
         '<div id="stage2-feedback" class="hidden"></div>' +
@@ -1072,8 +1089,8 @@
         fb.className = 'feedback-box ' + (res.ok ? 'fb-ok' : 'fb-err');
         fb.innerHTML =
           '<div class="fb-head">' + (res.ok ? '✓ Bewehrungs-Challenge bestanden!' : '✕ Schadensbild ausgelöst!') + '</div>' +
-          '<p>' + escapeHtml(res.feedback) + '</p>' +
-          '<div class="fb-meta"><span>Quelle: ' + escapeHtml(scenario.skriptRef) + '</span></div>' +
+          '<p>' + rt(res.feedback) + '</p>' +
+          '<div class="fb-meta"><span>Quelle: ' + rt(scenario.skriptRef) + '</span></div>' +
           '<div class="btn-row" style="margin-top:10px">' +
             ((!res.ok && (st.learningMode || isTraining)) ? '<button type="button" id="btn-s2-retry" class="btn btn-amber">↻ Noch einmal versuchen</button>' : '') +
             '<button type="button" id="btn-s2-done" class="btn btn-primary">' + (isTraining ? 'Zurück zur Auswahl' : 'Weiter') + '</button>' +
@@ -1109,7 +1126,7 @@
         SFX.playError();
         if (player && engine) engine.recordAnswer(player, districtId, false, { title: scenario.title, formula: dist.challengeName, skriptRef: scenario.skriptRef });
         fb.className = 'feedback-box fb-err';
-        fb.innerHTML = '<div class="fb-head">⏱ Zeit abgelaufen!</div><p>' + escapeHtml(scenario.hint) + '</p>' +
+        fb.innerHTML = '<div class="fb-head">⏱ Zeit abgelaufen!</div><p>' + rt(scenario.hint) + '</p>' +
           '<button type="button" id="btn-s2-done" class="btn btn-primary" style="margin-top:8px">Weiter</button>';
         fb.classList.remove('hidden');
         $('btn-s2-done').addEventListener('click', function () { onComplete(false); });
@@ -1130,12 +1147,12 @@
 
     var html =
       '<div class="task-q-box">' +
-        '<h4>' + escapeHtml(task.title) + '</h4>' +
-        '<p class="task-prompt">' + escapeHtml(task.prompt) + '</p>' +
+        '<h4>' + rt(task.title) + '</h4>' +
+        '<p class="task-prompt">' + rt(task.prompt) + '</p>' +
         '<div id="task-hint-area" class="challenge-hint-box hidden"></div>' +
         '<div class="num-input-row">' +
           '<input type="number" id="s3-num-input" step="0.01" placeholder="Ergebnis eingeben …" />' +
-          '<span class="unit-tag mono">' + escapeHtml(task.unit) + '</span>' +
+          '<span class="unit-tag mono">' + rt(task.unit) + '</span>' +
           '<button type="button" id="s3-submit-btn" class="btn btn-gold">✓ Abnahme prüfen</button>' +
         '</div>' +
         '<div class="btn-row" style="margin-top:10px">' +
@@ -1160,7 +1177,7 @@
       var raw = activeNumericInput.value.replace(',', '.');
       var val = parseFloat(raw);
       if (!timedOut && isNaN(val)) {
-        $('task-hint-area').textContent = 'Bitte eine gültige Zahl in ' + task.unit + ' eingeben.';
+        $('task-hint-area').innerHTML = rt('Bitte eine gültige Zahl in ' + task.unit + ' eingeben.');
         $('task-hint-area').classList.remove('hidden');
         return;
       }
@@ -1177,9 +1194,9 @@
       var fb = $('task-feedback-area');
       fb.className = 'feedback-box ' + (ok ? 'fb-ok' : 'fb-err');
       fb.innerHTML =
-        '<div class="fb-head">' + (ok ? '✓ Bauabnahme bestanden! (' + task.expected + ' ' + task.unit + ')' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Mängel bei der Abnahme! Sollwert: ' + task.expected + ' ' + task.unit)) + '</div>' +
-        '<p>' + escapeHtml(task.explanation) + '</p>' +
-        '<div class="fb-meta"><code class="mono">' + escapeHtml(task.formula) + '</code><span>' + escapeHtml(task.skriptRef) + '</span></div>' +
+        '<div class="fb-head">' + (ok ? '✓ Bauabnahme bestanden! (' + task.expected + ' ' + escapeHtml(task.unit) + ')' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Mängel bei der Abnahme! Sollwert: ' + task.expected + ' ' + escapeHtml(task.unit))) + '</div>' +
+        '<p>' + rt(task.explanation) + '</p>' +
+        '<div class="fb-meta"><span class="formula-box">' + rt(task.formula) + '</span><span>' + rt(task.skriptRef) + '</span></div>' +
         '<button type="button" id="btn-fb-continue" class="btn btn-primary" style="margin-top:10px">Weiter</button>';
       fb.classList.remove('hidden');
       $('btn-fb-continue').addEventListener('click', function () { onComplete(ok); });
@@ -1192,7 +1209,7 @@
 
     if ($('btn-show-hint')) {
       $('btn-show-hint').addEventListener('click', function () {
-        $('task-hint-area').textContent = '💡 Hinweis: ' + task.hint;
+        $('task-hint-area').innerHTML = rt('💡 Hinweis: ' + task.hint);
         $('task-hint-area').classList.remove('hidden');
       });
     }
@@ -1202,7 +1219,7 @@
         var idx = player.tools.indexOf('spickzettel');
         if (idx !== -1) player.tools.splice(idx, 1);
         this.remove();
-        $('task-hint-area').textContent = '📄 Spickzettel: ' + task.hint + ' (Größenordnung: ' + Math.round(task.expected * 0.85) + '–' + Math.round(task.expected * 1.15) + ' ' + task.unit + ')';
+        $('task-hint-area').innerHTML = rt('📄 Spickzettel: ' + task.hint + ' (Größenordnung: ' + Math.round(task.expected * 0.85) + '–' + Math.round(task.expected * 1.15) + ' ' + task.unit + ')');
         $('task-hint-area').classList.remove('hidden');
       });
     }
@@ -1219,7 +1236,7 @@
     if (!tile) return;
 
     if (tile.type !== 'site') {
-      openOverlayDrawer(tile.name, '<p>' + escapeHtml(tile.desc) + '</p>');
+      openOverlayDrawer(tile.name, '<p>' + rt(tile.desc) + '</p>');
       return;
     }
     var dist = CB.DISTRICTS[tile.district];
@@ -1227,7 +1244,7 @@
     var ownerName = (st && site.ownerId !== null) ? st.players[site.ownerId].name : 'Noch frei (Städtisches Baugrundstück)';
     var html =
       '<p><span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.name) + '</span></p>' +
-      '<p><b>Fachthema:</b> ' + escapeHtml(dist.topic) + '<br/><span class="muted-small">' + escapeHtml(dist.skriptRef) + '</span></p>' +
+      '<p><b>Fachthema:</b> ' + rt(dist.topic) + '<br/><span class="muted-small">' + rt(dist.skriptRef) + '</span></p>' +
       '<table class="ec2-tbl"><tr><th>Bauherr</th><td>' + escapeHtml(ownerName) + ' (Stufe ' + site.level + '/3)</td></tr>' +
       '<tr><th>Kaufpreis (St. 1)</th><td class="mono">' + PA.formatEuro(tile.buy) + '</td></tr>' +
       '<tr><th>Ausbau je Stufe</th><td class="mono">' + PA.formatEuro(tile.upgrade) + '</td></tr>' +
@@ -1242,11 +1259,11 @@
       var d = CB.DISTRICTS[dk];
       var scenarios = CB.CHALLENGES_STAGE2[dk];
       html += '<div class="depot-card" style="border-top:3px solid ' + d.color + '">' +
-        '<strong>' + escapeHtml(d.challengeName) + '</strong>' +
-        '<div class="muted-small">' + escapeHtml(d.topic) + '</div>' +
+        '<strong>' + rt(d.challengeName) + '</strong>' +
+        '<div class="muted-small">' + rt(d.topic) + '</div>' +
         '<div class="stack-btns" style="margin-top:8px">' +
         scenarios.map(function (sc, idx) {
-          return '<button type="button" class="btn btn-xs btn-secondary" data-tr-d="' + dk + '" data-tr-i="' + idx + '">' + (idx + 1) + '. ' + escapeHtml(sc.title) + '</button>';
+          return '<button type="button" class="btn btn-xs btn-secondary" data-tr-d="' + dk + '" data-tr-i="' + idx + '">' + (idx + 1) + '. ' + rt(sc.title) + '</button>';
         }).join('') +
         '</div></div>';
     });
@@ -1265,10 +1282,93 @@
     }
   }
 
+  function closeOverlayDrawer() {
+    var backdrop = $('drawer-backdrop');
+    if (backdrop) backdrop.classList.add('hidden');
+    var body = $('drawer-body');
+    if (body) body.innerHTML = '';
+  }
+
   function openOverlayDrawer(title, bodyHtml) {
     $('drawer-title').textContent = title;
     $('drawer-body').innerHTML = bodyHtml;
     $('drawer-backdrop').classList.remove('hidden');
+    return $('drawer-body');
+  }
+
+  function openQuickGuideModal(opts) {
+    opts = opts || {};
+    var isStart = !!opts.isStartBriefing;
+    var savedSkip = false;
+    try { savedSkip = root.localStorage && root.localStorage.getItem(SKIP_INTRO_KEY) === '1'; } catch (e) {}
+
+    var html =
+      '<div class="guide-hero">' +
+        '<strong>🎯 Spielziel:</strong> Sichert Baustellen in den 5 Hamburger EC2-Stadtbezirken, baut sie über 3 Prüfungsstufen zur <b>Großbaustelle ★</b> aus und holt euch den <b>🏆 Goldenen Bauhelm</b> (Sofortsieg ab 3 Großbaustellen ★ oder höchster Bauwert) sowie die <b>🦺 Goldene Warnweste</b> (≥ 55 % EC2-Quote).' +
+      '</div>' +
+      '<div class="guide-grid">' +
+        '<div class="guide-card guide-card-gold">' +
+          '<h4>🎲 1. Zug &amp; 3 Baustufen</h4>' +
+          '<ul>' +
+            '<li><b>Würfeln (1–6):</b> Zieht übers Brett oder nutzt eine Taktikkarte vor dem Zug.</li>' +
+            '<li><b>Stufe 1 · Fundament:</b> Grundstück über eine EC2-Kurzfrage kaufen (+30.000 € Bonus).</li>' +
+            '<li><b>Stufe 2 · Bewehrung:</b> Interaktive 32-Bit Bau-Challenge direkt am Detail lösen.</li>' +
+            '<li><b>Stufe 3 · Abnahme ★:</b> ' + rt('Norm-Rechnung (z. B. $l_{b,\\mathrm{rqd}}$, $l_{bd}$, $l_0$)') + ' für doppelte Miete &amp; Stern!</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="guide-card">' +
+          '<h4>⚡ 2. Karten &amp; Ereignisse</h4>' +
+          '<ul>' +
+            '<li><b>TUHH-Ereigniskarten:</b> Reale Campus-Szenarien (Hörsaal, S3/S5, Audimax) – negative Effekte sind per <b>EC2-Rettungsfrage</b> abwehrbar!</li>' +
+            '<li><b>Taktik-Werkzeuge:</b> <b>Spickzettel</b> (50/50 bzw. Hinweis), <b>Schalungs-Schild</b>, <b>Steuerkarte</b> &amp; <b>Muffenstoß</b>.</li>' +
+            '<li><b>Baubüro &amp; Depot:</b> Werkzeuge nachrüsten oder eigene Felder fernausbauen.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="guide-card guide-card-emerald">' +
+          '<h4>📖 3. EC2-Hilfe &amp; Tasten</h4>' +
+          '<ul>' +
+            '<li><b>Nichts auswendig lernen:</b> Alle Formeln &amp; Tabellen (Tab. 3.5, 6-8 bis 6-11) stehen im Spiel bereit.</li>' +
+            '<li><b>Klick aufs Brett:</b> Inspektor zeigt Thema, Mieten &amp; Eigentümer jedes Felds.</li>' +
+            '<li><b>Schnellwerkzeuge:</b> ' + rt('Rechner mit $f_{yd}$ und $x^{2/3}$ sowie Spickzettel') + '.</li>' +
+          '</ul>' +
+          '<div class="guide-shortcut-row">' +
+            '<span class="guide-key">T = EC2-Taschenbuch</span>' +
+            '<span class="guide-key">C = Rechner</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="guide-footer">' +
+        '<label class="guide-skip-lbl">' +
+          '<input type="checkbox" id="chk-skip-intro"' + (savedSkip ? ' checked' : '') + ' />' +
+          '<span>Kurzanleitung beim nächsten Spielstart überspringen</span>' +
+        '</label>' +
+        '<button type="button" id="btn-guide-go" class="btn btn-gold">' +
+          (isStart ? '🚀 Alles klar – Losbauen!' : '✓ Verstanden &amp; Schließen') +
+        '</button>' +
+      '</div>';
+
+    var container = isStart
+      ? openModal('👷 Kurzanleitung · So funktioniert BETONOPOLY', '<span class="pill pill-gold">Ziel &amp; Ablauf</span>', html, true)
+      : openOverlayDrawer('👷 Kurzanleitung · So funktioniert BETONOPOLY', html);
+
+    var chk = container.querySelector('#chk-skip-intro');
+    if (chk) {
+      chk.addEventListener('change', function () {
+        try {
+          if (root.localStorage) root.localStorage.setItem(SKIP_INTRO_KEY, this.checked ? '1' : '0');
+        } catch (e) {}
+      });
+    }
+
+    container.querySelector('#btn-guide-go').addEventListener('click', function () {
+      SFX.playClick();
+      if (isStart) {
+        closeModal();
+        if (typeof opts.onClose === 'function') opts.onClose();
+      } else {
+        closeOverlayDrawer();
+      }
+    });
   }
 
   function openHandbookModal() {
@@ -1276,33 +1376,33 @@
     var tab69Rows = hb.tab35.map(function (r) {
       var gutCells = hb.tab69Dias.map(function (d) { return '<td>' + Math.round(EC2.calcLbRqd(d, r.fck, true)) + '</td>'; }).join('');
       var modCells = hb.tab69Dias.map(function (d) { return '<td>' + Math.round(EC2.calcLbRqd(d, r.fck, false)) + '</td>'; }).join('');
-      return '<tr><th rowspan="2">' + r.cls + '</th><td>gut</td>' + gutCells + '</tr>' +
+      return '<tr><th rowspan="2">' + escapeHtml(r.cls) + '</th><td>gut</td>' + gutCells + '</tr>' +
              '<tr class="row-mod"><td>mäßig</td>' + modCells + '</tr>';
     }).join('');
 
     var html =
       '<div class="tabs-bar" id="hb-tabs">' +
         '<button type="button" class="tab-btn active" data-tab="hb-formulas">Formeln Gl. 6.8–6.26</button>' +
-        '<button type="button" class="tab-btn" data-tab="hb-tab35">Tab. 3.5 &amp; 6-9 (l_b,rqd)</button>' +
-        '<button type="button" class="tab-btn" data-tab="hb-bond">Verbund &amp; α-Beiwerte</button>' +
+        '<button type="button" class="tab-btn" data-tab="hb-tab35">' + rt('Tab. 3.5 & 6-9 ($l_{b,\\mathrm{rqd}}$)') + '</button>' +
+        '<button type="button" class="tab-btn" data-tab="hb-bond">' + rt('Verbund & $\\alpha$-Beiwerte') + '</button>' +
         '<button type="button" class="tab-btn" data-tab="hb-splice">Stöße (Tab. 6-10 / 6-11)</button>' +
         '<button type="button" id="btn-hb-calc" class="btn btn-sm btn-amber" style="margin-left:auto">🧮 Rechner (C)</button>' +
       '</div>' +
       '<div class="tab-pane" id="hb-formulas">' +
         '<table class="ec2-tbl"><thead><tr><th>Größe</th><th>EC2 + NA(D) Gleichung</th><th>Skript</th></tr></thead><tbody>' +
           hb.formulas.map(function (f) {
-            return '<tr><td><b>' + escapeHtml(f.name) + '</b></td><td class="mono">' + escapeHtml(f.eq) + '</td><td>' + escapeHtml(f.ref) + '</td></tr>';
+            return '<tr><td><b>' + rt(f.name) + '</b></td><td><span class="formula-box">' + rt(f.eq) + '</span></td><td>' + rt(f.ref) + '</td></tr>';
           }).join('') +
         '</tbody></table>' +
       '</div>' +
       '<div class="tab-pane hidden" id="hb-tab35">' +
-        '<h4>Tab. 3.5 (f_bd) &amp; Tab. 6-8 (l_b,rqd / Ø)</h4>' +
-        '<table class="ec2-tbl"><thead><tr><th>Beton</th><th>f_bd gut [N/mm²]</th><th>l_b,rqd/Ø gut</th><th>l_b,rqd/Ø mäßig</th></tr></thead><tbody>' +
+        '<h4>' + rt('Tab. 3.5 ($f_{bd}$) & Tab. 6-8 ($l_{b,\\mathrm{rqd}} / \\varnothing$)') + '</h4>' +
+        '<table class="ec2-tbl"><thead><tr><th>Beton</th><th>' + rt('$f_{bd}$ gut [N/mm²]') + '</th><th>' + rt('$l_{b,\\mathrm{rqd}}/\\varnothing$ gut') + '</th><th>' + rt('$l_{b,\\mathrm{rqd}}/\\varnothing$ mäßig') + '</th></tr></thead><tbody>' +
           hb.tab35.map(function (r) {
-            return '<tr><td><b>' + r.cls + '</b></td><td class="mono">' + r.fbd + '</td><td class="mono">' + r.ratioGut + '</td><td class="mono">' + r.ratioMaessig + '</td></tr>';
+            return '<tr><td><b>' + escapeHtml(r.cls) + '</b></td><td class="mono">' + r.fbd + '</td><td class="mono">' + r.ratioGut + '</td><td class="mono">' + r.ratioMaessig + '</td></tr>';
           }).join('') +
         '</tbody></table>' +
-        '<h4 style="margin-top:12px">Tab. 6-9: l_b,rqd [mm] mit σ_sd = f_yd = 500/1,15 ≈ 435 N/mm² (S. 169)</h4>' +
+        '<h4 style="margin-top:12px">' + rt('Tab. 6-9: $l_{b,\\mathrm{rqd}}$ [mm] mit $\\sigma_{sd} = f_{yd} = 500/1{,}15 \\approx 435\\text{ N/mm}^2$ (S. 169)') + '</h4>' +
         '<div class="tbl-scroll"><table class="ec2-tbl mono"><thead><tr><th>Beton</th><th>Verbund</th>' +
           hb.tab69Dias.map(function (d) { return '<th>Ø' + d + '</th>'; }).join('') +
         '</tr></thead><tbody>' + tab69Rows + '</tbody></table></div>' +
@@ -1310,29 +1410,29 @@
       '<div class="tab-pane hidden" id="hb-bond">' +
         '<h4>Verbundbedingungen (Abb. 6-16, S. 168)</h4>' +
         '<ul class="clean-list">' +
-          '<li><b>45° ≤ α ≤ 90°:</b> immer guter Verbund (η₁ = 1,0) für jedes h.</li>' +
-          '<li><b>h ≤ 300 mm:</b> immer guter Verbund (η₁ = 1,0).</li>' +
-          '<li><b>300 &lt; h ≤ 600 mm:</b> untere 300 mm = gut; oben = mäßig (η₁ = 0,7).</li>' +
-          '<li><b>h &gt; 600 mm:</b> oberste 300 mm = mäßig; darunter = gut.</li>' +
-          '<li><b>Gleitschalung:</b> immer mäßig (η₁ = 0,7).</li>' +
+          '<li><b>' + rt('$45^\\circ \\le \\alpha \\le 90^\\circ$:') + '</b> immer guter Verbund (' + rt('$\\eta_1 = 1{,}0$') + ') für jedes ' + rt('$h$') + '.</li>' +
+          '<li><b>' + rt('$h \\le 300\\text{ mm}$:') + '</b> immer guter Verbund (' + rt('$\\eta_1 = 1{,}0$') + ').</li>' +
+          '<li><b>' + rt('$300 < h \\le 600\\text{ mm}$:') + '</b> untere 300 mm = gut; oben = mäßig (' + rt('$\\eta_1 = 0{,}7$') + ').</li>' +
+          '<li><b>' + rt('$h > 600\\text{ mm}$:') + '</b> oberste 300 mm = mäßig; darunter = gut.</li>' +
+          '<li><b>Gleitschalung:</b> immer mäßig (' + rt('$\\eta_1 = 0{,}7$') + ').</li>' +
         '</ul>' +
-        '<h4>Beiwerte α₁–α₅ (S. 166–167)</h4>' +
+        '<h4>' + rt('Beiwerte $\\alpha_1$–$\\alpha_5$ (S. 166–167)') + '</h4>' +
         '<ul class="clean-list">' +
-          '<li><b>α₁ (Form):</b> gerade = 1,0; Winkelhaken/Haken/Schlaufe mit c_d ≥ 3 Ø = 0,7; Schlaufe mit c_d &gt; 3 Ø &amp; D ≥ 15 Ø = 0,5. <b>Druckstäbe:</b> gebogene Verankerung unzulässig!</li>' +
-          '<li><b>α₃ (Querbewehrung):</b> 1 − K·λ ∈ [0,7; 1,0], λ = (ΣA_st − ΣA_st,min)/A_s mit ΣA_st,min = 0,25·A_s (Balken) / 0 (Platten).</li>' +
-          '<li><b>α₄ (angeschw. Querstab):</b> 0,7 (Zug &amp; Druck).</li>' +
-          '<li><b>α₅ (Querdruck):</b> 1 − 0,04p ∈ [0,7; 1,0]; direkte Lagerung oder allseitig c ≥ 10 Ø = 2/3; Querzug (w_k &gt; 0,2 mm) = 1,5.</li>' +
+          '<li><b>' + rt('$\\alpha_1$ (Form):') + '</b> ' + rt('gerade = $1{,}0$; Winkelhaken/Haken/Schlaufe mit $c_d \\ge 3\\varnothing$ = $0{,}7$; Schlaufe mit $c_d > 3\\varnothing$ & $D \\ge 15\\varnothing$ = $0{,}5$.') + ' <b>Druckstäbe:</b> gebogene Verankerung unzulässig!</li>' +
+          '<li><b>' + rt('$\\alpha_3$ (Querbewehrung):') + '</b> ' + rt('$1 - K\\cdot\\lambda \\in [0{,}7;\\,1{,}0]$, $\\lambda = (\\Sigma A_{st} - \\Sigma A_{st,\\min})/A_s$ mit $\\Sigma A_{st,\\min} = 0{,}25\\,A_s$ (Balken) / $0$ (Platten).') + '</li>' +
+          '<li><b>' + rt('$\\alpha_4$ (angeschw. Querstab):') + '</b> ' + rt('$0{,}7$ (Zug & Druck).') + '</li>' +
+          '<li><b>' + rt('$\\alpha_5$ (Querdruck):') + '</b> ' + rt('$1 - 0{,}04p \\in [0{,}7;\\,1{,}0]$; direkte Lagerung oder allseitig $c \\ge 10\\varnothing = 2/3$; Querzug ($w_k > 0{,}2\\text{ mm}$) $= 1{,}5$.') + '</li>' +
         '</ul>' +
       '</div>' +
       '<div class="tab-pane hidden" id="hb-splice">' +
-        '<h4>Tab. 6-10: Beiwert α₆ für Übergreifungsstöße (S. 170)</h4>' +
+        '<h4>' + rt('Tab. 6-10: Beiwert $\\alpha_6$ für Übergreifungsstöße (S. 170)') + '</h4>' +
         '<table class="ec2-tbl"><thead><tr><th>Stoßart</th><th>Durchmesser</th><th>≤ 33 % gestoßen</th><th>&gt; 33 % gestoßen</th></tr></thead><tbody>' +
-          hb.tab610.map(function (r) { return '<tr><td>' + r.kind + '</td><td>' + r.dia + '</td><td class="mono">' + r.le33 + '</td><td class="mono">' + r.gt33 + '</td></tr>'; }).join('') +
+          hb.tab610.map(function (r) { return '<tr><td>' + rt(r.kind) + '</td><td>' + rt(r.dia) + '</td><td>' + rt(r.le33) + '</td><td>' + rt(r.gt33) + '</td></tr>'; }).join('') +
         '</tbody></table>' +
-        '<p class="muted-small">Bei a ≥ 8 Ø und c₁ ≥ 4 Ø Reduktion: a) α₆ = 1,0 · b) α₆ = 1,4. Längsversatz ≥ 0,3·l₀; Abstand der Stoßstäbe ≤ 4 Ø (sonst Differenz zu l₀ addieren). Querbewehrung ΣA_st ≥ 1,0·A_s falls Ø ≥ 20 mm oder Stoßanteil ≥ 25 % (Druckstoß: +1 Stab außerhalb bei 4 Ø).</p>' +
+        '<p class="muted-small">' + rt('Bei $a \\ge 8\\varnothing$ und $c_1 \\ge 4\\varnothing$ Reduktion: a) $\\alpha_6 = 1{,}0$ · b) $\\alpha_6 = 1{,}4$. Längsversatz $\\ge 0{,}3\\,l_0$; Abstand der Stoßstäbe $\\le 4\\varnothing$ (sonst Differenz zu $l_0$ addieren). Querbewehrung $\\Sigma A_{st} \\ge 1{,}0\\,A_s$ falls $\\varnothing \\ge 20\\text{ mm}$ oder Stoßanteil $\\ge 25\\%$ (Druckstoß: +1 Stab außerhalb bei $4\\varnothing$).') + '</p>' +
         '<h4>Tab. 6-11: Mindestübergreifung Querstäbe bei Matten (S. 183)</h4>' +
         '<table class="ec2-tbl"><thead><tr><th>Stabdurchmesser</th><th>Mindestübergreifungslänge</th></tr></thead><tbody>' +
-          hb.tab611.map(function (r) { return '<tr><td>' + r.dia + '</td><td>' + r.rule + '</td></tr>'; }).join('') +
+          hb.tab611.map(function (r) { return '<tr><td>' + rt(r.dia) + '</td><td>' + rt(r.rule) + '</td></tr>'; }).join('') +
         '</tbody></table>' +
       '</div>';
 
@@ -1378,10 +1478,10 @@
       '<div class="tbl-scroll" style="max-height:54vh"><table class="ec2-tbl"><thead><tr><th>OK</th><th>Bereich</th><th>Aufgabe / Regel</th><th>Soll-Lösung / Formel</th><th>Skript</th></tr></thead><tbody>' +
       hb.formulas.map(function (f, idx) {
         var fid = 'f-' + idx;
-        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + fid + '"' + (checkVerifiedState[fid] ? ' checked' : '') + '/></td><td>EC2-Formel</td><td>' + escapeHtml(f.name) + '</td><td class="mono">' + escapeHtml(f.eq) + '</td><td>' + escapeHtml(f.ref) + '</td></tr>';
+        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + fid + '"' + (checkVerifiedState[fid] ? ' checked' : '') + '/></td><td>EC2-Formel</td><td>' + rt(f.name) + '</td><td><span class="formula-box">' + rt(f.eq) + '</span></td><td>' + rt(f.ref) + '</td></tr>';
       }).join('') +
       allTasks.map(function (t) {
-        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + t.id + '"' + (checkVerifiedState[t.id] ? ' checked' : '') + '/></td><td>' + escapeHtml(t.group) + '</td><td>' + escapeHtml(t.title) + '</td><td>' + escapeHtml(t.val) + '</td><td>' + escapeHtml(t.ref) + '</td></tr>';
+        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + t.id + '"' + (checkVerifiedState[t.id] ? ' checked' : '') + '/></td><td>' + escapeHtml(t.group) + '</td><td>' + rt(t.title) + '</td><td>' + rt(t.val) + '</td><td>' + rt(t.ref) + '</td></tr>';
       }).join('') +
       '</tbody></table></div>';
 
@@ -1494,7 +1594,7 @@
       var pct = ans > 0 ? Math.round((cor / ans) * 100) : null;
       var tone = pct === null ? '#64748B' : (pct >= 75 ? '#34D399' : (pct >= 45 ? '#F59E0B' : '#E05252'));
       return '<div class="ampel-row">' +
-        '<div class="ampel-lbl"><span class="dot" style="background:' + d.color + '"></span><b>' + escapeHtml(d.topic) + '</b></div>' +
+        '<div class="ampel-lbl"><span class="dot" style="background:' + d.color + '"></span><b>' + rt(d.topic) + '</b></div>' +
         '<div class="ampel-bar-bg"><div class="ampel-bar" style="width:' + (pct || 12) + '%;background:' + tone + '"></div></div>' +
         '<span class="mono">' + (pct === null ? '0/0' : cor + '/' + ans + ' (' + pct + '%)') + '</span>' +
       '</div>';
@@ -1503,7 +1603,7 @@
     var mistakesHtml = st.mistakesLog.length === 0
       ? '<p class="muted-small">Keine fachlichen Patzer in dieser Partie – saubere Statik!</p>'
       : '<ul class="clean-list">' + st.mistakesLog.slice(0, 5).map(function (m) {
-          return '<li><b>' + escapeHtml(m.title) + ':</b> <code class="mono">' + escapeHtml(m.formula) + '</code> (' + escapeHtml(m.skriptRef) + ')</li>';
+          return '<li><b>' + rt(m.title) + ':</b> <span class="formula-box">' + rt(m.formula) + '</span> (' + rt(m.skriptRef) + ')</li>';
         }).join('') + '</ul>';
 
     var cubePrompt = CB.DEBRIEFING_PROMPTS[Math.floor(Math.random() * CB.DEBRIEFING_PROMPTS.length)];
@@ -1520,7 +1620,7 @@
           ampelHtml +
           '<h4 style="margin-top:12px">📌 Merksätze aus der Partie</h4>' +
           mistakesHtml +
-          '<div class="cube-box"><strong>💬 Diskussionsimpuls (Debriefing Cube):</strong><p>' + escapeHtml(cubePrompt) + '</p></div>' +
+          '<div class="cube-box"><strong>💬 Diskussionsimpuls (Debriefing Cube):</strong><p>' + rt(cubePrompt) + '</p></div>' +
           '<div class="btn-row" style="margin-top:12px">' +
             '<button type="button" id="btn-vic-menu" class="btn btn-gold">🏠 Neues Spiel / Hauptmenü</button>' +
           '</div>' +
@@ -1551,6 +1651,7 @@
   // BOOTSTRAP
   // =========================================================================
   function boot() {
+    MR = root.MATH_RENDER;
     CB = root.CONTENT_BANK;
     EC2 = root.EC2_ENGINE;
     PA = root.PIXEL_ART;
@@ -1561,6 +1662,7 @@
     initStartScreen();
     initCalculator();
 
+    $('btn-top-help').addEventListener('click', function () { SFX.playClick(); openQuickGuideModal({ isStartBriefing: false }); });
     $('btn-top-book').addEventListener('click', function () { SFX.playClick(); openHandbookModal(); });
     $('btn-top-calc').addEventListener('click', function () { SFX.playClick(); toggleCalculator(); });
     $('btn-top-train').addEventListener('click', function () { SFX.playClick(); openTrainingMenu(); });
@@ -1572,12 +1674,12 @@
     });
     $('btn-top-menu').addEventListener('click', function () {
       closeModal();
-      $('drawer-backdrop').classList.add('hidden');
+      closeOverlayDrawer();
       $('screen-game').classList.add('hidden');
       $('screen-title').classList.remove('hidden');
     });
     $('btn-close-drawer').addEventListener('click', function () {
-      $('drawer-backdrop').classList.add('hidden');
+      closeOverlayDrawer();
     });
 
     // Globale Shortcuts T = Taschenbuch, C = Rechner
@@ -1604,6 +1706,7 @@
     openHandbookModal: openHandbookModal,
     openReviewModal: openReviewModal,
     openTrainingMenu: openTrainingMenu,
+    openQuickGuideModal: openQuickGuideModal,
     showVictoryScreen: showVictoryScreen
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
