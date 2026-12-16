@@ -794,6 +794,244 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 6px;
 }
 
+/* ==================== 64-BIT CHARAKTERAUSWAHL ==================== */
+#screen-charselect {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 18px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(46, 196, 182, 0.14), transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(250, 204, 21, 0.12), transparent 44%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 6px),
+    #070B13;
+}
+.charselect-card {
+  width: min(1040px, 100%);
+  padding: 16px 20px;
+}
+.cs-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 2px solid var(--border-steel);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.cs-kicker {
+  font-size: 11px;
+  color: var(--teal);
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+.cs-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--gold);
+  font-family: var(--font-mono);
+}
+.cs-player-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cs-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-steel);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.cs-step-pill.active {
+  background: #1A2D49;
+  border-color: var(--gold);
+  color: #FEF08A;
+  font-weight: 700;
+}
+.cs-step-pill.done {
+  border-color: var(--emerald);
+  color: #D1FAE5;
+}
+.cs-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.cs-layout {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.char-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 8px 9px;
+  background: linear-gradient(180deg, #162339 0%, #0E1728 100%);
+  border: 2px solid var(--border-steel);
+  border-radius: 6px;
+  text-align: center;
+  color: var(--ink-main);
+  transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.char-card:hover:not(:disabled) {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.char-card.selected {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #1F3252 0%, #132038 100%);
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.28), 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.char-card.taken {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.45);
+}
+.char-thumb {
+  width: 64px;
+  height: 88px;
+  image-rendering: pixelated;
+  display: block;
+}
+.char-card-name {
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-main);
+}
+.char-card-role {
+  font-size: 10px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+.char-taken-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  left: 5px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(9, 14, 23, 0.92);
+  border: 1px solid var(--gold);
+  color: #FEF08A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-preview-panel {
+  background: var(--bg-panel);
+  border: 2px solid var(--border-steel);
+  border-radius: 6px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cs-stage-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #070C17;
+  border: 2px solid var(--border-steel);
+  border-radius: 5px;
+  overflow: hidden;
+}
+#cs-stage-canvas {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+.cs-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cs-preview-head strong {
+  font-size: 16px;
+  color: var(--gold);
+  font-family: var(--font-mono);
+}
+.cs-preview-bio {
+  margin: 6px 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.cs-preview-motto {
+  margin: 0;
+  padding: 6px 9px;
+  background: #091120;
+  border-left: 3px solid var(--teal);
+  border-radius: 3px;
+  font-size: 11.5px;
+  color: #E2E8F0;
+  font-style: italic;
+}
+.cs-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--border-steel);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* HUD 64-Bit Spieler-Mini-Portrait */
+.pc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-char-icon {
+  width: 26px;
+  height: 36px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  background: #090E17;
+  border: 1px solid var(--border-steel);
+  border-radius: 3px;
+  padding: 1px;
+}
+.pc-main {
+  flex: 1;
+  min-width: 0;
+}
+.pc-char-tag {
+  font-size: 10px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  margin-left: 4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -805,7 +1043,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @media (max-width: 960px) {
   html, body { overflow: auto; height: auto; min-height: 100%; }
   #screen-game { height: auto; min-height: 100vh; overflow: visible; }
-  .title-grid, .victory-layout, .guide-grid { grid-template-columns: 1fr; }
+  .title-grid, .victory-layout, .guide-grid, .cs-layout { grid-template-columns: 1fr; }
+  .cs-grid { grid-template-columns: repeat(4, 1fr); }
   #topbar { height: auto; flex-wrap: wrap; padding: 8px 10px; }
   .tb-right { flex-wrap: wrap; gap: 5px; }
   #game-layout { grid-template-columns: 1fr; padding: 8px 10px; }
@@ -818,6 +1057,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .title-card { padding: 14px; }
   .title-header { flex-direction: column; align-items: flex-start; }
   .title-header h1 { font-size: 20px; }
+  .cs-grid { grid-template-columns: repeat(2, 1fr); }
   .tb-right .btn-sm { padding: 5px 7px; font-size: 11px; }
   .ev-card-flex { flex-direction: column; align-items: flex-start; }
   .modal-box { max-height: 95vh; }

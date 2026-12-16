@@ -73,8 +73,7 @@
       var w = canvas.width;
       var h = canvas.height;
       var damageMode = api.isDamage();
-      ctx.fillStyle = '#090E17';
-      ctx.fillRect(0, 0, w, h);
+      api.drawBackdrop(ctx, w, h, 444);
 
       var secX = 166;
       var secY = 34;
@@ -168,21 +167,21 @@
       // Kennwerte rechts
       ctx.textAlign = 'left';
       ctx.fillStyle = '#CBD5E1';
-      var infoFont = 'bold 12px Consolas, monospace';
+      var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 444, 54);
-      ctx.fillText('Höhe h = ' + scenario.hMm + ' mm', 444, 76);
-      ctx.fillText('Stab y = ' + scenario.barDistFromBottomMm + ' mm', 444, 98);
+      ctx.fillText('Beton: ' + scenario.concrete, 442, 54, 130);
+      ctx.fillText('Höhe h = ' + scenario.hMm + ' mm', 442, 76, 130);
+      ctx.fillText('Stab y = ' + scenario.barDistFromBottomMm + ' mm', 442, 98, 130);
       if (modTopMm > 0) {
         ctx.fillStyle = '#F59E0B';
-        ctx.fillText('oben ' + modTopMm + ' mm (mäßig)', 444, 130);
+        ctx.fillText('oben ' + modTopMm + ' mm (mäßig)', 442, 130, 130);
       }
       ctx.fillStyle = '#2EC4B6';
-      ctx.fillText('unten ' + (scenario.hMm - modTopMm) + ' mm (gut)', 444, 152);
+      ctx.fillText('unten ' + (scenario.hMm - modTopMm) + ' mm (gut)', 442, 152, 130);
 
       if (api.opts.spickzettelActive) {
         ctx.fillStyle = '#FACC15';
-        drawMath(ctx, 'Ziel f_bd ≈ ' + expectedFbd.toFixed(2), 444, 192, infoFont);
+        drawMath(ctx, 'Ziel f_bd ≈ ' + expectedFbd.toFixed(2), 442, 192, infoFont);
       }
     }
 

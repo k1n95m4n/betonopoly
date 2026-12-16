@@ -41,7 +41,7 @@
         drawFrame: function (tick) {
           var w = canvas.width, h = canvas.height;
           var damageMode = api.isDamage();
-          ctx.fillStyle = '#090E17'; ctx.fillRect(0, 0, w, h);
+          api.drawBackdrop(ctx, w, h, 398);
           api.drawConcreteBlock(ctx, 36, 30, 344, 188);
 
           // Kreisförmiges 3er-Stabbündel + gestrichelter Vergleichskreis Ø_n
@@ -173,7 +173,7 @@
         drawFrame: function (tick) {
           var w = canvas.width, h = canvas.height;
           var damageMode = api.isDamage();
-          ctx.fillStyle = '#090E17'; ctx.fillRect(0, 0, w, h);
+          api.drawBackdrop(ctx, w, h, 398);
           api.drawConcreteBlock(ctx, 28, 30, 355, 185, { fill: '#141D2F' });
 
           var lapPx = Math.round((mState.l0Mm / 850) * 160);
@@ -256,7 +256,7 @@
       drawFrame: function (tick) {
         var w = canvas.width, h = canvas.height;
         var damageMode = api.isDamage();
-        ctx.fillStyle = '#090E17'; ctx.fillRect(0, 0, w, h);
+        api.drawBackdrop(ctx, w, h, 400);
         api.drawConcreteBlock(ctx, 40, 34, 340, 180);
 
         api.drawRibbedBar(ctx, 70, 90, 260, 90, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });

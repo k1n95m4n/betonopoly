@@ -36,7 +36,7 @@
           '<ul>' +
             '<li><b>Vor dem Wurf (1× frei):</b> Baut eine eigene Baustelle direkt auf <b>Stufe 2</b> oder <b>Stufe 3 ★</b> aus!</li>' +
             '<li><b>Stufe 1 · Fundament:</b> Grundstück per EC2-Kurzfrage sichern (+30.000 € Bonus).</li>' +
-            '<li><b>Stufe 2 · Bewehrung:</b> Interaktive 32-Bit Bau-Challenge (+20.000 € Spar-Bonus bei optimaler Länge!).</li>' +
+            '<li><b>Stufe 2 · Bewehrung:</b> Interaktive 64-Bit Bau-Challenge (+20.000 € Spar-Bonus bei optimaler Länge!).</li>' +
             '<li><b>Stufe 3 · Abnahme ★:</b> ' + rt('Norm-Rechnung ($l_{b,\\mathrm{rqd}}$, $l_{bd}$, $l_0$)') + ' für doppeltes Honorar &amp; Stern!</li>' +
           '</ul>' +
         '</div>' +
@@ -123,7 +123,7 @@
 
   function openTrainingMenu(deps) {
     var CB = root.CONTENT_BANK;
-    var html = '<p>Starte jede der 5 interaktiven 32-Bit-Bau-Challenges direkt zum Üben oder Vorführen im Seminar (ohne Würfeln):</p><div class="depot-grid">';
+    var html = '<p>Starte jede der 5 interaktiven 64-Bit-Bau-Challenges direkt zum Üben oder Vorführen im Seminar (ohne Würfeln):</p><div class="depot-grid">';
     var dKeys = ['d1', 'd2', 'd3', 'd4', 'd5'];
     dKeys.forEach(function (dk) {
       var d = CB.DISTRICTS[dk];
@@ -307,9 +307,11 @@
       var acc = r.player.stats.answered > 0 ? Math.round(r.accuracy * 100) + '%' : '—';
       var isHelmet = info.helmetWinner && info.helmetWinner.id === r.player.id;
       var isVest = info.vestWinner && info.vestWinner.id === r.player.id;
+      var cMeta = PA && PA.CHARACTER_MAP && r.player.characterId ? PA.CHARACTER_MAP[r.player.characterId] : null;
       return '<tr>' +
         '<td>' + (idx + 1) + '.</td>' +
-        '<td><b>' + escapeHtml(r.player.name) + '</b> ' + (isHelmet ? '🏆' : '') + (isVest ? '🦺' : '') + '</td>' +
+        '<td><b>' + escapeHtml(r.player.name) + '</b> ' + (isHelmet ? '🏆' : '') + (isVest ? '🦺' : '') +
+          (cMeta ? '<div class="muted-small">' + escapeHtml(cMeta.name) + '</div>' : '') + '</td>' +
         '<td class="mono">' + FMT.formatEuro(r.netWorth) + '</td>' +
         '<td class="mono">' + r.stage3Count + ' ★</td>' +
         '<td class="mono">' + acc + ' (' + r.player.stats.correct + '/' + r.player.stats.answered + ')</td>' +

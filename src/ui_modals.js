@@ -17,6 +17,9 @@
   var animTick = 0;
   var boardRaf = null;
   var podiumRaf = null;
+  var charSelectRaf = null;
+  var charSelectTick = 0;
+  var charSelectState = null;
   var activeChallengeHandle = null;
   var activeTimerId = null;
   var uiTimeoutIds = [];
@@ -148,13 +151,23 @@
     if (win) win.classList.toggle('hidden');
   }
 
+  function stopCharSelectLoop() {
+    if (charSelectRaf) {
+      cancelAnimationFrame(charSelectRaf);
+      charSelectRaf = null;
+    }
+  }
+
   function returnToMenu() {
     clearUiTimers();
+    stopCharSelectLoop();
+    charSelectState = null;
     if (engine && engine.clearPendingTimers) engine.clearPendingTimers();
     if (podiumRaf) { cancelAnimationFrame(podiumRaf); podiumRaf = null; }
     closeModal();
     closeOverlayDrawer();
     $('screen-game').classList.add('hidden');
+    if ($('screen-charselect')) $('screen-charselect').classList.add('hidden');
     $('screen-title').classList.remove('hidden');
     refreshResumeBanner();
   }
@@ -175,6 +188,280 @@
   }
 
   // =========================================================================
+  // 64-BIT CHARAKTERAUSWAHL (ALLE SPIELMODI, EINZIGARTIGE FIGUREN)
+  // =========================================================================
+  function getTakenCharMap(picks, currentIdx) {
+    var taken = {};
+    for (var i = 0; i < currentIdx; i++) {
+      if (picks[i]) taken[picks[i]] = i;
+    }
+    return taken;
+  }
+
+  function firstAvailableCharId(picks, currentIdx) {
+    var chars = PA && PA.CHARACTERS ? PA.CHARACTERS : [];
+    var taken = getTakenCharMap(picks, currentIdx);
+    for (var i = 0; i < chars.length; i++) {
+      if (taken[chars[i].id] === undefined) return chars[i].id;
+    }
+    return chars.length ? chars[0].id : 'fiete';
+  }
+
+  function finalizeCharSelectionAndStart() {
+    if (!charSelectState) return;
+    var cfg = charSelectState.config;
+    var chars = PA && PA.CHARACTERS ? PA.CHARACTERS : [];
+    var used = {};
+    var humanCursor = 0;
+    for (var i = 0; i < cfg.players.length; i++) {
+      if (!cfg.players[i].isAI) {
+        var cid = charSelectState.picks[humanCursor] || firstAvailableCharId(charSelectState.picks, humanCursor);
+        cfg.players[i].characterId = cid;
+        used[cid] = true;
+        humanCursor++;
+      }
+    }
+    // Übrige freie Figuren zufällig und einzigartig an KI-Gegner vergeben
+    var remaining = chars.map(function (c) { return c.id; }).filter(function (id) { return !used[id]; });
+    for (var sh = remaining.length - 1; sh > 0; sh--) {
+      var rj = Math.floor(Math.random() * (sh + 1));
+      var tmp = remaining[sh];
+      remaining[sh] = remaining[rj];
+      remaining[rj] = tmp;
+    }
+    for (var j = 0; j < cfg.players.length; j++) {
+      if (cfg.players[j].isAI) {
+        cfg.players[j].characterId = remaining.shift() || (chars[j % chars.length] ? chars[j % chars.length].id : 'bot');
+      }
+    }
+    stopCharSelectLoop();
+    charSelectState = null;
+    if ($('screen-charselect')) $('screen-charselect').classList.add('hidden');
+    startSession(cfg);
+  }
+
+  function renderCharacterSelectUI() {
+    if (!charSelectState || !PA) return;
+    var chars = PA.CHARACTERS || [];
+    var colors = PA.PLAYER_COLORS || [];
+    var humans = charSelectState.humans;
+    var curIdx = charSelectState.currentIdx;
+    var curPlayer = humans[curIdx];
+    var curColor = colors[curPlayer.colorIdx] || colors[0] || { hex: '#2EC4B6', name: 'Teal' };
+    var taken = getTakenCharMap(charSelectState.picks, curIdx);
+
+    if (!charSelectState.focusedId || taken[charSelectState.focusedId] !== undefined) {
+      charSelectState.focusedId = firstAvailableCharId(charSelectState.picks, curIdx);
+    }
+
+    var headingEl = $('cs-heading');
+    if (headingEl) {
+      headingEl.textContent = humans.length > 1
+        ? ('Spieler ' + (curIdx + 1) + ' / ' + humans.length + ' wählt: ' + curPlayer.name)
+        : ('Wähle deine 64-Bit-Spielfigur: ' + curPlayer.name);
+    }
+
+    var pillsEl = $('cs-player-pills');
+    if (pillsEl) {
+      pillsEl.innerHTML = humans.map(function (hp, idx) {
+        var c = colors[hp.colorIdx] || colors[0];
+        var pickedId = charSelectState.picks[idx];
+        var pickedMeta = pickedId && PA.CHARACTER_MAP ? PA.CHARACTER_MAP[pickedId] : null;
+        var cls = 'cs-step-pill' + (idx === curIdx ? ' active' : (idx < curIdx ? ' done' : ''));
+        var status = idx < curIdx && pickedMeta
+          ? ('✓ ' + pickedMeta.name)
+          : (idx === curIdx ? 'wählt …' : 'wartet');
+        return '<span class="' + cls + '">' +
+          '<span class="cs-dot" style="background:' + c.hex + '"></span>' +
+          '<span>#' + (idx + 1) + ' ' + escapeHtml(hp.name) + ' · ' + escapeHtml(status) + '</span>' +
+        '</span>';
+      }).join('');
+    }
+
+    var aiHint = $('cs-ai-hint');
+    if (aiHint) {
+      var hasAI = charSelectState.config.players.some(function (p) { return p.isAI; });
+      aiHint.classList.toggle('hidden', !hasAI);
+    }
+
+    var gridEl = $('cs-grid');
+    if (gridEl) {
+      gridEl.innerHTML = chars.map(function (ch) {
+        var takenByIdx = taken[ch.id];
+        var isTaken = takenByIdx !== undefined;
+        var isSel = !isTaken && charSelectState.focusedId === ch.id;
+        var takenBadge = '';
+        if (isTaken) {
+          var ownerP = humans[takenByIdx];
+          var ownerCol = colors[ownerP.colorIdx] || colors[0];
+          takenBadge = '<span class="char-taken-badge" style="border-color:' + ownerCol.hex + '">✓ #' + (takenByIdx + 1) + ' ' + escapeHtml(ownerP.name) + '</span>';
+        }
+        return '<button type="button" class="char-card' + (isSel ? ' selected' : '') + (isTaken ? ' taken' : '') + '" ' +
+          'data-char-id="' + ch.id + '" role="option" aria-selected="' + (isSel ? 'true' : 'false') + '"' +
+          (isTaken ? ' disabled' : '') + (isSel ? ' style="border-color:' + curColor.hex + '"' : '') + '>' +
+          takenBadge +
+          '<canvas class="char-thumb" width="64" height="88" data-thumb-char="' + ch.id + '"></canvas>' +
+          '<span class="char-card-name">' + escapeHtml(ch.name) + '</span>' +
+          '<span class="char-card-role">' + escapeHtml(ch.role) + '</span>' +
+        '</button>';
+      }).join('');
+
+      // 64-Bit Charakter-Miniaturen gestochen scharf in die Karten zeichnen
+      var thumbs = gridEl.querySelectorAll('canvas[data-thumb-char]');
+      for (var t = 0; t < thumbs.length; t++) {
+        var tc = thumbs[t];
+        var tcid = tc.getAttribute('data-thumb-char');
+        var sp = PA.getCharacterSprite ? PA.getCharacterSprite(tcid, 'idle', false, false, 2) : null;
+        if (sp) {
+          var tctx = tc.getContext('2d');
+          tctx.imageSmoothingEnabled = false;
+          tctx.clearRect(0, 0, tc.width, tc.height);
+          tctx.drawImage(sp, 0, 0, tc.width, tc.height);
+        }
+      }
+
+      var cards = gridEl.querySelectorAll('.char-card:not(:disabled)');
+      for (var ci = 0; ci < cards.length; ci++) {
+        cards[ci].addEventListener('click', function () {
+          var cid = this.getAttribute('data-char-id');
+          SFX.playClick();
+          charSelectState.focusedId = cid;
+          renderCharacterSelectUI();
+        });
+        cards[ci].addEventListener('dblclick', function () {
+          var cid = this.getAttribute('data-char-id');
+          charSelectState.focusedId = cid;
+          confirmCurrentCharacterPick();
+        });
+      }
+    }
+
+    var focusedMeta = (PA.CHARACTER_MAP && PA.CHARACTER_MAP[charSelectState.focusedId]) || chars[0];
+    if (focusedMeta) {
+      if ($('cs-preview-name')) $('cs-preview-name').textContent = focusedMeta.name;
+      if ($('cs-preview-role')) $('cs-preview-role').textContent = focusedMeta.role;
+      if ($('cs-preview-bio')) $('cs-preview-bio').textContent = focusedMeta.bio;
+      if ($('cs-preview-motto')) $('cs-preview-motto').innerHTML = rt(focusedMeta.motto);
+      var confirmBtn = $('btn-cs-confirm');
+      if (confirmBtn) {
+        var isLast = curIdx >= humans.length - 1;
+        confirmBtn.textContent = isLast
+          ? ('🚀 Als ' + focusedMeta.name + ' starten!')
+          : ('✅ ' + focusedMeta.name + ' wählen → Weiter zu ' + humans[curIdx + 1].name);
+      }
+    }
+  }
+
+  function confirmCurrentCharacterPick() {
+    if (!charSelectState) return;
+    SFX.playClick();
+    var idx = charSelectState.currentIdx;
+    var taken = getTakenCharMap(charSelectState.picks, idx);
+    var cid = charSelectState.focusedId;
+    if (!cid || taken[cid] !== undefined) {
+      cid = firstAvailableCharId(charSelectState.picks, idx);
+    }
+    charSelectState.picks[idx] = cid;
+    if (idx + 1 < charSelectState.humans.length) {
+      charSelectState.currentIdx = idx + 1;
+      charSelectState.focusedId = firstAvailableCharId(charSelectState.picks, charSelectState.currentIdx);
+      renderCharacterSelectUI();
+    } else {
+      finalizeCharSelectionAndStart();
+    }
+  }
+
+  function stepBackCharacterSelect() {
+    if (!charSelectState) return;
+    SFX.playClick();
+    if (charSelectState.currentIdx > 0) {
+      charSelectState.currentIdx--;
+      charSelectState.focusedId = charSelectState.picks[charSelectState.currentIdx] || firstAvailableCharId(charSelectState.picks, charSelectState.currentIdx);
+      charSelectState.picks[charSelectState.currentIdx] = null;
+      renderCharacterSelectUI();
+    } else {
+      stopCharSelectLoop();
+      charSelectState = null;
+      $('screen-charselect').classList.add('hidden');
+      $('screen-title').classList.remove('hidden');
+    }
+  }
+
+  function openCharacterSelect(config) {
+    var humans = config.players.filter(function (p) { return !p.isAI; });
+    if (!humans.length) {
+      startSession(config);
+      return;
+    }
+    charSelectState = {
+      config: config,
+      humans: humans,
+      currentIdx: 0,
+      picks: new Array(humans.length),
+      focusedId: (PA && PA.CHARACTERS && PA.CHARACTERS[0]) ? PA.CHARACTERS[0].id : 'fiete'
+    };
+
+    $('screen-title').classList.add('hidden');
+    $('screen-game').classList.add('hidden');
+    $('screen-charselect').classList.remove('hidden');
+    renderCharacterSelectUI();
+
+    stopCharSelectLoop();
+    function stageLoop() {
+      if (!charSelectState) return;
+      charSelectTick++;
+      var sc = $('cs-stage-canvas');
+      var curH = charSelectState.humans[charSelectState.currentIdx];
+      if (sc && PA && PA.renderCharacterStage && curH) {
+        PA.renderCharacterStage(sc, charSelectState.focusedId, curH.colorIdx, charSelectTick);
+      }
+      charSelectRaf = requestAnimationFrame(stageLoop);
+    }
+    stageLoop();
+  }
+
+  function initCharacterSelectControls() {
+    if ($('btn-cs-confirm')) {
+      $('btn-cs-confirm').addEventListener('click', confirmCurrentCharacterPick);
+    }
+    if ($('btn-cs-back')) {
+      $('btn-cs-back').addEventListener('click', stepBackCharacterSelect);
+    }
+    if ($('btn-cs-random')) {
+      $('btn-cs-random').addEventListener('click', function () {
+        if (!charSelectState || !PA) return;
+        SFX.playClick();
+        var taken = getTakenCharMap(charSelectState.picks, charSelectState.currentIdx);
+        var free = (PA.CHARACTERS || []).filter(function (c) { return taken[c.id] === undefined; });
+        if (free.length > 1) {
+          free = free.filter(function (c) { return c.id !== charSelectState.focusedId; });
+        }
+        if (free.length) {
+          charSelectState.focusedId = free[Math.floor(Math.random() * free.length)].id;
+          renderCharacterSelectUI();
+        }
+      });
+    }
+    if ($('btn-cs-quickstart')) {
+      $('btn-cs-quickstart').addEventListener('click', function () {
+        if (!charSelectState || !PA) return;
+        SFX.playClick();
+        var pool = (PA.CHARACTERS || []).map(function (c) { return c.id; });
+        var taken = getTakenCharMap(charSelectState.picks, charSelectState.currentIdx);
+        var free = pool.filter(function (id) { return taken[id] === undefined; });
+        for (var i = free.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = free[i]; free[i] = free[j]; free[j] = tmp;
+        }
+        for (var k = charSelectState.currentIdx; k < charSelectState.humans.length; k++) {
+          charSelectState.picks[k] = free.shift() || pool[k % pool.length];
+        }
+        finalizeCharSelectionAndStart();
+      });
+    }
+  }
+
+  // =========================================================================
   // STARTBILDSCHIRM
   // =========================================================================
   function initStartScreen() {
@@ -190,6 +477,8 @@
         tctx.drawImage(sprites.vest, 92, 10, 52, 52);
       }
     }
+
+    initCharacterSelectControls();
 
     var modeRadios = document.querySelectorAll('input[name="game-mode"]');
     function refreshPlayerInputs() {
@@ -245,7 +534,7 @@
         players.push({ name: soloName, isAI: false, colorIdx: 0 });
       }
 
-      startSession({
+      openCharacterSelect({
         mode: mode,
         maxRounds: maxRounds,
         learningMode: learningMode,
@@ -329,6 +618,8 @@
 
   function startSession(config, resumeSnapshot) {
     clearUiTimers();
+    stopCharSelectLoop();
+    charSelectState = null;
     if (engine && engine.clearPendingTimers) engine.clearPendingTimers();
     if (renderer && renderer.destroy) {
       renderer.destroy();
@@ -337,6 +628,7 @@
     if (podiumRaf) { cancelAnimationFrame(podiumRaf); podiumRaf = null; }
 
     $('screen-title').classList.add('hidden');
+    if ($('screen-charselect')) $('screen-charselect').classList.add('hidden');
     $('screen-game').classList.remove('hidden');
 
     engine = GE.createGameEngine({
@@ -443,18 +735,41 @@
       var nw = engine.calcNetWorth(p);
       var s3 = engine.countCompletedStage3(p.id);
       var acc = p.stats.answered > 0 ? Math.round((p.stats.correct / p.stats.answered) * 100) + '%' : '—';
+      var cid = p.characterId || 'fiete';
+      var cMeta = PA && PA.CHARACTER_MAP ? PA.CHARACTER_MAP[cid] : null;
       return '<div class="player-card' + (isCur ? ' active' : '') + '" style="border-left:4px solid ' + pc.hex + '">' +
-        '<div class="pc-head">' +
-          '<span class="pc-name"><span class="mono muted-small">#' + (p.id + 1) + '</span> ' + escapeHtml(p.name) + (p.detained ? ' <em class="tag-warn">BIB</em>' : '') + (p.skipTurns > 0 ? ' <em class="tag-warn">PAUSE</em>' : '') + '</span>' +
-          '<span class="pc-cash mono">' + FMT.formatEuro(p.budget) + '</span>' +
-        '</div>' +
-        '<div class="pc-meta">' +
-          '<span>Bauwert: <b>' + FMT.formatEuroShort(nw) + '</b></span>' +
-          '<span>★ Großbau: <b>' + s3 + '/3</b></span>' +
-          '<span>EC2: <b>' + acc + '</b></span>' +
+        '<div class="pc-row">' +
+          '<canvas class="hud-char-icon" width="32" height="44" data-hud-char="' + escapeHtml(cid) + '" style="border-color:' + pc.hex + '" aria-hidden="true"></canvas>' +
+          '<div class="pc-main">' +
+            '<div class="pc-head">' +
+              '<span class="pc-name"><span class="mono muted-small">#' + (p.id + 1) + '</span> ' + escapeHtml(p.name) +
+                (cMeta ? '<span class="pc-char-tag">· ' + escapeHtml(cMeta.name) + '</span>' : '') +
+                (p.detained ? ' <em class="tag-warn">BIB</em>' : '') + (p.skipTurns > 0 ? ' <em class="tag-warn">PAUSE</em>' : '') + '</span>' +
+              '<span class="pc-cash mono">' + FMT.formatEuro(p.budget) + '</span>' +
+            '</div>' +
+            '<div class="pc-meta">' +
+              '<span>Bauwert: <b>' + FMT.formatEuroShort(nw) + '</b></span>' +
+              '<span>★ Großbau: <b>' + s3 + '/3</b></span>' +
+              '<span>EC2: <b>' + acc + '</b></span>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>';
     }).join('');
+
+    // 64-Bit Mini-Portraits in die Spieler-Karten zeichnen
+    var hudIcons = listEl.querySelectorAll('canvas[data-hud-char]');
+    for (var hi = 0; hi < hudIcons.length; hi++) {
+      var hc = hudIcons[hi];
+      var hcid = hc.getAttribute('data-hud-char');
+      var hsp = PA && PA.getCharacterSprite ? PA.getCharacterSprite(hcid, 'idle', false, false, 2) : null;
+      if (hsp) {
+        var hctx = hc.getContext('2d');
+        hctx.imageSmoothingEnabled = false;
+        hctx.clearRect(0, 0, hc.width, hc.height);
+        hctx.drawImage(hsp, 0, 0, hc.width, hc.height);
+      }
+    }
 
     var toolEl = $('hud-tools');
     if (cur.tools.length === 0) {
@@ -522,7 +837,7 @@
         });
       }
     } else if (st.phase === 'rolling') {
-      actBox.innerHTML = '<div class="turn-banner">🎲 32-Bit Würfel rollt in der Arena …</div>';
+      actBox.innerHTML = '<div class="turn-banner">🎲 64-Bit Würfel rollt in der Arena …</div>';
     } else if (st.phase === 'rolled') {
       var hasToolPause = engine.hasStepModTool(cur);
       actBox.innerHTML =
@@ -531,7 +846,7 @@
         '<button type="button" id="btn-execute-move" class="btn btn-gold btn-lg full-w">▶ ' + st.pendingSteps + ' Felder vorrücken</button>';
       $('btn-execute-move').addEventListener('click', triggerExecuteMove);
     } else if (st.phase === 'moving') {
-      actBox.innerHTML = '<div class="turn-banner">🎥 BAU-CAM verfolgt Zug (' + st.pendingSteps + ' Schritte) …</div>';
+      actBox.innerHTML = '<div class="turn-banner">🎥 64-Bit BAU-CAM verfolgt Zug (' + st.pendingSteps + ' Schritte) …</div>';
     } else {
       actBox.innerHTML = '<div class="turn-banner">Baustellen-Entscheidung offen …</div>';
     }
@@ -1085,13 +1400,13 @@
   }
 
   // =========================================================================
-  // TUHH-EREIGNISKARTEN (MIT 32-BIT VIGNETTE) & STAHLHANDEL
+  // TUHH-EREIGNISKARTEN (MIT 64-BIT VIGNETTE) & STAHLHANDEL
   // =========================================================================
   function openTuhhEventModal(card, player, tile, done) {
     var html =
       '<div class="event-card-box">' +
         '<div class="ev-card-flex">' +
-          '<canvas id="tuhh-vignette-canvas" class="ev-vignette-canvas" width="96" height="72" aria-hidden="true"></canvas>' +
+          '<canvas id="tuhh-vignette-canvas" class="ev-vignette-canvas" width="160" height="120" aria-hidden="true"></canvas>' +
           '<div>' +
             '<div class="ev-tag">' + escapeHtml(card.tag) + '</div>' +
             '<h3>' + rt(card.title) + '</h3>' +
@@ -1609,8 +1924,19 @@
           closeModal();
           return;
         }
+        var csScreen = $('screen-charselect');
+        if (csScreen && !csScreen.classList.contains('hidden') && charSelectState) {
+          stepBackCharacterSelect();
+          return;
+        }
       }
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+      var csActive = $('screen-charselect') && !$('screen-charselect').classList.contains('hidden') && charSelectState;
+      if (csActive && e.key === 'Enter' && (!e.target || e.target.tagName !== 'BUTTON')) {
+        e.preventDefault();
+        confirmCurrentCharacterPick();
+        return;
+      }
       if (e.key === 't' || e.key === 'T') { REF.openHandbookModal(getRefDeps()); return; }
       if (e.key === 'c' || e.key === 'C') { toggleCalculator(); return; }
       if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {

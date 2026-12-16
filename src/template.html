@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BETONOPOLY – Verankerung &amp; Bewehrungsstöße (TUHH Stahlbetonbau II)</title>
-  <meta name="description" content="32-Bit Baustellen-Monopoly Lernspiel für Stahlbetonbau II (DIN EN 1992-1-1 + NA(D)): Verankerungslängen und Bewehrungsstöße in Hamburg &amp; an der TUHH." />
+  <meta name="description" content="64-Bit Baustellen-Monopoly Lernspiel für Stahlbetonbau II (DIN EN 1992-1-1 + NA(D)): Verankerungslängen und Bewehrungsstöße in Hamburg &amp; an der TUHH." />
   <style>
 {{INLINE_CSS}}
   </style>
@@ -16,8 +16,8 @@
       <div class="title-header">
         <div>
           <h1>BETONOPOLY · HAMBURG &amp; TUHH</h1>
-          <p class="title-sub">32-Bit Lernspiel zu <b>Verankerungslängen &amp; Bewehrungsstößen</b> (DIN EN 1992-1-1 + NA(D), Kap. 6.6–6.9)</p>
-          <p class="muted-small">Institut für Massivbau (TUHH) · Skript Prof. Dr.-Ing. L. Henze · Offline-Einzeldatei</p>
+          <p class="title-sub">64-Bit Lernspiel zu <b>Verankerungslängen &amp; Bewehrungsstößen</b> (DIN EN 1992-1-1 + NA(D), Kap. 6.6–6.9)</p>
+          <p class="muted-small">Institut für Massivbau (TUHH) · Skript Prof. Dr.-Ing. L. Henze · 8 wählbare 64-Bit-Spielfiguren · Offline-Einzeldatei</p>
         </div>
         <canvas id="title-trophy-canvas" width="160" height="72" aria-label="Goldener Bauhelm und Goldene Warnweste"></canvas>
       </div>
@@ -37,10 +37,10 @@
         <div class="cfg-section">
           <h3>1. Spielmodus &amp; Bauunternehmen</h3>
           <div class="radio-list">
-            <label class="radio-opt"><input type="radio" name="game-mode" value="hotseat" checked /><span><b>Hot-Seat (2–4 Spieler:innen / Teams)</b><br/><span class="muted-small">Wettkampf am Laptop/Beamer – inkl. Peer-Audit &amp; Anti-Spoiler!</span></span></label>
+            <label class="radio-opt"><input type="radio" name="game-mode" value="hotseat" checked /><span><b>Hot-Seat (2–4 Spieler:innen / Teams)</b><br/><span class="muted-small">Wettkampf am Laptop/Beamer – inkl. Figurenwahl, Peer-Audit &amp; Anti-Spoiler!</span></span></label>
             <label class="radio-opt"><input type="radio" name="game-mode" value="coop" /><span><b>Koop-Konsortium (2–4 Teams gemeinsam)</b><br/><span class="muted-small">Baut zusammen 4 Großbaustellen ★ (≥ 65 % EC2-Quote) – kein Honorar unter Partnern!</span></span></label>
-            <label class="radio-opt"><input type="radio" name="game-mode" value="ai" /><span><b>Solo gegen KI-Bauunternehmen</b><br/><span class="muted-small">Trete alleine gegen 1–3 KI-Konkurrenten an.</span></span></label>
-            <label class="radio-opt"><input type="radio" name="game-mode" value="solo" /><span><b>Solo-Bauleiter (ohne KI-Wartezeit)</b><br/><span class="muted-small">Spiele im eigenen Tempo um Goldene Warnweste &amp; Goldenen Bauhelm.</span></span></label>
+            <label class="radio-opt"><input type="radio" name="game-mode" value="ai" /><span><b>Solo gegen KI-Bauunternehmen</b><br/><span class="muted-small">Wähle deine Spielfigur und trete gegen 1–3 KI-Konkurrenten an.</span></span></label>
+            <label class="radio-opt"><input type="radio" name="game-mode" value="solo" /><span><b>Solo-Bauleiter (ohne KI-Wartezeit)</b><br/><span class="muted-small">Spiele mit deiner Wunschfigur um Goldene Warnweste &amp; Goldenen Bauhelm.</span></span></label>
           </div>
 
           <div id="cfg-hotseat-box">
@@ -90,7 +90,50 @@
           <button type="button" id="btn-title-handbook" class="btn btn-secondary">📖 EC2-Taschenbuch</button>
           <button type="button" id="btn-title-review" class="btn btn-secondary">🔍 Prüfmodus</button>
         </div>
-        <button type="button" id="btn-start-game" class="btn btn-gold btn-lg">🚀 Baustelle eröffnen &amp; Starten!</button>
+        <button type="button" id="btn-start-game" class="btn btn-gold btn-lg">🚀 Figuren wählen &amp; Starten!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 64-BIT CHARAKTERAUSWAHL -->
+  <section id="screen-charselect" class="hidden" aria-label="Spielfigur auswählen">
+    <div class="title-card charselect-card">
+      <div class="cs-header">
+        <div>
+          <div class="cs-kicker mono">64-BIT SPIELFIGUR-AUSWAHL · 100 % CHANCENGLEICHHEIT</div>
+          <h2 id="cs-heading">Spieler 1 wählt seine Spielfigur</h2>
+        </div>
+        <div id="cs-player-pills" class="cs-player-pills"></div>
+      </div>
+
+      <div class="cs-layout">
+        <div id="cs-grid" class="cs-grid" role="listbox" aria-label="Verfügbare 64-Bit Spielfiguren"></div>
+
+        <aside class="cs-preview-panel">
+          <div class="cs-stage-wrap">
+            <canvas id="cs-stage-canvas" width="220" height="186" aria-label="Animierte 64-Bit-Vorschau der Spielfigur"></canvas>
+          </div>
+          <div class="cs-preview-info">
+            <div class="cs-preview-head">
+              <strong id="cs-preview-name">Beton-Fiete</strong>
+              <span id="cs-preview-role" class="pill pill-teal">Hamburger Polier</span>
+            </div>
+            <p id="cs-preview-bio" class="cs-preview-bio"></p>
+            <blockquote id="cs-preview-motto" class="cs-preview-motto"></blockquote>
+          </div>
+          <button type="button" id="btn-cs-confirm" class="btn btn-gold btn-lg full-w">✅ Spielfigur bestätigen</button>
+        </aside>
+      </div>
+
+      <div class="cs-footer">
+        <div class="btn-row">
+          <button type="button" id="btn-cs-back" class="btn btn-secondary btn-sm">← Zurück</button>
+          <button type="button" id="btn-cs-random" class="btn btn-secondary btn-sm">🎲 Zufällige Figur</button>
+        </div>
+        <div class="btn-row">
+          <span id="cs-ai-hint" class="muted-small hidden">🤖 KI-Gegner erhalten automatisch freie Figuren.</span>
+          <button type="button" id="btn-cs-quickstart" class="btn btn-primary btn-sm">⚡ Alle zufällig &amp; direkt starten</button>
+        </div>
       </div>
     </div>
   </section>
@@ -117,7 +160,7 @@
 
     <main id="game-layout">
       <div id="board-stage">
-        <canvas id="board-canvas" width="620" height="620" aria-label="BETONOPOLY 32-Bit Spielbrett"></canvas>
+        <canvas id="board-canvas" width="1240" height="1240" aria-label="BETONOPOLY 64-Bit Spielbrett"></canvas>
       </div>
       <aside id="sidebar">
         <div class="side-panel" id="hud-action" aria-live="polite"></div>

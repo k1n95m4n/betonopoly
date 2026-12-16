@@ -142,20 +142,16 @@ assert.throws(() => CALC.evaluateExpression('alert(1)'), /Unerlaubtes Zeichen/);
 assert.throws(() => CALC.evaluateExpression('2 + (3'), /Klammer/);
 console.log('PASS: CALC_PARSER rechnet korrekt und blockiert unerlaubte Eingaben.');
 
-console.log('=== 6. Prüfung 32-Bit Sprite-Matrizen auf einheitliche Breite (src/sprites.js) ===');
+console.log('=== 6. Prüfung 64-Bit Sprite-Engine & 8 spielbare Charaktere (src/sprites.js) ===');
 const SPR = require('../src/sprites.js');
-let gridCount = 0;
-for (const [name, rows] of Object.entries(SPR.ALL_GRIDS)) {
-  const widths = new Set(rows.map(r => r.length));
-  assert.strictEqual(widths.size, 1, `Uneinheitliche Zeilenbreite in ${name}: ${[...widths]}`);
-  gridCount++;
-}
-for (const [name, rows] of Object.entries(SPR.SPECIAL_GRIDS)) {
-  const widths = new Set(rows.map(r => r.length));
-  assert.strictEqual(widths.size, 1, `Uneinheitliche Zeilenbreite in SPECIAL_GRIDS.${name}: ${[...widths]}`);
-  gridCount++;
-}
-console.log(`PASS: Alle ${gridCount} 32-Bit Pixel-Matrizen (inkl. STAGE1_GRID) haben exakte Zeilenbreiten.`);
+assert.strictEqual(SPR.CHARACTERS.length, 8, 'Exakt 8 spielbare 64-Bit-Charaktere erwartet');
+const expectedChars = ['fiete', 'klara', 'svenja', 'hinnerk', 'elena', 'moertel', 'bot', 'lukas'];
+expectedChars.forEach(cid => {
+  assert(SPR.CHARACTER_MAP[cid], `Charakter '${cid}' fehlt in SPR.CHARACTER_MAP`);
+});
+const sprReport = SPR.verifyAllSprites();
+assert(sprReport.total >= 63, `Erwartet >= 63 64-Bit-Sprites, erhalten: ${sprReport.total}`);
+console.log(`PASS: Alle ${sprReport.total} 64-Bit Pixel-Sprites (${SPR.CHARACTERS.length} Charaktere × 4 Posen + Trophäen-Overlays, Prüfstatiker, 11 Wahrzeichen & 7 Spezialfeld-Icons) verifiziert.`);
 
 console.log('=== 7. Psychometrie- & Debriefing-Cube-Prüfung (Katsarov) ===');
 const allMc = [...CB.EC2_EVENTS];

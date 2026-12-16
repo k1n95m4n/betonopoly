@@ -181,13 +181,41 @@ def run():
         page.click("#btn-train-close")
         page.wait_for_timeout(150)
 
-        # 5. Start Hot-Seat 2-player game -> Quick-Start Guide fits 1280x720
+        # 5. Start Hot-Seat 2-player game -> 64-Bit Character Selection Screen (8 unique characters)!
         page.click("#btn-start-game")
+        page.wait_for_timeout(260)
+        assert page.locator("#screen-charselect").is_visible(), "Character selection screen must open after clicking Start!"
+        assert page.locator("#cs-grid .char-card").count() == 8, "Exactly 8 playable characters expected!"
+        cs_overflow = page.evaluate("document.documentElement.scrollHeight > window.innerHeight")
+        assert not cs_overflow, "Character selection screen overflows vertically at 1280x720!"
+
+        # Player 1 (Team Elbe) chooses Professor-Lukas -> verify KaTeX motto renders cleanly!
+        page.click('.char-card[data-char-id="lukas"]')
+        page.wait_for_timeout(180)
+        assert "Professor-Lukas" in page.locator("#cs-preview-name").inner_text()
+        assert_katex_clean(page, "#cs-preview-motto")
+        page.screenshot(path=f"{ARTIFACT_DIR}/18_character_select_p1.png")
+        page.click("#btn-cs-confirm")
+        page.wait_for_timeout(200)
+
+        # Player 2 (Team Alster) sees Professor-Lukas disabled/taken, picks Möwe Mörtel!
+        assert page.locator('.char-card[data-char-id="lukas"]').is_disabled(), "Already chosen character must be disabled for Player 2!"
+        page.click('.char-card[data-char-id="moertel"]')
+        page.wait_for_timeout(180)
+        assert "Möwe Mörtel" in page.locator("#cs-preview-name").inner_text()
+        assert_katex_clean(page, "#cs-preview-motto")
+        page.screenshot(path=f"{ARTIFACT_DIR}/19_character_select_p2.png")
+        page.click("#btn-cs-confirm")
         page.wait_for_timeout(300)
+
         assert page.locator("#screen-game").is_visible()
         assert page.locator("#modal-backdrop").is_visible()
         assert page.locator("#btn-guide-go").is_visible()
         assert_katex_clean(page, "#modal-body")
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players[0].characterId") == "lukas"
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players[1].characterId") == "moertel"
+        assert page.locator('canvas[data-hud-char="lukas"]').is_visible(), "HUD portrait for Professor-Lukas missing!"
+        assert page.locator('canvas[data-hud-char="moertel"]').is_visible(), "HUD portrait for Möwe Mörtel missing!"
 
         guide_fit = page.evaluate("""() => {
             const box = document.getElementById('modal-box');
@@ -444,20 +472,40 @@ def run():
         page.wait_for_timeout(120)
         assert "geladen" in page.locator("#report-export-status").inner_text() or "kopiert" in page.locator("#report-export-status").inner_text()
 
-        # 12. Test Game #2 (Koop Mode!) + Verify NO duplicate BoardRenderer listener bug!
+        # 12. Test Game #2 (Koop Mode!) via Quick-Start Character Selection + Verify NO duplicate BoardRenderer listener bug!
         page.click("#btn-vic-menu")
         page.wait_for_timeout(200)
         page.evaluate("localStorage.setItem('betonopoly_skip_intro', '1')")
         page.click('input[name="game-mode"][value="coop"]')
         page.click("#btn-start-game")
+        page.wait_for_timeout(200)
+        assert page.locator("#screen-charselect").is_visible(), "Character selection must open for Koop mode too!"
+        page.click("#btn-cs-quickstart")
         page.wait_for_timeout(300)
         assert page.locator("#hud-coop-pill").is_visible(), "Koop HUD pill must be visible in Koop mode!"
+        coop_chars = page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players.map(p => p.characterId)")
+        assert len(set(coop_chars)) == len(coop_chars), f"Koop quick-start must assign unique characters: {coop_chars}"
 
         # Single toggle click in Game #2 MUST switch skyline -> cam (not double-toggle back to skyline!)
         assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
         dispatch_canvas_pointer(page, "window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle")
         page.wait_for_timeout(120)
         assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "cam", "Listener leak! Game #2 toggle double-fired!"
+
+        # 12b. Test AI Mode Character Selection -> human chooses character, AI bots automatically receive unique remaining characters!
+        page.click("#btn-top-menu")
+        page.wait_for_timeout(180)
+        page.click('input[name="game-mode"][value="ai"]')
+        page.click("#btn-start-game")
+        page.wait_for_timeout(200)
+        assert page.locator("#screen-charselect").is_visible()
+        assert page.locator("#cs-ai-hint").is_visible(), "AI hint must be visible in AI mode character select!"
+        page.click('.char-card[data-char-id="bot"]')
+        page.click("#btn-cs-confirm")
+        page.wait_for_timeout(260)
+        ai_chars = page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players.map(p => p.characterId)")
+        assert ai_chars[0] == "bot", f"Human chose B500B-Bot, got {ai_chars}"
+        assert len(set(ai_chars)) == len(ai_chars), f"AI opponents must receive unique remaining characters: {ai_chars}"
 
         # 13. Test Mobile Portrait Viewport (390x844)
         page.set_viewport_size({"width": 390, "height": 844})
@@ -474,7 +522,7 @@ def run():
         for e in errors:
             print(" -", e)
         raise SystemExit(1)
-    print("PASS: Alle P0/P1/P2 Browser-, Neutral-Defaults-, Peer-Audit-, Koop-, Autosave-, Debriefing-Cube-, Listener-Leak- & Mobile-Tests bestanden!")
+    print("PASS: Alle 64-Bit-, Charakterauswahl-, P0/P1/P2 Browser-, Neutral-Defaults-, Peer-Audit-, Koop-, KI-, Autosave-, Debriefing-Cube-, Listener-Leak- & Mobile-Tests bestanden!")
 
 
 if __name__ == "__main__":

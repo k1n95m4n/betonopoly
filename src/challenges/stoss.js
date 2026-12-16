@@ -78,8 +78,7 @@
       var w = canvas.width;
       var h = canvas.height;
       var damageMode = api.isDamage();
-      ctx.fillStyle = '#090E17';
-      ctx.fillRect(0, 0, w, h);
+      api.drawBackdrop(ctx, w, h, 420);
 
       api.drawConcreteBlock(ctx, 24, 24, 380, 200, { fill: '#141D2F' });
 
@@ -134,20 +133,20 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#CBD5E1';
-      var infoFont = 'bold 12px Consolas, monospace';
+      var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 420, 48);
-      ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 420, 70);
-      drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abstand a < 8 Ø', 420, 92, infoFont);
+      ctx.fillText('Beton: ' + scenario.concrete, 418, 48, 154);
+      ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 418, 70, 154);
+      drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abst. a < 8 Ø', 418, 92, infoFont);
       ctx.fillStyle = '#FACC15';
-      drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 420, 124, infoFont);
+      drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 418, 124, infoFont);
       ctx.fillStyle = '#34D399';
       ctx.font = 'bold 10px Consolas, monospace';
-      ctx.fillText('≤108% Soll: +20k € Bonus', 420, 198, 152);
+      ctx.fillText('≤108% Soll: +20k € Bonus', 418, 198, 152);
       if (api.opts.spickzettelActive) {
         ctx.fillStyle = '#34D399';
         ctx.font = infoFont;
-        drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 420, 152, infoFont);
+        drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 418, 152, infoFont);
       }
     }
 

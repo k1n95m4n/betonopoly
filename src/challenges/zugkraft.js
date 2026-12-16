@@ -63,8 +63,7 @@
       var w = canvas.width;
       var h = canvas.height;
       var damageMode = api.isDamage();
-      ctx.fillStyle = '#090E17';
-      ctx.fillRect(0, 0, w, h);
+      api.drawBackdrop(ctx, w, h, 415);
 
       // Betonbalken mit Fachwerkmodell
       api.drawConcreteBlock(ctx, 36, 26, 360, 74);

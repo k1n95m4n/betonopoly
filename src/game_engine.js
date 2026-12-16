@@ -75,13 +75,16 @@
         { name: 'Bau-Team B', isAI: false, colorIdx: 1 }
       ];
 
+      var defaultChars = (root.SPRITES && root.SPRITES.DEFAULT_CHAR_ORDER) || ['fiete', 'klara', 'svenja', 'hinnerk', 'elena', 'moertel', 'bot', 'lukas'];
       var players = playersInput.map(function (p, idx) {
+        var cid = p.characterId || defaultChars[idx % defaultChars.length];
         return {
           id: idx,
           name: p.name || ('Bauleiter ' + (idx + 1)),
           isAI: !!p.isAI,
           aiAccuracy: p.aiAccuracy || (AI_PROFILES[aiLevel] ? AI_PROFILES[aiLevel].accuracy : 0.7),
           colorIdx: p.colorIdx !== undefined ? p.colorIdx : (idx % 4),
+          characterId: cid,
           pos: 0,
           budget: 800000,
           loans: 0,
@@ -634,6 +637,12 @@
       state.lastRoll = null;
       state.pendingSteps = 0;
       if (typeof state.builtThisTurn !== 'boolean') state.builtThisTurn = false;
+      var defChars = (root.SPRITES && root.SPRITES.DEFAULT_CHAR_ORDER) || ['fiete', 'klara', 'svenja', 'hinnerk', 'elena', 'moertel', 'bot', 'lukas'];
+      for (var ri = 0; ri < state.players.length; ri++) {
+        if (!state.players[ri].characterId) {
+          state.players[ri].characterId = defChars[ri % defChars.length];
+        }
+      }
       emit('restored');
       return state;
     }

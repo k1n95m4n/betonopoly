@@ -69,8 +69,7 @@
       var w = canvas.width;
       var h = canvas.height;
       var damageMode = api.isDamage();
-      ctx.fillStyle = '#090E17';
-      ctx.fillRect(0, 0, w, h);
+      api.drawBackdrop(ctx, w, h, 434);
 
       // Texturierter Betonbalken + Auflagerstütze
       api.drawConcreteBlock(ctx, 36, 44, 382, 122);
