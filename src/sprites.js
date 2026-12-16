@@ -74,60 +74,176 @@
     'O': '#1F1604', 'G': '#FACC15', 'W': '#FEF08A', 'D': '#A16207', 'Y': '#FDE047', 'R': '#F8FAFC', 'S': '#CBD5E1'
   };
 
-  // 32-Bit Bauarbeiter (12x16): Idle + 2 Lauf-Frames
+  // 32-Bit Bauarbeiter (exakt 16x22): Idle, 2 Lauf-Frames & Jubel-Pose
   var WORKER_GRID = [
-    '...OOOOOO...',
-    '..OHHHHHHO..',
-    '.OHHHLLHHHO.',
-    '.OOOOOOOOOO.',
-    '..OSSSSSSO..',
-    '..OSESSEEO..',
-    '...OSSSSO...',
-    '..OVVVVVVO..',
-    '.OVVYYYYVVO.',
-    '.OVVVVVVVVO.',
-    '.OSVVVVVVSO.',
-    '..OBBBBBBO..',
-    '..OBB..BBO..',
-    '..OBB..BBO..',
-    '..ODD..DDO..',
-    '..OOO..OOO..'
+    '.....OOOOOO.....',
+    '...OOHHLLHHOO...',
+    '..OHHHLLLLHHHO..',
+    '..OHHHHHHHHHHO..',
+    '.OKKKHHHHHHKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OSSESSSSESSO..',
+    '..OSSSSPPSSSSO..',
+    '...OSSSSSSSSO...',
+    '..OOVVVVVVVVOO..',
+    '.OTOVVYYYYVVOTO.',
+    '.OTOVVVVVVVVOTO.',
+    '.OTOVVYYYYVVOTO.',
+    '.OSOVVNNNNVVOSO.',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '..OOBBB..BBBOO..',
+    '..OOBBQ..QBBOO..',
+    '..OOBBB..BBBOO..',
+    '..OODDD..DDDOO..',
+    '.OOOOOO..OOOOOO.'
   ];
   var WORKER_WALK1_GRID = [
-    '...OOOOOO...',
-    '..OHHHHHHO..',
-    '.OHHHLLHHHO.',
-    '.OOOOOOOOOO.',
-    '..OSSSSSSO..',
-    '..OSESSEEO..',
-    '...OSSSSO...',
-    '.OOVVVVVVO..',
-    'OSOVYYYYVVO.',
-    '.OOVVVVVVVSO',
-    '..OVVVVVVO..',
-    '..OBBBBBBO..',
-    '.OBB...BBO..',
-    '.ODD....BBO.',
-    '.OOO....DDO.',
-    '........OOO.'
+    '.....OOOOOO.....',
+    '...OOHHLLHHOO...',
+    '..OHHHLLLLHHHO..',
+    '..OHHHHHHHHHHO..',
+    '.OKKKHHHHHHKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OSSESSSSESSO..',
+    '..OSSSSPPSSSSO..',
+    '...OSSSSSSSSO...',
+    '.OOOVVVVVVVVOO..',
+    'OTTOVVYYYYVVOTO.',
+    'OS.OVVVVVVVVOTO.',
+    '...OVVYYYYVVOSO.',
+    '...OVVNNNNVVO...',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '.OOBBB....BBBOO.',
+    '.OOBQ......QBBO.',
+    '.OODD......BBBO.',
+    '.OOOO......DDDO.',
+    '...........OOOO.'
   ];
   var WORKER_WALK2_GRID = [
-    '...OOOOOO...',
-    '..OHHHHHHO..',
-    '.OHHHLLHHHO.',
-    '.OOOOOOOOOO.',
-    '..OSSSSSSO..',
-    '..OSESSEEO..',
-    '...OSSSSO...',
-    '..OVVVVVVOO.',
-    '.OVVYYYYVOSO',
-    'OSVVVVVVVOO.',
-    '..OVVVVVVO..',
-    '..OBBBBBBO..',
-    '..OBB...BBO.',
-    '.OBB....DDO.',
-    '.ODD....OOO.',
-    '.OOO........'
+    '.....OOOOOO.....',
+    '...OOHHLLHHOO...',
+    '..OHHHLLLLHHHO..',
+    '..OHHHHHHHHHHO..',
+    '.OKKKHHHHHHKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OSSESSSSESSO..',
+    '..OSSSSPPSSSSO..',
+    '...OSSSSSSSSO...',
+    '..OOVVVVVVVVOOO.',
+    '.OTOVVYYYYVVOTTO',
+    '.OTOVVVVVVVVO.SO',
+    '.OSOVVYYYYVVO...',
+    '...OVVNNNNVVO...',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '.OOBBB....BBBOO.',
+    '.OBBQ......QBOO.',
+    '.OBBB......DDOO.',
+    '.ODDD......OOOO.',
+    '.OOOO...........'
+  ];
+  var WORKER_CHEER_GRID = [
+    '.OO..OOOOOO..OO.',
+    'OSSOOHHLLHHOOSSO',
+    'OTTOHHLLLLHHOTTO',
+    '.OTOHHHHHHHHOTO.',
+    '.OKKKHHHHHHKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OSSESSSSESSO..',
+    '..OSSSWWWWSSSO..',
+    '...OSSSSSSSSO...',
+    '..OOVVVVVVVVOO..',
+    '..OOVVYYYYVVOO..',
+    '..OOVVVVVVVVOO..',
+    '..OOVVYYYYVVOO..',
+    '..OOVVNNNNVVOO..',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '..OOBBB..BBBOO..',
+    '..OOBBQ..QBBOO..',
+    '..OODDD..DDDOO..',
+    '.OOOOOO..OOOOOO.',
+    '................'
+  ];
+
+  // TUHH-Prüfstatiker (exakt 16x22) für die Siegerehrung
+  var INSPECTOR_GRID = [
+    '.....OOOOOO.....',
+    '...OOWWLLWWOO...',
+    '..OWWWTTTTWWWO..',
+    '..OWWWWWWWWWWO..',
+    '.OKKKWWWWWWKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OOGGOGGOGGOO..',
+    '..OSSMMMMMMSSO..',
+    '...OMMMMMMMMO...',
+    '..OOCCTTTTCCOO..',
+    '.OCOCCTTTTCCOCO.',
+    '.OCOCCCTTCCCOCO.',
+    '.OCOCCTTTTCCOCO.',
+    '.OSOCCNNNNCCOSO.',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '..OOBBB..BBBOO..',
+    '..OOBBQ..QBBOO..',
+    '..OOBBB..BBBOO..',
+    '..OODDD..DDDOO..',
+    '.OOOOOO..OOOOOO.'
+  ];
+  var INSPECTOR_WALK1_GRID = [
+    '.....OOOOOO.....',
+    '...OOWWLLWWOO...',
+    '..OWWWTTTTWWWO..',
+    '..OWWWWWWWWWWO..',
+    '.OKKKWWWWWWKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OOGGOGGOGGOO..',
+    '..OSSMMMMMMSSO..',
+    '...OMMMMMMMMO...',
+    '.OOOCCTTTTCCOO..',
+    'OCCOCCTTTTCCOCO.',
+    'OS.OCCCTTCCCOCO.',
+    '...OCCTTTTCCOSO.',
+    '...OCCNNNNCCO...',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '.OOBBB....BBBOO.',
+    '.OOBQ......QBBO.',
+    '.OODD......BBBO.',
+    '.OOOO......DDDO.',
+    '...........OOOO.'
+  ];
+  var INSPECTOR_WALK2_GRID = [
+    '.....OOOOOO.....',
+    '...OOWWLLWWOO...',
+    '..OWWWTTTTWWWO..',
+    '..OWWWWWWWWWWO..',
+    '.OKKKWWWWWWKKKO.',
+    'OOKKKKKKKKKKKKOO',
+    '..OSSSSSSSSSSO..',
+    '..OOGGOGGOGGOO..',
+    '..OSSMMMMMMSSO..',
+    '...OMMMMMMMMO...',
+    '..OOCCTTTTCCOOO.',
+    '.OCOCCTTTTCCOCCO',
+    '.OCOCCCTTCCCO.SO',
+    '.OSOCCTTTTCCO...',
+    '...OCCNNNNCCO...',
+    '..OODDDGGDDDOO..',
+    '..OOBBQBBQBBOO..',
+    '.OOBBB....BBBOO.',
+    '.OBBQ......QBOO.',
+    '.OBBB......DDOO.',
+    '.ODDD......OOOO.',
+    '.OOOO...........'
   ];
 
   // Ausbaustufe 1: Fundament + Anschlussbewehrung (exakt 16x14!)
@@ -456,22 +572,65 @@
   };
 
   var spriteCache = null;
+  var workerVariantCache = {};
+
+  function buildWorkerPalette(pc, hasGoldenHelmet, hasGoldenVest) {
+    return {
+      'O': '#090D16',
+      'H': hasGoldenHelmet ? '#FACC15' : pc.hex,
+      'L': hasGoldenHelmet ? '#FEF9C3' : pc.light,
+      'K': hasGoldenHelmet ? '#B45309' : pc.dark,
+      'S': '#F1C27D',
+      'P': '#C88D55',
+      'E': '#0F172A',
+      'W': '#FFFFFF',
+      'V': hasGoldenVest ? '#FACC15' : pc.hex,
+      'N': hasGoldenVest ? '#A16207' : pc.dark,
+      'Y': hasGoldenVest ? '#FFFFFF' : '#E2E8F0',
+      'T': '#475569',
+      'G': '#FACC15',
+      'B': '#2A374B',
+      'Q': '#475569',
+      'D': '#111827'
+    };
+  }
+
+  function getWorkerVariant(colorIdxOrId, pose, hasGoldenHelmet, hasGoldenVest) {
+    if (typeof document === 'undefined') return null;
+    var pc = typeof colorIdxOrId === 'number'
+      ? (PLAYER_COLORS[colorIdxOrId] || PLAYER_COLORS[0])
+      : (PLAYER_COLORS.filter(function (c) { return c.id === colorIdxOrId; })[0] || PLAYER_COLORS[0]);
+    pose = pose || 'idle';
+    var key = pc.id + '|' + pose + '|' + (hasGoldenHelmet ? 'H' : '0') + '|' + (hasGoldenVest ? 'V' : '0');
+    if (workerVariantCache[key]) return workerVariantCache[key];
+    var grid = pose === 'cheer' ? WORKER_CHEER_GRID :
+               pose === 'walk1' ? WORKER_WALK1_GRID :
+               pose === 'walk2' ? WORKER_WALK2_GRID : WORKER_GRID;
+    var compiled = compileSprite(grid, buildWorkerPalette(pc, !!hasGoldenHelmet, !!hasGoldenVest), 3);
+    workerVariantCache[key] = compiled;
+    return compiled;
+  }
 
   function getSprites() {
     if (spriteCache || typeof document === 'undefined') return spriteCache;
     var workers = {};
     var workersWalk1 = {};
     var workersWalk2 = {};
+    var workersCheer = {};
     for (var i = 0; i < PLAYER_COLORS.length; i++) {
       var pc = PLAYER_COLORS[i];
-      var pal = {
-        'O': '#090D16', 'H': pc.hex, 'L': pc.light, 'S': '#F1C27D',
-        'E': '#0F172A', 'V': pc.hex, 'Y': '#F8FAFC', 'B': '#334155', 'D': '#0F172A'
-      };
+      var pal = buildWorkerPalette(pc, false, false);
       workers[pc.id] = compileSprite(WORKER_GRID, pal, 2);
       workersWalk1[pc.id] = compileSprite(WORKER_WALK1_GRID, pal, 2);
       workersWalk2[pc.id] = compileSprite(WORKER_WALK2_GRID, pal, 2);
+      workersCheer[pc.id] = compileSprite(WORKER_CHEER_GRID, pal, 3);
     }
+
+    var inspPal = {
+      'O': '#090D16', 'W': '#F1F5F9', 'L': '#FFFFFF', 'T': '#2EC4B6', 'K': '#94A3B8',
+      'S': '#F1C27D', 'G': '#38BDF8', 'M': '#CBD5E1', 'C': '#1E3A5F', 'N': '#0F1F38',
+      'D': '#111827', 'B': '#334155', 'Q': '#475569'
+    };
 
     var bPal2 = { 'O': '#090E17', 'C': '#475569', 'L': '#94A3B8', 'D': '#1E293B', 'R': '#38BDF8', 'Y': '#FACC15', 'B': '#7C3329', 'W': '#38BDF8', 'S': '#1D4ED8', 'G': '#FACC15' };
     var bPal3 = { 'O': '#090E17', 'B': '#7C3329', 'C': '#475569', 'L': '#94A3B8', 'D': '#1E293B', 'W': '#FDE047', 'G': '#FACC15', 'S': '#38BDF8', 'T': '#2EC4B6', 'Y': '#CBD5E1' };
@@ -499,6 +658,10 @@
       workers: workers,
       workersWalk1: workersWalk1,
       workersWalk2: workersWalk2,
+      workersCheer: workersCheer,
+      inspector: compileSprite(INSPECTOR_GRID, inspPal, 3),
+      inspectorWalk1: compileSprite(INSPECTOR_WALK1_GRID, inspPal, 3),
+      inspectorWalk2: compileSprite(INSPECTOR_WALK2_GRID, inspPal, 3),
       stage1: compileSprite(STAGE1_GRID, { 'O': '#090E17', 'C': '#64748B', 'L': '#94A3B8', 'D': '#334155', 'R': '#F97316' }, 2),
       stage2: compileSprite(STAGE2_GRID, { 'O': '#090E17', 'C': '#475569', 'L': '#94A3B8', 'D': '#1E293B', 'R': '#38BDF8', 'Y': '#FACC15' }, 2),
       stage3: compileSprite(STAGE3_GRID, { 'O': '#090E17', 'B': '#334155', 'L': '#64748B', 'W': '#FDE047', 'G': '#FACC15' }, 2),
@@ -644,6 +807,10 @@
     WORKER_GRID: WORKER_GRID,
     WORKER_WALK1_GRID: WORKER_WALK1_GRID,
     WORKER_WALK2_GRID: WORKER_WALK2_GRID,
+    WORKER_CHEER_GRID: WORKER_CHEER_GRID,
+    INSPECTOR_GRID: INSPECTOR_GRID,
+    INSPECTOR_WALK1_GRID: INSPECTOR_WALK1_GRID,
+    INSPECTOR_WALK2_GRID: INSPECTOR_WALK2_GRID,
     STAGE1_GRID: STAGE1_GRID,
     STAGE2_GRID: STAGE2_GRID,
     STAGE3_GRID: STAGE3_GRID,
@@ -664,6 +831,7 @@
     ALL_GRIDS: ALL_GRIDS,
     SPECIAL_GRIDS: SPECIAL_GRIDS,
     getSprites: getSprites,
+    getWorkerVariant: getWorkerVariant,
     renderEventVignette: renderEventVignette
   };
 

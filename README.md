@@ -6,7 +6,7 @@
 - **Online (GitHub Pages):** https://k1n95m4n.github.io/betonopoly/
 - **Offline spielen:** [Betonopoly.html](Betonopoly.html) (oder [index.html](index.html)) per Doppelklick in jedem modernen Browser öffnen – **100 % offline & CSP-sicher** (0 externe URLs/Fonts/Skripte, kein `eval`/`Function`).
 - **4 Spielmodi:** Hot-Seat (inkl. Peer-Audit), **Koop-Konsortium** (gemeinsam 4 Großbaustellen ★ mit ≥ 65 % EC2-Quote), Solo gegen KI (*Ersti* / *Bauleiter* / *Prüfstatiker*) und Solo-Bauleiter.
-- **Didaktik & Technik (P0–P2):** 1× freier Baustellen-Ausbau vor jedem Wurf, gemischte Multiple-Choice-Optionen, neutrale Startwerte & Material-Effizienz-Bonus (+20.000 €) in den 5 interaktiven 32-Bit-Challenges, Offline-KaTeX, 32-Bit-Würfel & 2,4×-Zoom-Folgekamera, TUHH-Ereignisvignetten, 6-Perspektiven-Debriefing-Cube (Start bei Emotionen) inkl. Markdown-Lernbericht, Autosave (`localStorage`) sowie Tablet-/Smartphone-Support.
+- **Didaktik & Technik (P0–P2):** 1× freier Baustellen-Ausbau vor jedem Wurf, gemischte Multiple-Choice-Optionen, neutrale Startwerte & Material-Effizienz-Bonus (+20.000 €) in den 5 interaktiven 32-Bit-Challenges, Offline-KaTeX, 32-Bit-Würfel & 2,4×-Zoom-Folgekamera, vergrößerte 16×22-Pixel-Art-Spielfiguren, animierte Siegerehrung in der Brettmitte (Feuerwerk, 3-Stufen-Siegertreppchen & persönliche Übergabe von Bauhelm und Warnweste durch den TUHH-Prüfstatiker), TUHH-Ereignisvignetten, 6-Perspektiven-Debriefing-Cube (Start bei Emotionen) inkl. Markdown-Lernbericht, Autosave (`localStorage`) sowie Tablet-/Smartphone-Support.
 
 ## Entwickler-Build & Tests
 ```bash

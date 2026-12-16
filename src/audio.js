@@ -88,6 +88,42 @@
     }
   }
 
+  function playFirework() {
+    var c = ensureCtx();
+    if (!c) return;
+    var t0 = c.currentTime;
+    // Kurzer 32-Bit-Knall (gefiltertes Rauschen) + glitzernde Funken-Töne
+    try {
+      var len = Math.floor(c.sampleRate * 0.14);
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+      }
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      var filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(900 + Math.random() * 600, t0);
+      var gain = c.createGain();
+      gain.gain.setValueAtTime(0.06, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      src.start(t0);
+    } catch (e) {}
+    playTone(880 + Math.random() * 340, 0.06, 'triangle', 0.025, 0.03);
+    playTone(1320 + Math.random() * 440, 0.07, 'sine', 0.02, 0.07);
+  }
+
+  function playTrophyAward() {
+    var notes = [587.33, 739.99, 880, 1174.66, 1479.98];
+    for (var i = 0; i < notes.length; i++) {
+      playTone(notes[i], i === notes.length - 1 ? 0.34 : 0.10, i % 2 === 0 ? 'triangle' : 'square', 0.045, i * 0.07);
+    }
+  }
+
   function setMuted(val) {
     muted = !!val;
   }
@@ -106,6 +142,8 @@
     playError: playError,
     playEvent: playEvent,
     playVictory: playVictory,
+    playFirework: playFirework,
+    playTrophyAward: playTrophyAward,
     setMuted: setMuted,
     isMuted: isMuted
   };

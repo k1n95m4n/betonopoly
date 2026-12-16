@@ -140,7 +140,8 @@
         logs: [],
         soloTargetNetWorth: maxRounds <= 8 ? 1600000 : 2300000,
         coopTargetStage3: maxRounds <= 8 ? 4 : 6,
-        winnerInfo: null
+        winnerInfo: null,
+        ceremony: null
       };
 
       log('Baustart in Hamburg! ' + modeLabel + ', ' + maxRounds + ' Runden.', 'gold');
@@ -562,8 +563,26 @@
         vestWinner: vestWinner,
         coopSummary: coopSummary
       };
+      state.ceremony = {
+        active: true,
+        startTime: Date.now(),
+        durationMs: 7400,
+        replayNonce: 1
+      };
       if (root.SOUND_FX) root.SOUND_FX.playVictory();
       emit('ended', state.winnerInfo);
+    }
+
+    function restartCeremony() {
+      if (!state || state.phase !== 'ended' || !state.winnerInfo) return;
+      state.ceremony = {
+        active: true,
+        startTime: Date.now(),
+        durationMs: 7400,
+        replayNonce: ((state.ceremony && state.ceremony.replayNonce) || 0) + 1
+      };
+      if (root.SOUND_FX) root.SOUND_FX.playVictory();
+      emit('ceremony_restarted', state.winnerInfo);
     }
 
     function endTurn() {
@@ -648,6 +667,7 @@
       moveToTile: moveToTile,
       checkInstantWin: checkInstantWin,
       finishGame: finishGame,
+      restartCeremony: restartCeremony,
       endTurn: endTurn,
       serializeState: serializeState,
       restoreState: restoreState,

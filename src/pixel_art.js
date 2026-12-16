@@ -62,6 +62,12 @@
     this.popups = [];
     this.stars = [];
     this.rain = [];
+    this.fwRockets = [];
+    this.fwSparks = [];
+    this.ceremonyNonce = 0;
+    this.ceremonyCues = { helmet: false, vest: false, finale: false };
+    this.ceremonySoundCount = 0;
+    this.lastFwLaunch = 0;
     this.lastDiceStart = 0;
     this.lastBounceStage = 0;
 
@@ -125,6 +131,8 @@
           self.callbacks.onCenterRoll();
         } else if (self.centerActionKind === 'move' && self.callbacks.onCenterMove) {
           self.callbacks.onCenterMove();
+        } else if (self.centerActionKind === 'summary' && self.callbacks.onOpenSummary) {
+          self.callbacks.onOpenSummary();
         }
         return;
       }
@@ -600,9 +608,9 @@
 
     if (cur && sprites && sprites.workers[pc.id]) {
       var ws = sprites.workers[pc.id];
-      var sh = topH - 8;
-      var sw = Math.round(sh * 0.8);
-      ctx.drawImage(ws, topX + 12, topY + 4, sw, sh);
+      var sh = topH - 6;
+      var sw = Math.round(sh * (16 / 22));
+      ctx.drawImage(ws, topX + 12, topY + 3, sw, sh);
     }
 
     var toggleW = Math.min(116, Math.round(w * 0.28));
@@ -1002,6 +1010,721 @@
     ctx.restore();
   };
 
+  // =========================================================================
+  // 32-BIT FEUERWERK & SIEGEREHRUNG IN DER BRETTMITTE
+  // =========================================================================
+  var FW_PALETTES = [
+    ['#FACC15', '#FEF08A', '#FFFFFF'],
+    ['#2EC4B6', '#7CE8DE', '#FFFFFF'],
+    ['#FB7185', '#FDA4AF', '#FEF08A'],
+    ['#38BDF8', '#BAE6FD', '#FFFFFF'],
+    ['#34D399', '#A7F3D0', '#FEF08A'],
+    ['#F59E0B', '#FDE68A', '#FFFFFF']
+  ];
+
+  BoardRenderer.prototype._spawnFireworkBurst = function (bx, by, palIdx, big, playAudio) {
+    var pal = FW_PALETTES[Math.abs(palIdx || 0) % FW_PALETTES.length];
+    var count = big ? 28 : 18;
+    for (var i = 0; i < count; i++) {
+      var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+      var spd = (big ? 1.8 : 1.2) + Math.random() * (big ? 2.4 : 1.7);
+      this.fwSparks.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1.0,
+        decay: 0.015 + Math.random() * 0.012,
+        size: (i % 3 === 0) ? 4 : 3,
+        color: pal[i % pal.length],
+        twinkle: i * 1.3
+      });
+    }
+    if (big) {
+      for (var j = 0; j < 10; j++) {
+        var ang2 = (Math.PI * 2 * j) / 10;
+        this.fwSparks.push({
+          x: bx,
+          y: by,
+          vx: Math.cos(ang2) * 0.9,
+          vy: Math.sin(ang2) * 0.9,
+          life: 0.95,
+          decay: 0.022,
+          size: 3,
+          color: '#FFFFFF',
+          twinkle: j
+        });
+      }
+    }
+    if (playAudio && this.ceremonySoundCount < 7 && root.SOUND_FX && root.SOUND_FX.playFirework) {
+      this.ceremonySoundCount++;
+      root.SOUND_FX.playFirework();
+    }
+  };
+
+  BoardRenderer.prototype._launchFireworkRocket = function (x, y, w, h, palIdx, targetXNorm, targetYNorm, playAudio) {
+    var tx = x + w * (targetXNorm !== undefined ? targetXNorm : (0.14 + Math.random() * 0.72));
+    var ty = y + h * (targetYNorm !== undefined ? targetYNorm : (0.15 + Math.random() * 0.24));
+    this.fwRockets.push({
+      x: tx + (Math.random() - 0.5) * w * 0.08,
+      y: y + h * 0.72,
+      tx: tx,
+      ty: ty,
+      vx: 0,
+      vy: -(Math.max(4.5, h * 0.0145) + Math.random() * 1.4),
+      palIdx: palIdx !== undefined ? palIdx : Math.floor(Math.random() * FW_PALETTES.length),
+      playAudio: !!playAudio,
+      trail: []
+    });
+  };
+
+  BoardRenderer.prototype._updateAndDrawFireworks = function (ctx, x, y, w, h, tick, reduced) {
+    if (reduced) {
+      // Statische festliche Sternen-Funken bei reduzierter Bewegung
+      var spots = [
+        [0.20, 0.21, '#FACC15'],
+        [0.78, 0.19, '#2EC4B6'],
+        [0.48, 0.17, '#FDE047'],
+        [0.32, 0.28, '#38BDF8'],
+        [0.68, 0.27, '#FB7185']
+      ];
+      for (var st = 0; st < spots.length; st++) {
+        var sx = Math.round(x + w * spots[st][0]);
+        var sy = Math.round(y + h * spots[st][1]);
+        ctx.fillStyle = spots[st][2];
+        for (var k = 0; k < 8; k++) {
+          var a = (Math.PI * 2 * k) / 8;
+          ctx.fillRect(Math.round(sx + Math.cos(a) * 14), Math.round(sy + Math.sin(a) * 14), 3, 3);
+        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(sx - 2, sy - 2, 4, 4);
+      }
+      return;
+    }
+
+    // Raketen bewegen & bei Zielhöhe zünden
+    for (var i = this.fwRockets.length - 1; i >= 0; i--) {
+      var rk = this.fwRockets[i];
+      rk.trail.push({ x: rk.x, y: rk.y });
+      if (rk.trail.length > 7) rk.trail.shift();
+      rk.x += (rk.tx - rk.x) * 0.08;
+      rk.y += rk.vy;
+      rk.vy *= 0.985;
+
+      for (var tr = 0; tr < rk.trail.length; tr++) {
+        var alpha = (tr + 1) / (rk.trail.length + 1);
+        ctx.fillStyle = 'rgba(254, 240, 138, ' + (alpha * 0.75).toFixed(2) + ')';
+        ctx.fillRect(Math.round(rk.trail[tr].x), Math.round(rk.trail[tr].y), 2, 3);
+      }
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(Math.round(rk.x) - 1, Math.round(rk.y) - 1, 3, 4);
+
+      if (rk.y <= rk.ty || rk.vy > -1.2) {
+        this._spawnFireworkBurst(rk.x, rk.y, rk.palIdx, false, rk.playAudio);
+        this.fwRockets.splice(i, 1);
+      }
+    }
+
+    // Funken & Lichtreflexe auf dem Wasser
+    for (var s = this.fwSparks.length - 1; s >= 0; s--) {
+      var sp = this.fwSparks[s];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vx *= 0.965;
+      sp.vy = sp.vy * 0.965 + 0.048;
+      sp.life -= sp.decay;
+      if (sp.life <= 0) {
+        this.fwSparks.splice(s, 1);
+        continue;
+      }
+      var flicker = sp.life < 0.35 ? (Math.sin(tick * 0.6 + sp.twinkle) > 0 ? 1 : 0.35) : 1;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, sp.life * flicker));
+      ctx.fillStyle = sp.color;
+      ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+      ctx.restore();
+    }
+  };
+
+  BoardRenderer.prototype._renderVictoryCeremony = function (ctx, x, y, w, h, tick, state, sprites) {
+    var spriteMod = getSpriteMod();
+    var PLAYER_COLORS = spriteMod.PLAYER_COLORS || [];
+    var getWorkerVariant = spriteMod.getWorkerVariant;
+    var info = state && state.winnerInfo ? state.winnerInfo : null;
+    var cer = state && state.ceremony ? state.ceremony : null;
+    if (!info || !cer) {
+      this._renderSkylineCockpit(ctx, x, y, w, h, tick, state, sprites);
+      return;
+    }
+
+    var reduced = prefersReducedMotion();
+    var now = Date.now();
+
+    // Reset bei neuer Siegerehrung / Replay
+    if (this.ceremonyNonce !== (cer.replayNonce || 1)) {
+      this.ceremonyNonce = cer.replayNonce || 1;
+      this.ceremonyCues = { helmet: false, vest: false, finale: false };
+      this.ceremonySoundCount = 0;
+      this.fwRockets = [];
+      this.fwSparks = [];
+      this.lastFwLaunch = 0;
+      if (!reduced) {
+        this._launchFireworkRocket(x, y, w, h, 0, 0.22, 0.22, true);
+        this._launchFireworkRocket(x, y, w, h, 1, 0.78, 0.20, false);
+      }
+    }
+
+    var elapsed = reduced ? 7800 : Math.max(0, now - (cer.startTime || now));
+    var isFinale = elapsed >= 7200;
+
+    // 1. Hamburger Nacht-Skyline + festliche Scheinwerfer
+    this._drawHamburgBackdrop(ctx, x, y, w, h, tick);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // Festliche Flutlicht-Kegel
+    var beamSway = reduced ? 0 : Math.sin(tick * 0.035) * w * 0.07;
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.09)';
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.14, y + h * 0.75);
+    ctx.lineTo(x + w * 0.34 + beamSway, y + h * 0.06);
+    ctx.lineTo(x + w * 0.56 + beamSway, y + h * 0.06);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(46, 196, 182, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.86, y + h * 0.75);
+    ctx.lineTo(x + w * 0.44 - beamSway, y + h * 0.06);
+    ctx.lineTo(x + w * 0.66 - beamSway, y + h * 0.06);
+    ctx.closePath();
+    ctx.fill();
+
+    // Periodische Feuerwerks-Raketen
+    if (!reduced) {
+      var intervalMs = isFinale ? 820 : 620;
+      if (now - this.lastFwLaunch > intervalMs) {
+        this.lastFwLaunch = now;
+        this._launchFireworkRocket(x, y, w, h, Math.floor(Math.random() * FW_PALETTES.length), undefined, undefined, !isFinale);
+      }
+    }
+    this._updateAndDrawFireworks(ctx, x, y, w, h, tick, reduced);
+
+    // 2. Kopfzeile
+    var topH = Math.max(32, Math.round(h * 0.098));
+    var topX = x + 8;
+    var topY = y + 8;
+    var topW = w - 16;
+    ctx.fillStyle = 'rgba(9, 14, 23, 0.90)';
+    ctx.fillRect(topX, topY, topW, topH);
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(topX + 0.5, topY + 0.5, topW - 1, topH - 1);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FACC15';
+    ctx.font = 'bold ' + Math.max(10, Math.round(w * 0.033)) + 'px Consolas, monospace';
+    ctx.fillText('🏆 SIEGEREHRUNG · BETONOPOLY', x + w / 2, topY + Math.round(topH * 0.46), topW - 16);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = Math.max(9, Math.round(w * 0.024)) + 'px "Segoe UI", sans-serif';
+    ctx.fillText(info.reason || 'Bauabnahme abgeschlossen!', x + w / 2, topY + Math.round(topH * 0.84), topW - 16);
+
+    // 3. Bühne & 3-Stufen-Siegertreppchen vorbereiten
+    var stageY = Math.round(y + h * 0.745);
+    var apronH = Math.max(12, Math.round(h * 0.04));
+
+    // Bühnenboden
+    ctx.fillStyle = '#0F1829';
+    ctx.fillRect(x, stageY, w, y + h - stageY);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(x + 8, stageY, w - 16, apronH);
+    ctx.fillStyle = '#FACC15';
+    ctx.fillRect(x + 8, stageY, w - 16, 2);
+    // Blinkende Bühnen-LEDs
+    var ledStep = Math.max(14, Math.round((w - 28) / 14));
+    for (var lx = x + 16; lx < x + w - 16; lx += ledStep) {
+      var ledOn = reduced || (((Math.floor(tick / 10) + Math.floor(lx / ledStep)) % 2) === 0);
+      ctx.fillStyle = ledOn ? '#FACC15' : '#2EC4B6';
+      ctx.fillRect(lx, stageY + Math.round(apronH * 0.45), 4, 3);
+    }
+
+    var rankings = info.rankings || [];
+    var helmetWinner = info.helmetWinner || null;
+    var vestWinner = info.vestWinner || null;
+    var isCoop = state.mode === 'coop';
+    var isSolo = state.mode === 'solo' || rankings.length === 1;
+
+    var slots = [];
+    if (isSolo && rankings.length >= 1) {
+      slots.push({
+        player: rankings[0].player,
+        rank: 1,
+        cx: Math.round(x + w * 0.50),
+        stepW: Math.round(w * 0.30),
+        stepH: Math.round(h * 0.17),
+        trim: helmetWinner ? '#FACC15' : '#2EC4B6',
+        rankText: helmetWinner ? '1' : '★',
+        isPodium: true
+      });
+    } else if (isCoop) {
+      var coopCount = Math.min(4, rankings.length);
+      var coopStepW = Math.round(w * 0.76);
+      var coopStepH = Math.round(h * 0.155);
+      var coopLeft = Math.round(x + (w - coopStepW) / 2);
+      for (var ci = 0; ci < coopCount; ci++) {
+        var frac = coopCount === 1 ? 0.5 : (ci + 0.5) / coopCount;
+        slots.push({
+          player: rankings[ci].player,
+          rank: ci + 1,
+          cx: Math.round(coopLeft + coopStepW * frac),
+          stepW: Math.round(coopStepW / coopCount),
+          stepH: coopStepH,
+          trim: (info.coopSummary && info.coopSummary.won) ? '#FACC15' : '#2EC4B6',
+          rankText: '🤝',
+          isPodium: true,
+          sharedCoopBox: { x: coopLeft, w: coopStepW, h: coopStepH }
+        });
+      }
+    } else {
+      // Standard-Wettkampf (2–4 Spieler): 3-Stufen-Siegertreppchen (2 links, 1 Mitte, 3 rechts)
+      var stepW1 = Math.round(w * 0.23);
+      var stepW2 = Math.round(w * 0.21);
+      if (rankings[1]) {
+        slots.push({
+          player: rankings[1].player,
+          rank: 2,
+          cx: Math.round(x + w * 0.26),
+          stepW: stepW2,
+          stepH: Math.round(h * 0.135),
+          trim: '#CBD5E1',
+          rankText: '2',
+          isPodium: true
+        });
+      }
+      if (rankings[0]) {
+        slots.push({
+          player: rankings[0].player,
+          rank: 1,
+          cx: Math.round(x + w * 0.50),
+          stepW: stepW1,
+          stepH: Math.round(h * 0.195),
+          trim: '#FACC15',
+          rankText: '1',
+          isPodium: true
+        });
+      }
+      if (rankings[2]) {
+        slots.push({
+          player: rankings[2].player,
+          rank: 3,
+          cx: Math.round(x + w * 0.74),
+          stepW: stepW2,
+          stepH: Math.round(h * 0.095),
+          trim: '#D97706',
+          rankText: '3',
+          isPodium: true
+        });
+      }
+      // Sonderfall: Platz 4 hat die Goldene Warnweste gewonnen -> Ehrenplatz auf Bühne rechts
+      if (rankings[3] && vestWinner && rankings[3].player.id === vestWinner.id) {
+        slots.push({
+          player: rankings[3].player,
+          rank: 4,
+          cx: Math.round(x + w * 0.90),
+          stepW: Math.round(w * 0.14),
+          stepH: 0,
+          trim: '#F59E0B',
+          rankText: '4',
+          isPodium: false
+        });
+      }
+    }
+
+    function findSlotByPlayer(pl) {
+      if (!pl) return null;
+      for (var si = 0; si < slots.length; si++) {
+        if (slots[si].player && slots[si].player.id === pl.id) return slots[si];
+      }
+      return slots[0] || null;
+    }
+
+    var helmetSlot = findSlotByPlayer(helmetWinner);
+    var vestSlot = findSlotByPlayer(vestWinner);
+
+    // Podium-Einblendung (0–1100ms)
+    var riseU = Math.min(1, elapsed / 1050);
+    var riseEase = 1 - Math.pow(1 - riseU, 3);
+
+    // Koop: gemeinsamer Podiumsblock
+    if (isCoop && slots.length > 0 && slots[0].sharedCoopBox) {
+      var cb = slots[0].sharedCoopBox;
+      var curH = Math.round(cb.h * riseEase);
+      var py = stageY - curH;
+      ctx.fillStyle = '#18243A';
+      ctx.fillRect(cb.x, py, cb.w, curH);
+      ctx.fillStyle = '#0F1829';
+      ctx.fillRect(cb.x + 4, py + 6, cb.w - 8, Math.max(0, curH - 10));
+      ctx.fillStyle = slots[0].trim;
+      ctx.fillRect(cb.x, py, cb.w, 4);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cb.x + 0.5, py + 0.5, cb.w - 1, Math.max(1, curH - 1));
+      if (curH > 22) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = slots[0].trim;
+        ctx.font = 'bold ' + Math.max(10, Math.round(w * 0.03)) + 'px Consolas, monospace';
+        ctx.fillText(info.coopSummary && info.coopSummary.won ? '🤝 KONSORTIUM HAMBURG · ERFOLGREICH!' : '🤝 KONSORTIUM HAMBURG', x + w / 2, py + Math.round(curH * 0.62), cb.w - 16);
+      }
+    } else {
+      // Einzelne Podeststufen zeichnen
+      for (var ps = 0; ps < slots.length; ps++) {
+        var sl = slots[ps];
+        if (!sl.isPodium || sl.stepH <= 0) continue;
+        var shCur = Math.round(sl.stepH * riseEase);
+        var sx0 = Math.round(sl.cx - sl.stepW / 2);
+        var sy0 = stageY - shCur;
+        // Schatten & Block
+        ctx.fillStyle = sl.rank === 1 ? '#1E2D47' : '#162236';
+        ctx.fillRect(sx0, sy0, sl.stepW, shCur);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.fillRect(sx0 + sl.stepW - 6, sy0, 6, shCur);
+        ctx.fillStyle = sl.trim;
+        ctx.fillRect(sx0, sy0, sl.stepW, 4);
+        ctx.strokeStyle = '#090E17';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx0 + 0.5, sy0 + 0.5, sl.stepW - 1, Math.max(1, shCur - 1));
+
+        if (shCur > 20) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = sl.trim;
+          ctx.font = 'bold ' + Math.max(13, Math.round(w * 0.048)) + 'px Consolas, monospace';
+          ctx.fillText(sl.rankText, sl.cx, sy0 + Math.round(shCur * 0.54));
+          // Spielername auf Podest
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold ' + Math.max(8, Math.round(w * 0.022)) + 'px "Segoe UI", sans-serif';
+          ctx.fillText(sl.player.name, sl.cx, sy0 + shCur - 6, sl.stepW - 8);
+        }
+      }
+    }
+
+    // 4. Trophäen-Zeitpunkte & Sound-Cues
+    var helmetAwarded = elapsed >= 3100;
+    var vestAwarded = elapsed >= 6100;
+
+    if (helmetAwarded && !this.ceremonyCues.helmet) {
+      this.ceremonyCues.helmet = true;
+      if (helmetWinner) {
+        if (root.SOUND_FX && root.SOUND_FX.playTrophyAward) root.SOUND_FX.playTrophyAward();
+        if (!reduced) {
+          this._spawnFireworkBurst(x + w * 0.30, y + h * 0.22, 0, true, false);
+          this._spawnFireworkBurst(x + w * 0.70, y + h * 0.22, 5, true, false);
+        }
+      }
+    }
+    if (vestAwarded && !this.ceremonyCues.vest) {
+      this.ceremonyCues.vest = true;
+      if (vestWinner) {
+        if (root.SOUND_FX && root.SOUND_FX.playTrophyAward) root.SOUND_FX.playTrophyAward();
+        if (!reduced) {
+          this._spawnFireworkBurst(x + w * 0.50, y + h * 0.18, 1, true, false);
+          this._spawnFireworkBurst(x + w * 0.24, y + h * 0.26, 0, false, false);
+          this._spawnFireworkBurst(x + w * 0.76, y + h * 0.26, 4, false, false);
+        }
+      }
+    }
+    if (isFinale && !this.ceremonyCues.finale) {
+      this.ceremonyCues.finale = true;
+      if (!reduced) {
+        this._spawnFireworkBurst(x + w * 0.22, y + h * 0.20, 0, true, true);
+        this._spawnFireworkBurst(x + w * 0.50, y + h * 0.16, 1, true, false);
+        this._spawnFireworkBurst(x + w * 0.78, y + h * 0.20, 2, true, false);
+      }
+    }
+
+    // 5. Spielfiguren auf dem Siegertreppchen zeichnen (groß & detailliert, inkl. Goldhelm & Goldweste!)
+    var charH = Math.max(36, Math.min(68, Math.round(h * 0.148)));
+    var charW = Math.round(charH * (16 / 22));
+
+    for (var fi = 0; fi < slots.length; fi++) {
+      var fsl = slots[fi];
+      var fpl = fsl.player;
+      var fpc = PLAYER_COLORS[fpl.colorIdx] || PLAYER_COLORS[0];
+      var curStepH = Math.round(fsl.stepH * riseEase);
+      var feetY = stageY - curStepH;
+
+      var wearsHelmet = helmetAwarded && (
+        (helmetWinner && helmetWinner.id === fpl.id) ||
+        (isCoop && info.coopSummary && info.coopSummary.won)
+      );
+      var wearsVest = vestAwarded && (
+        (vestWinner && vestWinner.id === fpl.id) ||
+        (isCoop && info.coopSummary && info.coopSummary.won && vestWinner)
+      );
+      var isCheering = wearsHelmet || wearsVest || (isFinale && fsl.rank === 1);
+      var hopAmp = isCheering ? 6 : 1.5;
+      var hopY = reduced ? 0 : Math.abs(Math.sin(tick * (isCheering ? 0.15 : 0.06) + fi * 1.4)) * hopAmp;
+
+      // Strahlender Gold-Halo hinter Gewinner:innen
+      if (wearsHelmet || wearsVest) {
+        var glowR = Math.round(charW * 0.78);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.beginPath();
+        ctx.arc(fsl.cx, Math.round(feetY - charH * 0.5 - hopY), glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Bodenschatten auf Podest
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(fsl.cx, feetY - 1, Math.round(charW * 0.44), 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      var wImg = getWorkerVariant
+        ? getWorkerVariant(fpl.colorIdx, isCheering ? 'cheer' : 'idle', wearsHelmet, wearsVest)
+        : (sprites && sprites.workers[fpc.id]);
+
+      if (wImg) {
+        ctx.drawImage(wImg, Math.round(fsl.cx - charW / 2), Math.round(feetY - charH - hopY), charW, charH);
+      }
+
+      // Schwebende 32-Bit Pixel-Art-Trophäen über dem Kopf nach Verleihung
+      if ((wearsHelmet || wearsVest) && sprites) {
+        var iconFloat = reduced ? 0 : Math.round(Math.sin(tick * 0.12 + fi) * 2);
+        var miniW = Math.max(14, Math.round(charW * 0.42));
+        var miniH = Math.round(miniW * 0.9);
+        var iconY = Math.round(feetY - charH - hopY - miniH - 4 + iconFloat);
+        if (wearsHelmet && wearsVest && sprites.helmet && sprites.vest) {
+          ctx.drawImage(sprites.helmet, Math.round(fsl.cx - miniW - 1), iconY, miniW, miniH);
+          ctx.drawImage(sprites.vest, Math.round(fsl.cx + 2), iconY, miniW, miniW);
+        } else if (wearsHelmet && sprites.helmet) {
+          ctx.drawImage(sprites.helmet, Math.round(fsl.cx - miniW / 2), iconY, miniW, miniH);
+        } else if (wearsVest && sprites.vest) {
+          ctx.drawImage(sprites.vest, Math.round(fsl.cx - miniW / 2), iconY, miniW, miniW);
+        }
+      }
+      if (isCoop || !fsl.isPodium) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold ' + Math.max(8, Math.round(w * 0.021)) + 'px "Segoe UI", sans-serif';
+        ctx.fillText(fpl.name, fsl.cx, feetY + 11, Math.max(54, fsl.stepW));
+      }
+    }
+
+    // 6. Animierter TUHH-Prüfstatiker & persönliche Übergabe von Bauhelm & Warnweste
+    if (sprites && sprites.inspector) {
+      var inspH = Math.round(charH * 1.03);
+      var inspW = Math.round(inspH * (16 / 22));
+      var inspFeetY = stageY + Math.round(apronH * 0.35);
+
+      var wingLeftX = x + w * 0.08;
+      var wingRightX = x + w * 0.90;
+      var helmetStandX = helmetSlot
+        ? Math.max(x + w * 0.12, Math.min(x + w * 0.88, helmetSlot.cx - Math.max(charW * 0.95, helmetSlot.stepW * 0.55)))
+        : x + w * 0.36;
+      var vestStandX = vestSlot
+        ? Math.max(x + w * 0.12, Math.min(x + w * 0.88, vestSlot.cx + Math.max(charW * 0.95, vestSlot.stepW * 0.55)))
+        : x + w * 0.64;
+      if (vestSlot && vestSlot.cx > x + w * 0.72) {
+        vestStandX = vestSlot.cx - Math.max(charW * 0.95, vestSlot.stepW * 0.55);
+      }
+
+      var inspX = wingLeftX;
+      var inspFacingLeft = false;
+      var inspWalking = false;
+      var carrying = null; // 'helmet' | 'vest'
+      var flyingTrophy = null; // { sprite, x, y, w, h, progress }
+
+      if (elapsed < 1050) {
+        inspX = wingLeftX - inspW * 0.8;
+      } else if (elapsed < 2250) {
+        // Läuft mit Goldenem Bauhelm zum Sieger
+        var uWalk1 = (elapsed - 1050) / 1200;
+        var eWalk1 = uWalk1 < 0.5 ? 2 * uWalk1 * uWalk1 : 1 - Math.pow(-2 * uWalk1 + 2, 2) / 2;
+        inspX = wingLeftX + (helmetStandX - wingLeftX) * eWalk1;
+        inspFacingLeft = helmetStandX < wingLeftX;
+        inspWalking = true;
+        carrying = helmetWinner ? 'helmet' : null;
+      } else if (elapsed < 3100) {
+        // Überreicht den Goldenen Bauhelm!
+        inspX = helmetStandX;
+        inspFacingLeft = helmetSlot ? (helmetSlot.cx < inspX) : false;
+        if (helmetWinner && helmetSlot && sprites.helmet) {
+          var uH = (elapsed - 2250) / 850;
+          var eH = 1 - Math.pow(1 - uH, 2);
+          var startHX = inspX + (inspFacingLeft ? -inspW * 0.35 : inspW * 0.35);
+          var startHY = inspFeetY - inspH * 0.65;
+          var endHX = helmetSlot.cx;
+          var endHY = (stageY - helmetSlot.stepH) - charH * 0.88;
+          var arcH = Math.sin(uH * Math.PI) * Math.round(h * 0.10);
+          flyingTrophy = {
+            sprite: sprites.helmet,
+            x: startHX + (endHX - startHX) * eH,
+            y: startHY + (endHY - startHY) * eH - arcH,
+            w: Math.round(charW * 0.84),
+            h: Math.round(charW * 0.74),
+            progress: uH
+          };
+        }
+      } else if (elapsed < 3900) {
+        // Kurze Jubelpause nach Bauhelm
+        inspX = helmetStandX;
+        inspFacingLeft = helmetSlot ? (helmetSlot.cx < inspX) : false;
+      } else if (elapsed < 5200) {
+        // Läuft mit Goldener Warnweste zum EC2-Sicherheits-Champion
+        var uWalk2 = (elapsed - 3900) / 1300;
+        var eWalk2 = uWalk2 < 0.5 ? 2 * uWalk2 * uWalk2 : 1 - Math.pow(-2 * uWalk2 + 2, 2) / 2;
+        inspX = helmetStandX + (vestStandX - helmetStandX) * eWalk2;
+        inspFacingLeft = vestStandX < helmetStandX;
+        inspWalking = Math.abs(vestStandX - helmetStandX) > 6;
+        carrying = vestWinner ? 'vest' : null;
+      } else if (elapsed < 6100) {
+        // Überreicht die Goldene Warnweste!
+        inspX = vestStandX;
+        inspFacingLeft = vestSlot ? (vestSlot.cx < inspX) : true;
+        if (vestWinner && vestSlot && sprites.vest) {
+          var uV = (elapsed - 5200) / 900;
+          var eV = 1 - Math.pow(1 - uV, 2);
+          var startVX = inspX + (inspFacingLeft ? -inspW * 0.35 : inspW * 0.35);
+          var startVY = inspFeetY - inspH * 0.60;
+          var endVX = vestSlot.cx;
+          var endVY = (stageY - vestSlot.stepH) - charH * 0.52;
+          var arcV = Math.sin(uV * Math.PI) * Math.round(h * 0.09);
+          flyingTrophy = {
+            sprite: sprites.vest,
+            x: startVX + (endVX - startVX) * eV,
+            y: startVY + (endVY - startVY) * eV - arcV,
+            w: Math.round(charW * 0.80),
+            h: Math.round(charW * 0.80),
+            progress: uV
+          };
+        }
+      } else if (elapsed < 7000) {
+        // Läuft elegant an den Bühnenrand rechts
+        var uWalk3 = (elapsed - 6100) / 900;
+        var eWalk3 = uWalk3 < 0.5 ? 2 * uWalk3 * uWalk3 : 1 - Math.pow(-2 * uWalk3 + 2, 2) / 2;
+        inspX = vestStandX + (wingRightX - vestStandX) * eWalk3;
+        inspFacingLeft = wingRightX < vestStandX;
+        inspWalking = true;
+      } else {
+        inspX = wingRightX;
+        inspFacingLeft = true;
+        inspWalking = false;
+      }
+
+      if (elapsed >= 1050) {
+        var iSprite = inspWalking
+          ? ((Math.floor(tick / 7) % 2 === 0) ? sprites.inspectorWalk1 : sprites.inspectorWalk2)
+          : sprites.inspector;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+        ctx.beginPath();
+        ctx.ellipse(Math.round(inspX), inspFeetY - 1, Math.round(inspW * 0.42), 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(Math.round(inspX), Math.round(inspFeetY - inspH));
+        if (inspFacingLeft) ctx.scale(-1, 1);
+        ctx.drawImage(iSprite, -Math.round(inspW / 2), 0, inspW, inspH);
+        ctx.restore();
+
+        // Getragene Trophäe in der Hand des Prüfstatikers
+        if (carrying === 'helmet' && sprites.helmet) {
+          var chW = Math.round(charW * 0.68);
+          var chH = Math.round(chW * (14 / 16));
+          var handX = inspX + (inspFacingLeft ? -inspW * 0.45 : inspW * 0.45);
+          ctx.drawImage(sprites.helmet, Math.round(handX - chW / 2), Math.round(inspFeetY - inspH * 0.68), chW, chH);
+        } else if (carrying === 'vest' && sprites.vest) {
+          var cvW = Math.round(charW * 0.66);
+          var handVX = inspX + (inspFacingLeft ? -inspW * 0.45 : inspW * 0.45);
+          ctx.drawImage(sprites.vest, Math.round(handVX - cvW / 2), Math.round(inspFeetY - inspH * 0.66), cvW, cvW);
+        }
+
+        // Fliegende Trophäe während der Übergabe + Goldglanz
+        if (flyingTrophy && flyingTrophy.sprite) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+          ctx.beginPath();
+          ctx.arc(Math.round(flyingTrophy.x), Math.round(flyingTrophy.y), Math.round(flyingTrophy.w * 0.72), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.drawImage(
+            flyingTrophy.sprite,
+            Math.round(flyingTrophy.x - flyingTrophy.w / 2),
+            Math.round(flyingTrophy.y - flyingTrophy.h / 2),
+            flyingTrophy.w,
+            flyingTrophy.h
+          );
+          if (!reduced && tick % 2 === 0) {
+            this.fwSparks.push({
+              x: flyingTrophy.x + (Math.random() - 0.5) * 14,
+              y: flyingTrophy.y + (Math.random() - 0.5) * 14,
+              vx: (Math.random() - 0.5) * 1.1,
+              vy: -0.6 - Math.random() * 0.8,
+              life: 0.75,
+              decay: 0.04,
+              size: 3,
+              color: '#FEF08A',
+              twinkle: tick
+            });
+          }
+        }
+      }
+    }
+
+    // 7. Moderations-Ticker & Aktionsbutton unten
+    var footY = Math.round(stageY + apronH + 4);
+    var footH = (y + h - 8) - footY;
+    var footX = x + 8;
+    var footW = w - 16;
+    ctx.fillStyle = 'rgba(9, 14, 23, 0.94)';
+    ctx.fillRect(footX, footY, footW, footH);
+    ctx.strokeStyle = isFinale ? '#FACC15' : '#2EC4B6';
+    ctx.lineWidth = isFinale ? 2 : 1.5;
+    ctx.strokeRect(footX + 0.5, footY + 0.5, footW - 1, footH - 1);
+
+    var caption = '';
+    if (elapsed < 1050) {
+      caption = '🎺 Bauabnahme beendet – Bühne frei für das Siegertreppchen!';
+    } else if (elapsed < 3850) {
+      caption = helmetWinner
+        ? ('🏆 Goldener Bauhelm → ' + helmetWinner.name + (isCoop ? ' & Konsortium!' : ' (Bauwert-Sieger!)'))
+        : '🏆 Goldener Bauhelm: Ziel knapp verfehlt – starke Leistung!';
+    } else if (elapsed < 6850) {
+      caption = vestWinner
+        ? ('🦺 Goldene Warnweste → ' + vestWinner.name + ' (EC2-Fachprofi!)')
+        : '🦺 Goldene Warnweste: Mind. 3 Fragen & Quote nötig – beim nächsten Mal!';
+    } else {
+      var hTxt = helmetWinner ? ('🏆 ' + helmetWinner.name) : '🏆 —';
+      var vTxt = vestWinner ? ('🦺 ' + vestWinner.name) : '🦺 —';
+      caption = '🎆 Glückwunsch! ' + hTxt + '  ·  ' + vTxt;
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isFinale ? '#FEF08A' : '#F8FAFC';
+    ctx.font = 'bold ' + Math.max(9, Math.round(w * 0.025)) + 'px "Segoe UI", sans-serif';
+    ctx.fillText(caption, x + w / 2, footY + Math.max(14, Math.round(footH * 0.30)), footW - 16);
+
+    var btnH = Math.max(22, Math.min(32, Math.round(footH * 0.44)));
+    var btnW = Math.min(footW - 20, isFinale ? 310 : 250);
+    var btnX = Math.round(x + (w - btnW) / 2);
+    var btnY = footY + footH - btnH - 6;
+    var btnLabel = isFinale
+      ? '📋 ZUR SPIELZUSAMMENFASSUNG · [LEERTASTE]'
+      : '⏭ Überspringen → Spielzusammenfassung';
+
+    this.centerHitRects.action = this._drawPillBtn(ctx, btnX, btnY, btnW, btnH, btnLabel, {
+      bg: isFinale ? '#CA8A04' : '#13243B',
+      hoverBg: isFinale ? '#EAB308' : '#1E3A5F',
+      border: isFinale ? '#FEF08A' : '#2EC4B6',
+      fg: isFinale ? '#090E17' : '#E2E8F0',
+      hovered: this.hoveredCenter === 'action',
+      font: 'bold ' + Math.max(9, Math.round(w * 0.024)) + 'px Consolas, monospace'
+    });
+    this.centerActionKind = 'summary';
+
+    ctx.restore();
+  };
+
   BoardRenderer.prototype.render = function (state, tick) {
     if (this.destroyed) return;
     var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
@@ -1177,7 +1900,7 @@
       }
     }
 
-    // Spieler-Figuren (mit 2-Frame-Laufzyklus, Blickrichtung & #1–#4 Badge)
+    // Spieler-Figuren (vergrößerte 16x22 Pixel-Art-Bauarbeiter mit 2-Frame-Laufzyklus & #1–#4 Badge)
     var activePawnX = size / 2;
     var activePawnY = size / 2;
     var movingPawn = null;
@@ -1200,32 +1923,63 @@
         if (!tile) continue;
         var baseX = pad + tile.col * cell;
         var baseY = pad + tile.row * cell;
-        for (var g = 0; g < group.length; g++) {
+        var countOnTile = group.length;
+        // Proportionale 16:22 Größe (~45-50% größer als zuvor, automatisch etwas kompakter bei 2-4 Figuren)
+        var pawnH = countOnTile === 1
+          ? Math.max(24, Math.min(44, Math.round(cell * 0.45)))
+          : (countOnTile === 2
+            ? Math.max(22, Math.min(36, Math.round(cell * 0.38)))
+            : Math.max(19, Math.min(30, Math.round(cell * 0.32))));
+        var pawnW = Math.round(pawnH * (16 / 22));
+        var bottomMargin = Math.max(11, Math.round(cell * 0.14));
+
+        for (var g = 0; g < countOnTile; g++) {
           var player = group[g];
           var pc = PLAYER_COLORS[player.colorIdx] || PLAYER_COLORS[0];
           var wSprite = sprites.workers[pc.id];
           var isCur = activePlayer && activePlayer.id === player.id;
-          var hop = (isCur && !reduced) ? Math.abs(Math.sin(tick * 0.1)) * 3 : 0;
-          var ox = group.length === 1 ? (cell - 20) / 2 : (g % 2) * (cell * 0.44) + 6;
-          var oy = group.length < 3 ? (cell * 0.44) : Math.floor(g / 2) * 18 + 20;
+          var hop = (isCur && !reduced) ? Math.abs(Math.sin(tick * 0.1)) * 3.5 : 0;
+          var ox, oy;
+          if (countOnTile === 1) {
+            ox = (cell - pawnW) / 2;
+            oy = cell - pawnH - bottomMargin;
+          } else if (countOnTile === 2) {
+            var gap2 = Math.max(4, Math.round((cell - pawnW * 2) / 3));
+            ox = gap2 + g * (pawnW + gap2);
+            oy = cell - pawnH - bottomMargin;
+          } else {
+            var gap4 = Math.max(3, Math.round((cell - pawnW * 2) / 3));
+            var headerOffset = Math.max(14, Math.round(cell * 0.21));
+            ox = gap4 + (g % 2) * (pawnW + gap4);
+            oy = headerOffset + Math.floor(g / 2) * Math.round((cell - headerOffset - bottomMargin - pawnH * 0.85));
+          }
           var drawX = Math.round(baseX + ox);
           var drawY = Math.round(baseY + oy - hop);
           if (isCur) {
-            bctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-            bctx.fillRect(drawX - 2, drawY + 20, 24, 5);
-            activePawnX = drawX + 10;
-            activePawnY = drawY + 12;
+            bctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
+            bctx.fillRect(drawX - 3, drawY + pawnH - 4, pawnW + 6, 5);
+            activePawnX = drawX + pawnW / 2;
+            activePawnY = drawY + pawnH / 2;
+          } else {
+            bctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+            bctx.fillRect(drawX + 1, drawY + pawnH - 3, pawnW - 2, 4);
           }
           if (wSprite) {
-            bctx.drawImage(wSprite, drawX, drawY, 20, 25);
+            bctx.drawImage(wSprite, drawX, drawY, pawnW, pawnH);
           }
           // Spieler-Nummer-Badge (#1..#4 für Farbenblind-Erkennbarkeit)
+          var badgeSz = Math.max(10, Math.round(pawnW * 0.38));
+          var bx = drawX + pawnW - Math.round(badgeSz * 0.55);
+          var by = drawY - 2;
           bctx.fillStyle = '#090E17';
-          bctx.fillRect(drawX + 15, drawY - 2, 10, 10);
+          bctx.fillRect(bx, by, badgeSz, badgeSz);
+          bctx.strokeStyle = pc.hex;
+          bctx.lineWidth = 1;
+          bctx.strokeRect(bx + 0.5, by + 0.5, badgeSz - 1, badgeSz - 1);
           bctx.fillStyle = pc.hex;
-          bctx.font = 'bold 8px Consolas, monospace';
+          bctx.font = 'bold ' + Math.max(8, badgeSz - 2) + 'px Consolas, monospace';
           bctx.textAlign = 'center';
-          bctx.fillText(String(player.id + 1), drawX + 20, drawY + 6);
+          bctx.fillText(String(player.id + 1), bx + badgeSz / 2, by + badgeSz - 2);
         }
       }
 
@@ -1236,19 +1990,21 @@
         if (fromT && toT) {
           var u = Math.max(0, Math.min(1, (now - ma.startTime) / (ma.durationMs || 210)));
           var eu = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          var mPawnH = Math.max(26, Math.min(44, Math.round(cell * 0.45)));
+          var mPawnW = Math.round(mPawnH * (16 / 22));
           var fx = pad + fromT.col * cell + cell / 2;
-          var fy = pad + fromT.row * cell + cell * 0.56;
+          var fy = pad + fromT.row * cell + cell * 0.62;
           var txCenter = pad + toT.col * cell + cell / 2;
-          var tyCenter = pad + toT.row * cell + cell * 0.56;
+          var tyCenter = pad + toT.row * cell + cell * 0.62;
           var curX = fx + (txCenter - fx) * eu;
           var curY = fy + (tyCenter - fy) * eu;
-          var jumpArc = reduced ? 0 : Math.sin(u * Math.PI) * 14;
+          var jumpArc = reduced ? 0 : Math.sin(u * Math.PI) * 15;
           var facingLeft = toT.col < fromT.col;
 
           if (!reduced && tick % 3 === 0 && u < 0.85) {
             this.dust.push({
-              x: curX + (Math.random() - 0.5) * 6,
-              y: curY + 10,
+              x: curX + (Math.random() - 0.5) * 8,
+              y: curY + Math.round(mPawnH * 0.35),
               vx: (Math.random() - 0.5) * 0.7,
               vy: -0.35 - Math.random() * 0.45,
               life: 0.9,
@@ -1259,13 +2015,13 @@
           var mpc = PLAYER_COLORS[movingPawn.colorIdx] || PLAYER_COLORS[0];
           var walkFrame = (Math.floor(tick / 6) % 2 === 0) ? sprites.workersWalk1[mpc.id] : sprites.workersWalk2[mpc.id];
           var mSprite = walkFrame || sprites.workers[mpc.id];
-          bctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
-          bctx.fillRect(Math.round(curX - 12), Math.round(curY + 8), 24, 5);
+          bctx.fillStyle = 'rgba(250, 204, 21, 0.44)';
+          bctx.fillRect(Math.round(curX - mPawnW * 0.58), Math.round(curY + Math.round(mPawnH * 0.34)), Math.round(mPawnW * 1.16), 5);
           if (mSprite) {
             bctx.save();
-            bctx.translate(Math.round(curX), Math.round(curY - 12 - jumpArc));
+            bctx.translate(Math.round(curX), Math.round(curY - Math.round(mPawnH * 0.58) - jumpArc));
             if (facingLeft) bctx.scale(-1, 1);
-            bctx.drawImage(mSprite, -10, 0, 20, 25);
+            bctx.drawImage(mSprite, -Math.round(mPawnW / 2), 0, mPawnW, mPawnH);
             bctx.restore();
           }
           activePawnX = curX;
@@ -1352,7 +2108,9 @@
     }
 
     var centerMode = 'skyline';
-    if (state && (state.phase === 'rolling' || state.phase === 'rolled')) {
+    if (state && state.phase === 'ended' && state.ceremony && state.ceremony.active) {
+      centerMode = 'ceremony';
+    } else if (state && (state.phase === 'rolling' || state.phase === 'rolled')) {
       centerMode = 'dice';
     } else if (this.manualView === 'cam') {
       centerMode = 'cam';
@@ -1363,7 +2121,9 @@
     }
     this.centerMode = centerMode;
 
-    if (centerMode === 'dice') {
+    if (centerMode === 'ceremony') {
+      this._renderVictoryCeremony(ctx, innerX, innerY, innerS, innerS, tick, state, sprites);
+    } else if (centerMode === 'dice') {
       this._renderDiceArena(ctx, innerX, innerY, innerS, innerS, tick, state);
     } else if (centerMode === 'cam') {
       this._renderZoomFollowCam(ctx, innerX, innerY, innerS, innerS, tick, state, activePawnX, activePawnY, size);
@@ -1377,8 +2137,10 @@
   // =========================================================================
   function renderVictoryPodium(canvas, winner, safetyChamp, tick) {
     if (!canvas) return;
-    var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
-    var sprites = getSpriteMod().getSprites ? getSpriteMod().getSprites() : null;
+    var spriteMod = getSpriteMod();
+    var PLAYER_COLORS = spriteMod.PLAYER_COLORS || [];
+    var sprites = spriteMod.getSprites ? spriteMod.getSprites() : null;
+    var getWorkerVariant = spriteMod.getWorkerVariant;
     var ctx = canvas.getContext('2d');
     var w = canvas.width;
     var h = canvas.height;
@@ -1409,19 +2171,24 @@
 
     var bob1 = reduced ? 0 : Math.round(Math.sin(tick * 0.08) * 3);
     var bob2 = reduced ? 0 : Math.round(Math.cos(tick * 0.08) * 3);
+    var sameWinner = !!(winner && safetyChamp && winner.id === safetyChamp.id);
 
     if (sprites) {
       if (winner && PLAYER_COLORS[winner.colorIdx]) {
-        var ws = sprites.workers[PLAYER_COLORS[winner.colorIdx].id];
-        if (ws) ctx.drawImage(ws, Math.round(w * 0.21), baseY - 94 + bob1, 36, 48);
+        var ws = getWorkerVariant
+          ? getWorkerVariant(winner.colorIdx, 'cheer', true, sameWinner)
+          : sprites.workers[PLAYER_COLORS[winner.colorIdx].id];
+        if (ws) ctx.drawImage(ws, Math.round(w * 0.20), baseY - 96 + bob1, 40, 55);
         if (sprites.helmet) ctx.drawImage(sprites.helmet, Math.round(w * 0.31), baseY - 92 - bob1, 48, 42);
       } else if (sprites.helmet) {
         ctx.drawImage(sprites.helmet, Math.round(w * 0.25), baseY - 92 + bob1, 52, 46);
       }
 
       if (safetyChamp && PLAYER_COLORS[safetyChamp.colorIdx]) {
-        var ss = sprites.workers[PLAYER_COLORS[safetyChamp.colorIdx].id];
-        if (ss) ctx.drawImage(ss, Math.round(w * 0.61), baseY - 88 + bob2, 36, 48);
+        var ss = getWorkerVariant
+          ? getWorkerVariant(safetyChamp.colorIdx, 'cheer', sameWinner, true)
+          : sprites.workers[PLAYER_COLORS[safetyChamp.colorIdx].id];
+        if (ss) ctx.drawImage(ss, Math.round(w * 0.60), baseY - 92 + bob2, 40, 55);
         if (sprites.vest) ctx.drawImage(sprites.vest, Math.round(w * 0.72), baseY - 88 - bob2, 46, 46);
       } else if (sprites.vest) {
         ctx.drawImage(sprites.vest, Math.round(w * 0.67), baseY - 88 + bob2, 48, 48);

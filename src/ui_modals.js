@@ -169,6 +169,7 @@
       toggleCalculator: toggleCalculator,
       presentStage2Challenge: presentStage2Challenge,
       setPodiumRaf: function (id) { podiumRaf = id; },
+      replayCeremony: replayCeremony,
       returnToMenu: returnToMenu
     };
   }
@@ -305,6 +306,27 @@
     engine.executeMove(handleTileArrival);
   }
 
+  function openVictorySummary() {
+    if (!engine) return;
+    var st = engine.getState();
+    if (!st || st.phase !== 'ended') return;
+    if (st.ceremony) st.ceremony.active = false;
+    SFX.playClick();
+    REF.showVictoryScreen(getRefDeps());
+    renderHUD();
+  }
+
+  function replayCeremony() {
+    if (!engine) return;
+    var st = engine.getState();
+    if (!st || st.phase !== 'ended') return;
+    if (podiumRaf) { cancelAnimationFrame(podiumRaf); podiumRaf = null; }
+    closeModal();
+    closeOverlayDrawer();
+    engine.restartCeremony();
+    renderHUD();
+  }
+
   function startSession(config, resumeSnapshot) {
     clearUiTimers();
     if (engine && engine.clearPendingTimers) engine.clearPendingTimers();
@@ -319,14 +341,15 @@
 
     engine = GE.createGameEngine({
       onUpdate: function (state, ev) {
-        renderHUD();
         if (ev === 'init' || ev === 'turn_changed' || ev === 'site_changed') {
           saveAutosave();
         }
         if (ev === 'ended') {
           clearAutosave();
-          REF.showVictoryScreen(getRefDeps());
+          closeModal();
+          closeOverlayDrawer();
         }
+        renderHUD();
       },
       onPopup: function (tileIdx, text, color) {
         if (renderer) renderer.addPopup(tileIdx, text, color);
@@ -342,7 +365,8 @@
       REF.openTileInspector(getRefDeps(), tileIdx);
     }, {
       onCenterRoll: triggerRollDice,
-      onCenterMove: triggerExecuteMove
+      onCenterMove: triggerExecuteMove,
+      onOpenSummary: openVictorySummary
     });
 
     if (resumeSnapshot) {
@@ -466,7 +490,20 @@
 
     var actBox = $('hud-action');
     var tile = CB.BOARD_TILES[cur.pos];
-    if (cur.isAI) {
+    if (st.phase === 'ended') {
+      var hWinner = st.winnerInfo && st.winnerInfo.helmetWinner ? st.winnerInfo.helmetWinner.name : null;
+      var vWinner = st.winnerInfo && st.winnerInfo.vestWinner ? st.winnerInfo.vestWinner.name : null;
+      actBox.innerHTML =
+        '<div class="turn-banner">🏆 <b>Siegerehrung in der Brettmitte!</b>' +
+        (hWinner ? ('<div class="muted-small">🏆 ' + escapeHtml(hWinner) + (vWinner ? (' · 🦺 ' + escapeHtml(vWinner)) : '') + '</div>') : '') +
+        '</div>' +
+        '<div class="action-stack">' +
+          '<button type="button" id="btn-open-summary" class="btn btn-gold btn-lg full-w">📋 Zur Spielzusammenfassung</button>' +
+          '<button type="button" id="btn-replay-ceremony-hud" class="btn btn-secondary btn-sm full-w">🎆 Siegerehrung erneut abspielen</button>' +
+        '</div>';
+      $('btn-open-summary').addEventListener('click', openVictorySummary);
+      $('btn-replay-ceremony-hud').addEventListener('click', replayCeremony);
+    } else if (cur.isAI) {
       actBox.innerHTML = '<div class="turn-banner">🤖 <b>' + escapeHtml(cur.name) + '</b> plant den nächsten Bauabschnitt …</div>';
     } else if (st.phase === 'ready') {
       var upgradable = engine.getUpgradableSites(cur);
@@ -1574,15 +1611,20 @@
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 't' || e.key === 'T') { REF.openHandbookModal(getRefDeps()); return; }
       if (e.key === 'c' || e.key === 'C') { toggleCalculator(); return; }
-      if (e.code === 'Space' || e.key === ' ') {
+      if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
         if (e.target && e.target.tagName === 'BUTTON') return;
         var gameVis = $('screen-game') && !$('screen-game').classList.contains('hidden');
         var noModal = $('modal-backdrop').classList.contains('hidden') && $('drawer-backdrop').classList.contains('hidden');
         if (gameVis && noModal && engine) {
-          e.preventDefault();
           var st = engine.getState();
-          if (st && st.phase === 'ready') triggerRollDice();
-          else if (st && st.phase === 'rolled') triggerExecuteMove();
+          if (st && st.phase === 'ended' && st.ceremony && st.ceremony.active) {
+            e.preventDefault();
+            openVictorySummary();
+          } else if (e.code === 'Space' || e.key === ' ') {
+            e.preventDefault();
+            if (st && st.phase === 'ready') triggerRollDice();
+            else if (st && st.phase === 'rolled') triggerExecuteMove();
+          }
         }
       }
     });
@@ -1605,6 +1647,8 @@
     openReviewModal: function () { REF.openReviewModal(getRefDeps()); },
     openTrainingMenu: function () { REF.openTrainingMenu(getRefDeps()); },
     openQuickGuideModal: function (opts) { REF.openQuickGuideModal(getRefDeps(), opts); },
+    openVictorySummary: openVictorySummary,
+    replayCeremony: replayCeremony,
     showVictoryScreen: function () { REF.showVictoryScreen(getRefDeps()); }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

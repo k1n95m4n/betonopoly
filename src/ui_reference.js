@@ -360,6 +360,9 @@
           '<canvas id="victory-podium-canvas" width="540" height="210"></canvas>' +
           '<p class="muted-small" style="text-align:center;margin:6px 0">' + escapeHtml(info.reason) + '</p>' +
           '<table class="ec2-tbl"><thead><tr><th>#</th><th>Unternehmen</th><th>Bauwert</th><th>Großbau</th><th>EC2-Quote</th></tr></thead><tbody>' + rankRows + '</tbody></table>' +
+          '<div class="btn-row" style="margin-top:10px;justify-content:center">' +
+            '<button type="button" id="btn-vic-replay" class="btn btn-sm btn-amber">🎆 Siegerehrung erneut ansehen</button>' +
+          '</div>' +
         '</div>' +
         '<div class="debrief-wrap">' +
           '<h4>🚦 Bauabnahme-Debriefing (5 Fachblöcke)</h4>' +
@@ -381,7 +384,7 @@
           '<div class="btn-row" style="margin-top:10px">' +
             '<button type="button" id="btn-export-report" class="btn btn-sm btn-primary">📥 Lernbericht (.md)</button>' +
             '<span id="report-export-status" class="muted-small"></span>' +
-            '<button type="button" id="btn-vic-menu" class="btn btn-gold" style="margin-left:auto">🏠 Neues Spiel / Menü</button>' +
+            '<button type="button" id="btn-vic-menu" class="btn btn-sm btn-gold" style="margin-left:auto">🏠 Neues Spiel / Menü</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -476,6 +479,12 @@
       deps.setPodiumRaf(requestAnimationFrame(pLoop));
     }
     pLoop();
+
+    if ($('btn-vic-replay') && deps.replayCeremony) {
+      $('btn-vic-replay').addEventListener('click', function () {
+        deps.replayCeremony();
+      });
+    }
 
     $('btn-vic-menu').addEventListener('click', function () {
       deps.returnToMenu();

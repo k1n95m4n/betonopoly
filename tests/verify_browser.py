@@ -3,7 +3,7 @@ import os
 import re
 from playwright.sync_api import sync_playwright
 
-ARTIFACT_DIR = "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/e8583546-4cb8-4dd6-8ddc-2f1e207dfc12/screenshots"
+ARTIFACT_DIR = os.environ.get("BETONOPOLY_SCREENSHOT_DIR", "/tmp/betonopoly_screenshots")
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
 URL = "file:///home/antigravity/k1n95m4n/betonopoly/index.html"
 
@@ -324,7 +324,7 @@ def run():
         page.wait_for_timeout(250)
         assert page.locator("#screen-game").is_visible(), "Resume button should restore active game!"
 
-        # 11. Test Victory Screen & 6-Perspective Debriefing Cube (Emotions First!)
+        # 11. Test Board-Center Victory Ceremony (Fireworks, Podium, Helmet & Vest Handover) -> Summary Modal & Replay!
         page.evaluate("""() => {
             const eng = window.BETONOPOLY_UI.getEngine();
             const st = eng.getState();
@@ -335,15 +335,50 @@ def run():
                     skriptRef: 'Gl. 6.8'
                 }];
             }
+            // Give player 1 higher EC2 accuracy so Helmet & Vest go to distinct winners for visual inspection!
+            st.players[0].stats.answered = 6; st.players[0].stats.correct = 4;
+            st.players[1].stats.answered = 5; st.players[1].stats.correct = 5;
             eng.finishGame('3 fertige Großbaustellen (Stufe 3 ★) abgeschlossen!');
         }""")
-        page.wait_for_timeout(450)
-        assert page.locator("#victory-podium-canvas").is_visible()
+        page.wait_for_timeout(250)
+        assert not page.locator("#modal-backdrop").is_visible(), "Summary modal must NOT open before ceremony is completed/skipped!"
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "ceremony", "Board center must switch to ceremony mode!"
+        assert page.locator("#btn-open-summary").is_visible(), "HUD summary button must be visible during ceremony!"
+
+        # Capture Helmet handover (~2.65s into choreography)
+        page.evaluate("window.BETONOPOLY_UI.getEngine().getState().ceremony.startTime = Date.now() - 2650;")
+        page.wait_for_timeout(220)
+        page.screenshot(path=f"{ARTIFACT_DIR}/15_ceremony_helmet_handover.png")
+
+        # Capture Vest handover (~5.65s into choreography)
+        page.evaluate("window.BETONOPOLY_UI.getEngine().getState().ceremony.startTime = Date.now() - 5650;")
+        page.wait_for_timeout(220)
+        page.screenshot(path=f"{ARTIFACT_DIR}/16_ceremony_vest_handover.png")
+
+        # Capture Grand Finale (~7.5s into choreography, glowing CTA + fireworks + cheering golden winners)
+        page.evaluate("window.BETONOPOLY_UI.getEngine().getState().ceremony.startTime = Date.now() - 7500;")
+        page.wait_for_timeout(260)
+        page.screenshot(path=f"{ARTIFACT_DIR}/17_ceremony_finale.png")
+
+        # Click board-center summary button to transition into Victory Summary Modal
+        dispatch_canvas_pointer(page, "window.BETONOPOLY_UI.getRenderer().centerHitRects.action")
+        page.wait_for_timeout(350)
+        assert page.locator("#victory-podium-canvas").is_visible(), "Clicking center ceremony button must open victory summary modal!"
+        assert page.locator("#btn-vic-replay").is_visible(), "Replay ceremony button must be visible in summary modal!"
         assert page.locator("#debrief-cube-tabs .cube-tab-btn").count() == 6
         first_tab_active = page.locator('#debrief-cube-tabs .cube-tab-btn[data-cube-idx="0"]').evaluate("el => el.classList.contains('active')")
         assert first_tab_active, "Debriefing Cube must start on 1. Emotionen!"
         assert_katex_clean(page, "#modal-body")
         page.screenshot(path=f"{ARTIFACT_DIR}/08_victory_debriefing.png")
+
+        # Test Replay Ceremony button -> closes modal & restarts ceremony -> Space opens summary again!
+        page.click("#btn-vic-replay")
+        page.wait_for_timeout(220)
+        assert not page.locator("#modal-backdrop").is_visible(), "Replay button should close summary modal!"
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "ceremony", "Replay should restart ceremony mode!"
+        page.keyboard.press("Space")
+        page.wait_for_timeout(250)
+        assert page.locator("#victory-podium-canvas").is_visible(), "Space during ceremony should open summary modal!"
 
         # Click through cube tab 3 (Ziel) & 6 (Takeaway) and capture Debriefing Cube close-up
         page.click('#debrief-cube-tabs .cube-tab-btn[data-cube-idx="2"]')
