@@ -1,200 +1,29 @@
 (function (root) {
   'use strict';
 
-  var PLAYER_COLORS = [
-    { id: 'teal', name: 'Stahl-Teal', hex: '#2EC4B6', dark: '#0F6B64', light: '#7CE8DE' },
-    { id: 'amber', name: 'Schweiß-Amber', hex: '#F59E0B', dark: '#92400E', light: '#FDE68A' },
-    { id: 'crimson', name: 'Signal-Rot', hex: '#E05252', dark: '#881D1D', light: '#FCA5A5' },
-    { id: 'emerald', name: 'Bau-Smaragd', hex: '#34D399', dark: '#065F46', light: '#A7F3D0' }
-  ];
-
-  // Pixel-Art Compiler -> Offscreen Canvas mit scharfen Kanten (32-Bit Dead-Cells-Shading)
-  function compileSprite(rows, palette, scale) {
-    if (typeof document === 'undefined') return null;
-    scale = scale || 2;
-    var h = rows.length;
-    var w = rows[0].length;
-    var c = document.createElement('canvas');
-    c.width = w * scale;
-    c.height = h * scale;
-    var ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
-    for (var y = 0; y < h; y++) {
-      var row = rows[y];
-      for (var x = 0; x < w; x++) {
-        var ch = row[x];
-        if (ch === '.' || !palette[ch]) continue;
-        ctx.fillStyle = palette[ch];
-        ctx.fillRect(x * scale, y * scale, scale, scale);
-      }
-    }
-    return c;
-  }
-
-  // Goldener Bauhelm (16x14 Pixel-Matrix)
-  var GOLDEN_HELMET_GRID = [
-    '......OOOO......',
-    '....OOGWWGOO....',
-    '...OGGWWWWGGO...',
-    '..OGGGWWWWGGGO..',
-    '..OGGGGGGGGGGO..',
-    '.OGGGGYGGGYGGGO.',
-    '.OGGGGYGGGYGGGO.',
-    '.OGGGGGGGGGGGGO.',
-    '.OGGDDDDDDDDGGO.',
-    'OOGGGGGGGGGGGGOO',
-    'OWWWWWGGGGGGDDDO',
-    '.OOOOOOOOOOOOOO.',
-    '....O......O....',
-    '....OOOOOOOO....'
-  ];
-  var GOLD_PALETTE = {
-    'O': '#271A04',
-    'W': '#FEF9C3',
-    'Y': '#FDE047',
-    'G': '#FACC15',
-    'D': '#B45309'
-  };
-
-  // Goldene Warnweste (16x16 Pixel-Matrix)
-  var GOLDEN_VEST_GRID = [
-    '...OOO....OOO...',
-    '..OGGGO..OGGGO..',
-    '..OGWGO..OGWGO..',
-    '..OGGGGOOGGGGO..',
-    '.OGGGGGGGGGGGGO.',
-    '.ORRRRRGGGRRRRO.',
-    '.OSSSSSGGSSSSSO.',
-    '.OGGGGGGGGGGGGO.',
-    '.OGGGGGGGGGGGGO.',
-    '.ORRRRRRRRRRRRO.',
-    '.OSSSSSSSSSSSSO.',
-    '.OGGDDDDDDDDGGO.',
-    '.OGGDYYGGYYDGGO.',
-    '.OGGDDDDDDDDGGO.',
-    '..OOOOOOOOOOOO..',
-    '................'
-  ];
-  var VEST_PALETTE = {
-    'O': '#1F1604',
-    'G': '#FACC15',
-    'W': '#FEF08A',
-    'D': '#A16207',
-    'Y': '#FDE047',
-    'R': '#F8FAFC',
-    'S': '#CBD5E1'
-  };
-
-  // 32-Bit Bauarbeiter-Sprite (12x16) pro Farbe
-  var WORKER_GRID = [
-    '...OOOOOO...',
-    '..OHHHHHHO..',
-    '.OHHHLLHHHO.',
-    '.OOOOOOOOOO.',
-    '..OSSSSSSO..',
-    '..OSESSEEO..',
-    '...OSSSSO...',
-    '..OVVVVVVO..',
-    '.OVVYYYYVVO.',
-    '.OVVVVVVVVO.',
-    '.OSVVVVVVSO.',
-    '..OBBBBBBO..',
-    '..OBB..BBO..',
-    '..OBB..BBO..',
-    '..ODD..DDO..',
-    '..OOO..OOO..'
-  ];
-
-  // 3 Ausbaustufen-Sprites (16x14)
-  var STAGE1_GRID = [
-    '................',
-    '................',
-    '....R....R....R.',
-    '....R....R....R.',
-    '...RRR..RRR..RRR',
-    '....R....R....R.',
-    '..OCCCCCCCCCCCCO',
-    '.OCLLLLLLLLLLLLCO',
-    '.OCCDDDDDDDDDDCCO',
-    '.OCCCCCCCCCCCCCCO',
-    '.OCDDDDDDDDDDDDCO',
-    'OOOOOOOOOOOOOOOO',
-    '................',
-    '................'
-  ];
-  var STAGE2_GRID = [
-    '....YYYY........',
-    '....Y..Y.RRRRR..',
-    '....Y..Y.R...R..',
-    '....Y..RRRRRRR..',
-    '..RRRR.R.R...R..',
-    '..R..RRRRRRRRR..',
-    '..R..R.R.R...R..',
-    '.OCCCCCCCCCCCCO.',
-    '.OCLLCCCCCCLLCO.',
-    '.OCCCCCCCCCCCCO.',
-    '.OCDDDDDDDDDDCO.',
-    'OOOOOOOOOOOOOOOO',
-    '................',
-    '................'
-  ];
-  var STAGE3_GRID = [
-    '......GGGG......',
-    '.....GWWWWG.....',
-    '....OOOBBOOO....',
-    '...OBLLBBLLBO...',
-    '...OBBBBBBBBO...',
-    '..OOBBWWBBWWBOO.',
-    '..OBBBBBBBBBBBO.',
-    '..OBBWWBBWWBBBO.',
-    '..OBBBBBBBBBBBO.',
-    '.OOBBWWBBWWBBBOO',
-    '.OBBBBBBBBBBBBBO',
-    'OOOOOOOOOOOOOOOO',
-    '................',
-    '................'
-  ];
-
-  var spriteCache = null;
-  function getSprites() {
-    if (spriteCache || typeof document === 'undefined') return spriteCache;
-    var workers = {};
-    for (var i = 0; i < PLAYER_COLORS.length; i++) {
-      var pc = PLAYER_COLORS[i];
-      workers[pc.id] = compileSprite(WORKER_GRID, {
-        'O': '#090D16',
-        'H': pc.hex,
-        'L': pc.light,
-        'S': '#F1C27D',
-        'E': '#0F172A',
-        'V': pc.hex,
-        'Y': '#F8FAFC',
-        'B': '#334155',
-        'D': '#0F172A'
-      }, 2);
-    }
-    spriteCache = {
-      helmet: compileSprite(GOLDEN_HELMET_GRID, GOLD_PALETTE, 3),
-      vest: compileSprite(GOLDEN_VEST_GRID, VEST_PALETTE, 3),
-      workers: workers,
-      stage1: compileSprite(STAGE1_GRID, { 'O': '#090E17', 'C': '#64748B', 'L': '#94A3B8', 'D': '#334155', 'R': '#F97316' }, 2),
-      stage2: compileSprite(STAGE2_GRID, { 'O': '#090E17', 'C': '#475569', 'L': '#94A3B8', 'D': '#1E293B', 'R': '#38BDF8', 'Y': '#FACC15' }, 2),
-      stage3: compileSprite(STAGE3_GRID, { 'O': '#090E17', 'B': '#334155', 'L': '#64748B', 'W': '#FDE047', 'G': '#FACC15' }, 2)
-    };
-    return spriteCache;
+  function getSpriteMod() {
+    return root.SPRITES || {};
   }
 
   function formatEuro(val) {
+    if (root.FORMATTERS) return root.FORMATTERS.formatEuro(val);
     var sign = val < 0 ? '−' : '';
     var abs = Math.abs(Math.round(val));
     return sign + abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
   }
 
   function formatEuroShort(val) {
-    if (Math.abs(val) >= 1000) {
-      return Math.round(val / 1000) + 'k €';
-    }
+    if (root.FORMATTERS) return root.FORMATTERS.formatEuroShort(val);
+    if (Math.abs(val) >= 1000) return Math.round(val / 1000) + 'k €';
     return val + ' €';
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
   }
 
   // =========================================================================
@@ -218,25 +47,28 @@
     this.hoveredCenter = null;
     this.centerHitRects = { toggle: null, action: null };
     this.centerActionKind = null;
-    this.manualView = null; // null = auto Context Director | 'cam' | 'skyline'
+    this.manualView = null;
     this.centerMode = 'skyline';
     this.lastTurnKey = '';
     this.lastPhase = '';
     this.camX = null;
     this.camY = null;
+    this.destroyed = false;
 
     this.sparks = [];
     this.diceSparks = [];
+    this.tileBursts = [];
     this.dust = [];
     this.popups = [];
     this.stars = [];
+    this.rain = [];
     this.lastDiceStart = 0;
     this.lastBounceStage = 0;
 
     for (var s = 0; s < 42; s++) {
       this.stars.push({
         x: ((s * 73 + 19) % 100) / 100,
-        y: ((s * 41 + 7) % 62) / 100,
+        y: ((s * 41 + 7) % 60) / 100,
         phase: s * 0.7,
         size: s % 5 === 0 ? 3 : 2
       });
@@ -244,9 +76,18 @@
     for (var k = 0; k < 22; k++) {
       this.sparks.push(this._makeSpark(true));
     }
+    for (var r = 0; r < 18; r++) {
+      this.rain.push({
+        x: ((r * 59 + 11) % 100) / 100,
+        y: ((r * 37 + 5) % 85) / 100,
+        speed: 0.008 + (r % 4) * 0.0025,
+        len: 7 + (r % 3) * 3
+      });
+    }
 
     var self = this;
-    this.canvas.addEventListener('mousemove', function (e) {
+    this._onMouseMove = function (e) {
+      if (self.destroyed) return;
       var pt = self._getMousePos(e);
       if (self._hitRect(pt.x, pt.y, self.centerHitRects.toggle)) {
         self.hoveredCenter = 'toggle';
@@ -264,12 +105,15 @@
       var hit = self._hitTest(pt.x, pt.y);
       self.hoveredIdx = hit;
       self.canvas.style.cursor = hit >= 0 ? 'pointer' : 'default';
-    });
-    this.canvas.addEventListener('mouseleave', function () {
+    };
+    this._onMouseLeave = function () {
+      if (self.destroyed) return;
       self.hoveredIdx = -1;
       self.hoveredCenter = null;
-    });
-    this.canvas.addEventListener('click', function (e) {
+    };
+    this._onPointerDown = function (e) {
+      if (self.destroyed) return;
+      if (e.button !== undefined && e.button !== 0) return;
       var pt = self._getMousePos(e);
       if (self._hitRect(pt.x, pt.y, self.centerHitRects.toggle)) {
         if (root.SOUND_FX && root.SOUND_FX.playClick) root.SOUND_FX.playClick();
@@ -288,8 +132,21 @@
       if (hit >= 0) {
         self.onTileClick(hit);
       }
-    });
+    };
+
+    this.canvas.addEventListener('mousemove', this._onMouseMove);
+    this.canvas.addEventListener('mouseleave', this._onMouseLeave);
+    this.canvas.addEventListener('pointerdown', this._onPointerDown);
   }
+
+  BoardRenderer.prototype.destroy = function () {
+    this.destroyed = true;
+    if (this.canvas) {
+      this.canvas.removeEventListener('mousemove', this._onMouseMove);
+      this.canvas.removeEventListener('mouseleave', this._onMouseLeave);
+      this.canvas.removeEventListener('pointerdown', this._onPointerDown);
+    }
+  };
 
   BoardRenderer.prototype._hitRect = function (x, y, r) {
     return !!(r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
@@ -325,6 +182,7 @@
   };
 
   BoardRenderer.prototype.spawnBurst = function (normX, normY, color) {
+    if (prefersReducedMotion()) return;
     for (var i = 0; i < 16; i++) {
       this.sparks.push({
         x: normX,
@@ -337,7 +195,26 @@
     }
   };
 
+  BoardRenderer.prototype.spawnTileBurst = function (tileIdx, color) {
+    if (prefersReducedMotion()) return;
+    for (var i = 0; i < 18; i++) {
+      var ang = (Math.PI * 2 * i) / 18;
+      var spd = 1.4 + Math.random() * 2.2;
+      this.tileBursts.push({
+        tileIdx: tileIdx,
+        ox: 0,
+        oy: 0,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2,
+        life: 1.0,
+        size: i % 3 === 0 ? 4 : 3,
+        color: color || (i % 2 === 0 ? '#FACC15' : '#34D399')
+      });
+    }
+  };
+
   BoardRenderer.prototype._spawnDiceSparks = function (cx, cy, color) {
+    if (prefersReducedMotion()) return;
     for (var i = 0; i < 14; i++) {
       this.diceSparks.push({
         x: cx,
@@ -370,7 +247,7 @@
   };
 
   BoardRenderer.prototype.resize = function (sizePx) {
-    var s = Math.max(460, Math.floor(sizePx));
+    var s = Math.max(300, Math.floor(sizePx));
     if (this.canvas.width !== s || this.canvas.height !== s) {
       this.canvas.width = s;
       this.canvas.height = s;
@@ -408,38 +285,29 @@
       ctx.fillRect(-hw - 13, -hw - 13, size + 26, size + depth + 24);
     }
 
-    // Äußere 32-Bit-Kontur inkl. unterer 3D-Tiefe
     ctx.fillStyle = '#090E17';
     ctx.fillRect(-hw - 3, -hw - 3, size + 6, size + depth + 6);
-
-    // 3D-Seitenkante unten
     ctx.fillStyle = '#475569';
     ctx.fillRect(-hw, hw - 2, size, depth + 2);
     ctx.fillStyle = '#334155';
     ctx.fillRect(-hw + 3, hw + Math.max(1, Math.floor(depth / 2)), size - 6, Math.ceil(depth / 2));
 
-    // Helle Elfenbein-Vorderseite
     ctx.fillStyle = '#E2E8F0';
     ctx.fillRect(-hw, -hw, size, size);
-    // Oberer/linker Glanzrand
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(-hw, -hw, size, 4);
     ctx.fillRect(-hw, -hw, 4, size);
-    // Unterer/rechter Schattenrand
     ctx.fillStyle = '#94A3B8';
     ctx.fillRect(-hw, hw - 4, size, 4);
     ctx.fillRect(hw - 4, -hw, 4, size);
-    // Innenfläche
     ctx.fillStyle = '#F8FAFC';
     ctx.fillRect(-hw + 4, -hw + 4, size - 8, size - 8);
 
-    // Pixel-Ecken abrunden
     ctx.fillStyle = '#090E17';
     var notch = Math.max(2, Math.round(size * 0.04));
     ctx.fillRect(-hw, -hw, notch, notch);
     ctx.fillRect(hw - notch, -hw, notch, notch);
 
-    // Augen-Layout 1-6
     var off = Math.round(size * 0.255);
     var coords = [];
     if (p === 1) coords = [[0, 0]];
@@ -456,14 +324,11 @@
     for (var i = 0; i < coords.length; i++) {
       var px = Math.round(coords[i][0]);
       var py = Math.round(coords[i][1]);
-      // Eingelassene Bevel-Kante
       ctx.fillStyle = rimColor;
       ctx.fillRect(px - r, py - r - 1, r * 2, r * 2);
-      // Haupt-Auge (abgerundetes Pixel-Oktogon)
       ctx.fillStyle = pipColor;
       ctx.fillRect(px - r, py - r + 1, r * 2, r * 2 - 2);
       ctx.fillRect(px - r + 1, py - r, r * 2 - 2, r * 2);
-      // Kleiner Lichtreflex
       ctx.fillStyle = p === 6 ? '#FACC15' : '#CBD5E1';
       ctx.fillRect(px - r + 2, py - r + 2, Math.max(2, Math.floor(r * 0.45)), Math.max(2, Math.floor(r * 0.45)));
     }
@@ -480,10 +345,10 @@
       }
       var cur = state.players ? state.players[state.currentPlayerIdx] : null;
       var owner = state.players ? state.players[site.ownerId] : null;
-      if (cur && site.ownerId === cur.id) {
+      if (cur && (site.ownerId === cur.id || state.mode === 'coop')) {
         return site.level < 3
-          ? 'Eigenes Feld · Ausbau St.' + (site.level + 1) + ' (' + formatEuroShort(tile.upgrade) + ')'
-          : 'Eigene Großbaustelle ★ (Stufe 3)';
+          ? (state.mode === 'coop' ? 'Team-Feld' : 'Eigenes Feld') + ' · Ausbau St.' + (site.level + 1) + ' (' + formatEuroShort(tile.upgrade) + ')'
+          : 'Großbaustelle ★ (Stufe 3)';
       }
       var rent = tile.rent[site.level - 1];
       return 'Bauherr: ' + (owner ? owner.name : '?') + ' · Honorar ' + formatEuroShort(rent);
@@ -499,6 +364,7 @@
   };
 
   BoardRenderer.prototype._drawHamburgBackdrop = function (ctx, x, y, w, h, tick) {
+    var reduced = prefersReducedMotion();
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);
@@ -521,12 +387,12 @@
     // Sterne
     for (var i = 0; i < this.stars.length; i++) {
       var st = this.stars[i];
-      var tw = 0.45 + 0.55 * Math.sin(tick * 0.04 + st.phase);
+      var tw = reduced ? 0.8 : (0.45 + 0.55 * Math.sin(tick * 0.04 + st.phase));
       ctx.fillStyle = 'rgba(226, 232, 240, ' + tw.toFixed(2) + ')';
       ctx.fillRect(Math.round(x + st.x * w), Math.round(y + st.y * h), st.size, st.size);
     }
 
-    // Kalter Mond oben rechts
+    // Mond oben rechts + weicher Halo
     var moonX = Math.round(x + w * 0.84);
     var moonY = Math.round(y + h * 0.22);
     ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
@@ -545,7 +411,7 @@
     ctx.closePath();
     ctx.fill();
 
-    var sway = Math.sin(tick * 0.025) * w * 0.06;
+    var sway = reduced ? 0 : Math.sin(tick * 0.025) * w * 0.06;
     ctx.fillStyle = 'rgba(250, 204, 21, 0.07)';
     ctx.beginPath();
     ctx.moveTo(x + w * 0.54, y + h * 0.24);
@@ -609,7 +475,7 @@
       ctx.fillRect(fx + 2 * px, groundY - 19 * px, 2 * px, 2 * px);
     }
 
-    // Turmdrehkran
+    // Turmdrehkran + blinkendes Warnlicht oben
     var cx = Math.round(x + w * 0.58);
     ctx.fillStyle = '#EAB308';
     ctx.fillRect(cx, groundY - 48 * px, 4 * px, 48 * px);
@@ -621,7 +487,14 @@
     ctx.fillRect(cx - 22 * px, groundY - 48 * px, 40 * px, 3 * px);
     ctx.fillStyle = '#334155';
     ctx.fillRect(cx + 10 * px, groundY - 46 * px, 8 * px, 5 * px);
-    var trolleyOffset = Math.round((-15 + Math.sin(tick * 0.03) * 7) * px);
+    // Additives Warnlicht auf Kranspitze
+    if (reduced || (tick % 44 < 26)) {
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+      ctx.fillRect(cx - 2 * px, groundY - 53 * px, 8 * px, 8 * px);
+      ctx.fillStyle = '#EF4444';
+      ctx.fillRect(cx + px, groundY - 51 * px, 2 * px, 2 * px);
+    }
+    var trolleyOffset = Math.round((-15 + (reduced ? 0 : Math.sin(tick * 0.03) * 7)) * px);
     var hookX = cx + trolleyOffset;
     ctx.fillStyle = '#CBD5E1';
     ctx.fillRect(hookX, groundY - 45 * px, 2, 15 * px);
@@ -639,27 +512,47 @@
       var wyPos = groundY + (6 + row * 4) * px;
       if (wyPos > y + h) break;
       for (var wx = 0; wx < 10; wx++) {
-        var rx = x + ((wx * 43 + row * 17 + Math.floor(tick * 0.6)) % Math.max(40, Math.floor(w - 20)));
+        var rx = x + ((wx * 43 + row * 17 + Math.floor((reduced ? 0 : tick) * 0.6)) % Math.max(40, Math.floor(w - 20)));
         ctx.fillStyle = wx % 3 === 0 ? 'rgba(250, 204, 21, 0.36)' : 'rgba(56, 189, 248, 0.25)';
         ctx.fillRect(rx, wyPos, 7 * px, 2);
       }
     }
 
-    // Schweißfunken
-    for (var sp = 0; sp < this.sparks.length; sp++) {
-      var k = this.sparks[sp];
-      k.x += k.vx;
-      k.y += k.vy;
-      k.life -= 0.014;
-      if (k.life <= 0) {
-        this.sparks[sp] = this._makeSpark(false);
-        k = this.sparks[sp];
+    // Feiner Hamburger Nieselregen (subtil, Dead-Cells-Atmosphäre)
+    if (!reduced) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var rn = 0; rn < this.rain.length; rn++) {
+        var drop = this.rain[rn];
+        drop.y += drop.speed;
+        drop.x -= drop.speed * 0.22;
+        if (drop.y > 0.86) { drop.y = 0.08; drop.x = ((rn * 37 + tick) % 100) / 100; }
+        if (drop.x < 0) drop.x += 1;
+        var drx = Math.round(x + drop.x * w);
+        var dry = Math.round(y + drop.y * h);
+        ctx.moveTo(drx, dry);
+        ctx.lineTo(drx - 2, dry + drop.len);
       }
-      ctx.globalAlpha = Math.max(0, Math.min(1, k.life));
-      ctx.fillStyle = k.color;
-      ctx.fillRect(Math.round(x + k.x * w), Math.round(y + k.y * h), 3, 3);
+      ctx.stroke();
+
+      // Schweißfunken
+      for (var sp = 0; sp < this.sparks.length; sp++) {
+        var k = this.sparks[sp];
+        k.x += k.vx;
+        k.y += k.vy;
+        k.life -= 0.014;
+        if (k.life <= 0) {
+          this.sparks[sp] = this._makeSpark(false);
+          k = this.sparks[sp];
+        }
+        ctx.globalAlpha = Math.max(0, Math.min(1, k.life));
+        ctx.fillStyle = k.color;
+        ctx.fillRect(Math.round(x + k.x * w), Math.round(y + k.y * h), 3, 3);
+      }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
+
     ctx.restore();
   };
 
@@ -685,14 +578,15 @@
   };
 
   BoardRenderer.prototype._renderSkylineCockpit = function (ctx, x, y, w, h, tick, state, sprites) {
+    var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
     this._drawHamburgBackdrop(ctx, x, y, w, h, tick);
 
     var cur = state && state.players ? state.players[state.currentPlayerIdx] : null;
     var curTile = cur ? this.tiles[cur.pos] : null;
-    var pc = cur ? PLAYER_COLORS[cur.colorIdx] : PLAYER_COLORS[0];
+    var pc = cur && PLAYER_COLORS[cur.colorIdx] ? PLAYER_COLORS[cur.colorIdx] : { id: 'teal', hex: '#2EC4B6' };
 
     // 1. Kompakte Live-Zugleiste oben + Toggle-Button
-    var topH = Math.max(32, Math.round(h * 0.09));
+    var topH = Math.max(30, Math.round(h * 0.088));
     var topY = y + 8;
     var topX = x + 8;
     var topW = w - 16;
@@ -711,7 +605,7 @@
       ctx.drawImage(ws, topX + 12, topY + 4, sw, sh);
     }
 
-    var toggleW = Math.min(118, Math.round(w * 0.28));
+    var toggleW = Math.min(116, Math.round(w * 0.28));
     var toggleH = topH - 8;
     var toggleX = topX + topW - toggleW - 4;
     var toggleY = topY + 4;
@@ -736,22 +630,22 @@
       font: 'bold ' + Math.max(9, Math.round(w * 0.025)) + 'px Consolas, monospace'
     });
 
-    // 2. Interaktiver schwebender 32-Bit Würfel im Zentrum (falls bereit)
+    // 2. Schwebender 32-Bit Würfel im oberen Nachthimmel (Skyline & Kran bleiben komplett frei!)
     if (state && state.phase === 'ready' && cur && !cur.isAI) {
-      var dieSize = Math.round(Math.min(w, h) * 0.16);
+      var reduced = prefersReducedMotion();
+      var dieSize = Math.round(Math.min(w, h) * 0.13);
       var dieCx = Math.round(x + w * 0.5);
-      var bob = Math.round(Math.sin(tick * 0.07) * 4);
-      var dieCy = Math.round(y + h * 0.40 + bob);
+      var bob = reduced ? 0 : Math.round(Math.sin(tick * 0.07) * 2.5);
+      var dieCy = Math.round(y + h * 0.245 + bob);
       var isHoverAction = this.hoveredCenter === 'action';
 
-      // Spotlight-Kegel unter dem Würfel
-      ctx.fillStyle = isHoverAction ? 'rgba(250, 204, 21, 0.18)' : 'rgba(250, 204, 21, 0.10)';
+      ctx.fillStyle = isHoverAction ? 'rgba(250, 204, 21, 0.18)' : 'rgba(250, 204, 21, 0.09)';
       ctx.beginPath();
-      ctx.ellipse(dieCx, Math.round(y + h * 0.40 + dieSize * 0.68), Math.round(dieSize * 0.65), Math.round(dieSize * 0.16), 0, 0, Math.PI * 2);
+      ctx.ellipse(dieCx, Math.round(y + h * 0.245 + dieSize * 0.68), Math.round(dieSize * 0.62), Math.round(dieSize * 0.14), 0, 0, Math.PI * 2);
       ctx.fill();
 
       var previewPip = isHoverAction ? ((Math.floor(tick / 12) % 6) + 1) : (state.lastRoll || 5);
-      var tilt = Math.sin(tick * 0.045) * 0.08;
+      var tilt = reduced ? 0 : Math.sin(tick * 0.045) * 0.06;
       this._drawPixelDie32(ctx, dieCx, dieCy, dieSize, previewPip, {
         angle: tilt,
         glow: isHoverAction,
@@ -760,19 +654,18 @@
       });
 
       var ctaW = Math.min(Math.round(w * 0.56), 232);
-      var ctaH = Math.max(24, Math.round(h * 0.068));
+      var ctaH = Math.max(22, Math.round(h * 0.062));
       var ctaX = Math.round(dieCx - ctaW / 2);
-      var ctaY = Math.round(y + h * 0.54);
+      var ctaY = Math.round(y + h * 0.365);
       this._drawPillBtn(ctx, ctaX, ctaY, ctaW, ctaH, '🎲 WÜRFELN · KLICK / [LEERTASTE]', {
         bg: '#1D4D49',
         hoverBg: '#276660',
         border: '#2EC4B6',
         fg: '#F8FAFC',
         hovered: isHoverAction,
-        font: 'bold ' + Math.max(9, Math.round(w * 0.026)) + 'px Consolas, monospace'
+        font: 'bold ' + Math.max(9, Math.round(w * 0.025)) + 'px Consolas, monospace'
       });
 
-      // Großzügiger Klickbereich über Würfel + CTA-Button
       this.centerHitRects.action = {
         x: Math.min(ctaX, dieCx - dieSize),
         y: dieCy - dieSize,
@@ -782,7 +675,7 @@
       this.centerActionKind = 'roll';
     } else if (cur && cur.isAI && state && state.phase === 'ready') {
       var aiW = Math.min(Math.round(w * 0.62), 240);
-      this._drawPillBtn(ctx, Math.round(x + (w - aiW) / 2), Math.round(y + h * 0.24), aiW, 26, '🤖 KI-Bauleitung plant Zug …', {
+      this._drawPillBtn(ctx, Math.round(x + (w - aiW) / 2), Math.round(y + h * 0.22), aiW, 26, '🤖 KI-Bauleitung plant Zug …', {
         bg: 'rgba(9, 14, 23, 0.86)',
         border: '#F59E0B',
         fg: '#FDE68A',
@@ -790,7 +683,7 @@
       });
     }
 
-    // 3. Kompakte Ticker-Fußzeile (Richtfest + letztes Ereignis)
+    // 3. Kompakte Ticker-Fußzeile
     var footH = 38;
     var footY = y + h - footH - 6;
     ctx.fillStyle = 'rgba(9, 14, 23, 0.90)';
@@ -801,9 +694,12 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FACC15';
-    ctx.font = 'bold ' + Math.max(9, Math.round(w * 0.026)) + 'px Consolas, monospace';
+    ctx.font = 'bold ' + Math.max(9, Math.round(w * 0.025)) + 'px Consolas, monospace';
     var pot = state && state.richtfestPot ? state.richtfestPot : 100000;
-    ctx.fillText('🏆 Richtfest-Kasse: ' + formatEuro(pot) + ' · Klick auf Randfeld = Details', x + w / 2, footY + 14, w - 28);
+    var footTop = state && state.mode === 'coop'
+      ? ('🤝 Koop-Ziel: ' + (state.coopTargetStage3 || 4) + ' Großbaustellen ★ · Richtfest: ' + formatEuro(pot))
+      : ('🏆 Richtfest-Kasse: ' + formatEuro(pot) + ' · Klick auf Randfeld = Details');
+    ctx.fillText(footTop, x + w / 2, footY + 14, w - 28);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = Math.max(9, Math.round(w * 0.024)) + 'px "Segoe UI", sans-serif';
@@ -814,18 +710,17 @@
   };
 
   BoardRenderer.prototype._renderDiceArena = function (ctx, x, y, w, h, tick, state) {
+    var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
     this._drawHamburgBackdrop(ctx, x, y, w, h, tick);
 
-    // Dunkle Arena-Vignette + Scheinwerfer-Kegel
     ctx.fillStyle = 'rgba(7, 11, 19, 0.68)';
     ctx.fillRect(x, y, w, h);
 
     var cur = state && state.players ? state.players[state.currentPlayerIdx] : null;
-    var pc = cur ? PLAYER_COLORS[cur.colorIdx] : PLAYER_COLORS[0];
+    var pc = cur && PLAYER_COLORS[cur.colorIdx] ? PLAYER_COLORS[cur.colorIdx] : { hex: '#2EC4B6' };
     var now = Date.now();
     var da = state.diceAnim || { active: false, startTime: now - 1000, durationMs: 800, finalValue: state.lastRoll || 1, landedAt: now - 100 };
 
-    // Spotlight
     ctx.save();
     ctx.fillStyle = 'rgba(250, 204, 21, 0.09)';
     ctx.beginPath();
@@ -836,7 +731,6 @@
     ctx.fill();
     ctx.restore();
 
-    // Kopfzeile Würfel-Arena
     var headH = 30;
     ctx.fillStyle = 'rgba(13, 21, 36, 0.92)';
     ctx.fillRect(x + 8, y + 8, w - 16, headH);
@@ -856,8 +750,7 @@
     ctx.font = Math.max(9, Math.round(w * 0.025)) + 'px Consolas, monospace';
     if (cur) ctx.fillText(cur.name + ' · Rd. ' + state.round + '/' + state.maxRounds, x + w - 16, y + 27, w * 0.5);
 
-    // Physik-Animation für den 32-Bit Würfel
-    var dieSize = Math.max(68, Math.round(Math.min(w, h) * 0.24));
+    var dieSize = Math.max(64, Math.round(Math.min(w, h) * 0.24));
     var floorY = Math.round(y + h * 0.48);
     var centerX = Math.round(x + w * 0.50);
 
@@ -867,14 +760,10 @@
       this.lastBounceStage = 0;
     }
 
-    var hopPx = 0;
-    var driftX = 0;
-    var rot = 0;
-    var sx = 1;
-    var sy = 1;
+    var hopPx = 0, driftX = 0, rot = 0, sx = 1, sy = 1;
     var shownPip = da.finalValue || state.lastRoll || 1;
 
-    if (da.active && t < 1) {
+    if (da.active && t < 1 && !prefersReducedMotion()) {
       if (t < 0.44) {
         var u1 = t / 0.44;
         hopPx = h * 0.20 * (1 - u1 * u1);
@@ -898,14 +787,11 @@
         hopPx = Math.sin(u3 * Math.PI) * (h * 0.035) * (1 - u3);
         driftX = 0;
       }
-
-      // Kurzes Aufprall-Squash
       var dB1 = Math.abs(t - 0.44);
       var dB2 = Math.abs(t - 0.74);
       var impact = dB1 < 0.055 ? (1 - dB1 / 0.055) : (dB2 < 0.055 ? (1 - dB2 / 0.055) * 0.65 : 0);
       sx = 1 + impact * 0.14;
       sy = 1 - impact * 0.12;
-
       rot = Math.pow(1 - t, 2) * Math.PI * 3.2;
       if (t < 0.86) {
         var stepIdx = Math.floor(Math.pow(t, 0.55) * 16);
@@ -915,52 +801,30 @@
       }
     }
 
-    // Bodenschatten passend zur Sprunghöhe
     var shadowScale = Math.max(0.42, 1 - hopPx / (h * 0.25));
     ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.beginPath();
-    ctx.ellipse(
-      Math.round(centerX + driftX),
-      Math.round(floorY + dieSize * 0.58),
-      Math.round(dieSize * 0.58 * shadowScale),
-      Math.round(dieSize * 0.15 * shadowScale),
-      0, 0, Math.PI * 2
-    );
+    ctx.ellipse(Math.round(centerX + driftX), Math.round(floorY + dieSize * 0.58), Math.round(dieSize * 0.58 * shadowScale), Math.round(dieSize * 0.15 * shadowScale), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 32-Bit Würfel zeichnen
-    var dieX = Math.round(centerX + driftX);
-    var dieY = Math.round(floorY - hopPx);
-    this._drawPixelDie32(ctx, dieX, dieY, dieSize, shownPip, {
-      angle: rot,
-      scaleX: sx,
-      scaleY: sy,
-      glow: !da.active || t >= 0.86
+    this._drawPixelDie32(ctx, Math.round(centerX + driftX), Math.round(floorY - hopPx), dieSize, shownPip, {
+      angle: rot, scaleX: sx, scaleY: sy, glow: !da.active || t >= 0.86
     });
 
-    // Funken in der Würfel-Arena
     for (var ds = this.diceSparks.length - 1; ds >= 0; ds--) {
       var sp = this.diceSparks[ds];
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.vy += 0.24;
-      sp.life -= 0.045;
-      if (sp.life <= 0) {
-        this.diceSparks.splice(ds, 1);
-      } else {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, sp.life);
+      sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.24; sp.life -= 0.045;
+      if (sp.life <= 0) this.diceSparks.splice(ds, 1);
+      else {
+        ctx.save(); ctx.globalAlpha = Math.max(0, sp.life);
         ctx.fillStyle = sp.color;
         ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
         ctx.restore();
       }
     }
 
-    // Unterer Info- & Zielvorschau-Kasten
-    var cardX = x + 14;
-    var cardW = w - 28;
-    var cardY = Math.round(y + h * 0.65);
-    var cardH = (y + h - 10) - cardY;
+    var cardX = x + 14, cardW = w - 28;
+    var cardY = Math.round(y + h * 0.65), cardH = (y + h - 10) - cardY;
     ctx.fillStyle = 'rgba(13, 21, 36, 0.94)';
     ctx.fillRect(cardX, cardY, cardW, cardH);
     ctx.strokeStyle = da.active ? '#334155' : '#FACC15';
@@ -988,7 +852,6 @@
       ctx.font = 'bold ' + Math.max(11, Math.round(w * 0.032)) + 'px Consolas, monospace';
       ctx.fillText(rollHead, x + w / 2, cardY + Math.round(cardH * 0.24), cardW - 20);
 
-      // Ziel-Feld Pill mit Bezirksfarbe
       ctx.fillStyle = dist ? dist.color : '#2EC4B6';
       ctx.fillRect(cardX + 14, cardY + Math.round(cardH * 0.36), 5, Math.round(cardH * 0.28));
       ctx.textAlign = 'left';
@@ -1005,24 +868,16 @@
         var mW = Math.min(cardW - 30, 260);
         var mH = Math.max(22, Math.round(cardH * 0.22));
         this.centerHitRects.action = this._drawPillBtn(ctx, Math.round(x + (w - mW) / 2), cardY + cardH - mH - 7, mW, mH, '▶ VORRÜCKEN · KLICK / [LEERTASTE]', {
-          bg: '#92400E',
-          hoverBg: '#B45309',
-          border: '#FACC15',
-          fg: '#FEF3C7',
+          bg: '#92400E', hoverBg: '#B45309', border: '#FACC15', fg: '#FEF3C7',
           hovered: this.hoveredCenter === 'action',
           font: 'bold ' + Math.max(9, Math.round(w * 0.025)) + 'px Consolas, monospace'
         });
         this.centerActionKind = 'move';
       } else {
-        // Auto-Lauf Fortschrittsbalken (~550ms)
         var elapsed = da.landedAt ? Math.min(1, Math.max(0, (now - da.landedAt) / 550)) : 0.6;
-        var barW = cardW - 40;
-        var barX = cardX + 20;
-        var barY = cardY + cardH - 18;
-        ctx.fillStyle = '#090E17';
-        ctx.fillRect(barX, barY, barW, 6);
-        ctx.fillStyle = '#2EC4B6';
-        ctx.fillRect(barX, barY, Math.round(barW * elapsed), 6);
+        var barW = cardW - 40, barX = cardX + 20, barY = cardY + cardH - 18;
+        ctx.fillStyle = '#090E17'; ctx.fillRect(barX, barY, barW, 6);
+        ctx.fillStyle = '#2EC4B6'; ctx.fillRect(barX, barY, Math.round(barW * elapsed), 6);
         ctx.textAlign = 'center';
         ctx.fillStyle = '#7DD3FC';
         ctx.font = 'bold ' + Math.max(8, Math.round(w * 0.022)) + 'px Consolas, monospace';
@@ -1036,6 +891,7 @@
   };
 
   BoardRenderer.prototype._renderZoomFollowCam = function (ctx, x, y, w, h, tick, state, pawnX, pawnY, size) {
+    var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
     var zoom = 2.35;
     var srcW = w / zoom;
     var srcH = h / zoom;
@@ -1059,12 +915,10 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.boardBuffer, srcX, srcY, srcW, srcH, x, y, w, h);
 
-    // Subtile Rand-Vignette für Kamera-Kontrast
     ctx.fillStyle = 'rgba(7, 11, 19, 0.24)';
     ctx.fillRect(x, y, w, 46);
     ctx.fillRect(x, y + h - 54, w, 54);
 
-    // Sucher-Ecken (32-Bit HUD)
     var brk = 16;
     ctx.strokeStyle = '#2EC4B6';
     ctx.lineWidth = 2;
@@ -1076,9 +930,8 @@
     ctx.stroke();
 
     var cur = state && state.players ? state.players[state.currentPlayerIdx] : null;
-    var pc = cur ? PLAYER_COLORS[cur.colorIdx] : PLAYER_COLORS[0];
+    var pc = cur && PLAYER_COLORS[cur.colorIdx] ? PLAYER_COLORS[cur.colorIdx] : { hex: '#2EC4B6' };
 
-    // Top-Left BAU-CAM Live Badge
     var badgeW = Math.min(Math.round(w * 0.60), 252);
     ctx.fillStyle = 'rgba(9, 14, 23, 0.88)';
     ctx.fillRect(x + 10, y + 10, badgeW, 24);
@@ -1095,19 +948,14 @@
     ctx.font = 'bold ' + Math.max(9, Math.round(w * 0.025)) + 'px Consolas, monospace';
     ctx.fillText('BAU-CAM 2,4× · ' + (cur ? cur.name : ''), x + 29, y + 26, badgeW - 35);
 
-    // Top-Right Toggle zurück zur Skyline
     var toggleW = Math.min(104, Math.round(w * 0.25));
     this.centerHitRects.toggle = this._drawPillBtn(ctx, x + w - toggleW - 10, y + 10, toggleW, 24, '🌆 Skyline', {
-      bg: 'rgba(9, 14, 23, 0.90)',
-      border: '#FACC15',
-      fg: '#FEF3C7',
+      bg: 'rgba(9, 14, 23, 0.90)', border: '#FACC15', fg: '#FEF3C7',
       hovered: this.hoveredCenter === 'toggle',
       font: 'bold ' + Math.max(9, Math.round(w * 0.024)) + 'px Consolas, monospace'
     });
 
-    // Unterer Info-Streifen (Schritte oder aktuelles Feld)
-    var barH = 42;
-    var barY = y + h - barH - 8;
+    var barH = 42, barY = y + h - barH - 8;
     ctx.fillStyle = 'rgba(9, 14, 23, 0.92)';
     ctx.fillRect(x + 10, barY, w - 20, barH);
     ctx.strokeStyle = '#2EC4B6';
@@ -1126,7 +974,6 @@
       ctx.font = Math.max(9, Math.round(w * 0.024)) + 'px "Segoe UI", sans-serif';
       ctx.fillText('Ziel: ' + (targetTile ? targetTile.name : ''), x + 18, barY + 34, w - 125);
 
-      // Schritt-Punkte rechts
       var dotStart = x + w - 20 - ma.totalSteps * 11;
       for (var d = 1; d <= ma.totalSteps; d++) {
         ctx.fillStyle = d <= ma.stepNum ? '#FACC15' : '#334155';
@@ -1144,10 +991,7 @@
 
       if (state && state.phase === 'ready' && cur && !cur.isAI) {
         this.centerHitRects.action = this._drawPillBtn(ctx, x + w - 104, barY + 8, 86, 26, '🎲 Würfeln', {
-          bg: '#1D4D49',
-          hoverBg: '#276660',
-          border: '#2EC4B6',
-          fg: '#F8FAFC',
+          bg: '#1D4D49', hoverBg: '#276660', border: '#2EC4B6', fg: '#F8FAFC',
           hovered: this.hoveredCenter === 'action',
           font: 'bold 10px Consolas, monospace'
         });
@@ -1159,6 +1003,9 @@
   };
 
   BoardRenderer.prototype.render = function (state, tick) {
+    if (this.destroyed) return;
+    var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
+    var sprites = getSpriteMod().getSprites ? getSpriteMod().getSprites() : null;
     var ctx = this.ctx;
     var size = this.canvas.width;
     if (this.boardBuffer.width !== size || this.boardBuffer.height !== size) {
@@ -1170,15 +1017,13 @@
     var bctx = this.bufferCtx;
     var cell = Math.floor(size / 7);
     var pad = Math.floor((size - cell * 7) / 2);
-    var sprites = getSprites();
     var now = Date.now();
+    var reduced = prefersReducedMotion();
 
-    // PASS 1: Randfelder + Markierungen + Figuren in Offscreen-Buffer zeichnen
     bctx.imageSmoothingEnabled = false;
     bctx.fillStyle = '#090E17';
     bctx.fillRect(0, 0, size, size);
 
-    // Dezentes Bauplan-Raster in der Mitte des Buffers (für saubere Ränder im 2,4x Zoom)
     var innerX = pad + cell;
     var innerY = pad + cell;
     var innerS = cell * 5;
@@ -1188,12 +1033,10 @@
     bctx.lineWidth = 1;
     bctx.beginPath();
     for (var gx = innerX; gx <= innerX + innerS; gx += 18) {
-      bctx.moveTo(gx, innerY);
-      bctx.lineTo(gx, innerY + innerS);
+      bctx.moveTo(gx, innerY); bctx.lineTo(gx, innerY + innerS);
     }
     for (var gy = innerY; gy <= innerY + innerS; gy += 18) {
-      bctx.moveTo(innerX, gy);
-      bctx.lineTo(innerX + innerS, gy);
+      bctx.moveTo(innerX, gy); bctx.lineTo(innerX + innerS, gy);
     }
     bctx.stroke();
 
@@ -1230,13 +1073,11 @@
       var isTargetTile = t.idx === targetIdx;
       var isHover = this.hoveredIdx === t.idx;
 
-      // Kachel-Grundfläche mit 32-Bit-Bevel
       bctx.fillStyle = isHover ? '#1E2D45' : '#131C2D';
       bctx.fillRect(tx + 1, ty + 1, tw - 2, th - 2);
 
-      // Ziel-Reticle oder aktive Kachel
       if (isTargetTile) {
-        var pulse = 0.55 + 0.45 * Math.sin(tick * 0.16);
+        var pulse = reduced ? 0.75 : (0.55 + 0.45 * Math.sin(tick * 0.16));
         bctx.fillStyle = 'rgba(46, 196, 182, ' + (0.14 * pulse).toFixed(2) + ')';
         bctx.fillRect(tx + 2, ty + 2, tw - 4, th - 4);
       }
@@ -1245,7 +1086,6 @@
       bctx.lineWidth = (isActiveTile || isTargetTile) ? 2.5 : 1.2;
       bctx.strokeRect(tx + 1.5, ty + 1.5, tw - 3, th - 3);
 
-      // Kopfstreifen nach Feldtyp
       var headerH = Math.max(12, Math.round(th * 0.2));
       var headerColor = '#334155';
       if (dist) headerColor = dist.color;
@@ -1262,16 +1102,15 @@
       bctx.fillStyle = 'rgba(0,0,0,0.22)';
       bctx.fillRect(tx + 2, ty + headerH - 2, tw - 4, 2);
 
-      if (owner) {
-        var oc = PLAYER_COLORS[owner.colorIdx];
-        bctx.fillStyle = oc.hex;
+      if (owner && PLAYER_COLORS[owner.colorIdx]) {
+        bctx.fillStyle = PLAYER_COLORS[owner.colorIdx].hex;
         bctx.fillRect(tx + 2, ty + th - 7, tw - 4, 5);
       }
 
-      // Feldname
+      // Feldname + Farbenblind-Bezirks-Code (B1-B5)
       bctx.textAlign = 'center';
       bctx.fillStyle = '#090E17';
-      bctx.font = 'bold ' + Math.max(9, Math.round(tw * 0.125)) + 'px Consolas, monospace';
+      bctx.font = 'bold ' + Math.max(8, Math.round(tw * 0.12)) + 'px Consolas, monospace';
       var topText = t.short || t.name;
       if (t.type === 'site' && siteState && siteState.level === 3) {
         topText = '★ ' + topText;
@@ -1279,32 +1118,43 @@
       bctx.fillText(topText, tx + tw / 2, ty + headerH - Math.max(3, Math.round(headerH * 0.22)), tw - 6);
 
       if (t.type === 'site' && sprites) {
+        // Farbenblind-Mikrobadge oben links unter Kopfzeile (B1..B5)
+        if (t.district) {
+          var bCode = 'B' + t.district.slice(1);
+          bctx.fillStyle = 'rgba(9, 14, 23, 0.78)';
+          bctx.fillRect(tx + 3, ty + headerH + 2, 16, 10);
+          bctx.fillStyle = dist ? dist.color : '#CBD5E1';
+          bctx.font = 'bold 8px Consolas, monospace';
+          bctx.textAlign = 'left';
+          bctx.fillText(bCode, tx + 5, ty + headerH + 10);
+          bctx.textAlign = 'center';
+        }
+
         var lvl = siteState ? siteState.level : 0;
-        var sp = lvl === 1 ? sprites.stage1 : (lvl === 2 ? sprites.stage2 : (lvl === 3 ? sprites.stage3 : null));
+        var dSprites = sprites.byDistrict && t.district ? sprites.byDistrict[t.district] : null;
+        var sp = lvl === 1 ? sprites.stage1 : (lvl === 2 ? (dSprites ? dSprites.stage2 : sprites.stage2) : (lvl === 3 ? (dSprites ? dSprites.stage3 : sprites.stage3) : null));
         if (sp) {
           var sw = Math.min(tw - 14, sp.width);
           var sh = Math.round(sw * (sp.height / sp.width));
-          bctx.drawImage(sp, Math.round(tx + (tw - sw) / 2), Math.round(ty + headerH + 3), sw, sh);
+          bctx.drawImage(sp, Math.round(tx + (tw - sw) / 2), Math.round(ty + headerH + 4), sw, sh);
         } else {
           bctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
           bctx.setLineDash([3, 3]);
-          bctx.strokeRect(tx + Math.round(tw * 0.22), ty + headerH + 6, Math.round(tw * 0.56), Math.round(th * 0.34));
+          bctx.strokeRect(tx + Math.round(tw * 0.22), ty + headerH + 7, Math.round(tw * 0.56), Math.round(th * 0.34));
           bctx.setLineDash([]);
         }
         bctx.fillStyle = owner ? '#F8FAFC' : '#94A3B8';
-        bctx.font = 'bold ' + Math.max(9, Math.round(tw * 0.125)) + 'px Consolas, monospace';
+        bctx.font = 'bold ' + Math.max(8, Math.round(tw * 0.12)) + 'px Consolas, monospace';
         var subLabel = owner ? ('St.' + siteState.level + ' · ' + formatEuroShort(t.rent[siteState.level - 1])) : formatEuroShort(t.buy);
         bctx.fillText(subLabel, tx + tw / 2, ty + th - 10, tw - 6);
       } else {
-        bctx.fillStyle = '#E2E8F0';
-        bctx.font = 'bold ' + Math.max(10, Math.round(tw * 0.145)) + 'px Consolas, monospace';
-        var glyph = t.type === 'start' ? 'LOS' :
-                    t.type === 'tuhh_event' ? 'TUHH!' :
-                    t.type === 'ec2_event' ? 'EC2?' :
-                    t.type === 'depot' ? 'WERK' :
-                    t.type === 'bib' ? 'BIB' :
-                    t.type === 'richtfest' ? 'FEST' : 'STOP!';
-        bctx.fillText(glyph, tx + tw / 2, ty + headerH + Math.round((th - headerH) * 0.24));
+        // 32-Bit Spezialfeld-Sprite
+        var specIcon = sprites && sprites.specials ? sprites.specials[t.type] : null;
+        if (specIcon) {
+          var iw = Math.min(Math.round(tw * 0.48), specIcon.width);
+          var ih = Math.round(iw * (specIcon.height / specIcon.width));
+          bctx.drawImage(specIcon, Math.round(tx + (tw - iw) / 2), Math.round(ty + headerH + Math.max(4, (th - headerH - ih) * 0.22)), iw, ih);
+        }
         bctx.fillStyle = '#94A3B8';
         bctx.font = Math.max(8, Math.round(tw * 0.11)) + 'px "Segoe UI", sans-serif';
         var sub = t.type === 'start' ? '+200k €' :
@@ -1327,7 +1177,7 @@
       }
     }
 
-    // Spieler-Figuren auf den Feldern zeichnen (inkl. flüssige Schritt-Interpolation)
+    // Spieler-Figuren (mit 2-Frame-Laufzyklus, Blickrichtung & #1–#4 Badge)
     var activePawnX = size / 2;
     var activePawnY = size / 2;
     var movingPawn = null;
@@ -1352,10 +1202,10 @@
         var baseY = pad + tile.row * cell;
         for (var g = 0; g < group.length; g++) {
           var player = group[g];
-          var pc = PLAYER_COLORS[player.colorIdx];
+          var pc = PLAYER_COLORS[player.colorIdx] || PLAYER_COLORS[0];
           var wSprite = sprites.workers[pc.id];
           var isCur = activePlayer && activePlayer.id === player.id;
-          var hop = isCur ? Math.abs(Math.sin(tick * 0.1)) * 3 : 0;
+          var hop = (isCur && !reduced) ? Math.abs(Math.sin(tick * 0.1)) * 3 : 0;
           var ox = group.length === 1 ? (cell - 20) / 2 : (g % 2) * (cell * 0.44) + 6;
           var oy = group.length < 3 ? (cell * 0.44) : Math.floor(g / 2) * 18 + 20;
           var drawX = Math.round(baseX + ox);
@@ -1369,6 +1219,13 @@
           if (wSprite) {
             bctx.drawImage(wSprite, drawX, drawY, 20, 25);
           }
+          // Spieler-Nummer-Badge (#1..#4 für Farbenblind-Erkennbarkeit)
+          bctx.fillStyle = '#090E17';
+          bctx.fillRect(drawX + 15, drawY - 2, 10, 10);
+          bctx.fillStyle = pc.hex;
+          bctx.font = 'bold 8px Consolas, monospace';
+          bctx.textAlign = 'center';
+          bctx.fillText(String(player.id + 1), drawX + 20, drawY + 6);
         }
       }
 
@@ -1385,9 +1242,10 @@
           var tyCenter = pad + toT.row * cell + cell * 0.56;
           var curX = fx + (txCenter - fx) * eu;
           var curY = fy + (tyCenter - fy) * eu;
-          var jumpArc = Math.sin(u * Math.PI) * 14;
+          var jumpArc = reduced ? 0 : Math.sin(u * Math.PI) * 14;
+          var facingLeft = toT.col < fromT.col;
 
-          if (tick % 3 === 0 && u < 0.85) {
+          if (!reduced && tick % 3 === 0 && u < 0.85) {
             this.dust.push({
               x: curX + (Math.random() - 0.5) * 6,
               y: curY + 10,
@@ -1398,12 +1256,17 @@
             });
           }
 
-          var mpc = PLAYER_COLORS[movingPawn.colorIdx];
-          var mSprite = sprites.workers[mpc.id];
+          var mpc = PLAYER_COLORS[movingPawn.colorIdx] || PLAYER_COLORS[0];
+          var walkFrame = (Math.floor(tick / 6) % 2 === 0) ? sprites.workersWalk1[mpc.id] : sprites.workersWalk2[mpc.id];
+          var mSprite = walkFrame || sprites.workers[mpc.id];
           bctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
           bctx.fillRect(Math.round(curX - 12), Math.round(curY + 8), 24, 5);
           if (mSprite) {
-            bctx.drawImage(mSprite, Math.round(curX - 10), Math.round(curY - 12 - jumpArc), 20, 25);
+            bctx.save();
+            bctx.translate(Math.round(curX), Math.round(curY - 12 - jumpArc));
+            if (facingLeft) bctx.scale(-1, 1);
+            bctx.drawImage(mSprite, -10, 0, 20, 25);
+            bctx.restore();
           }
           activePawnX = curX;
           activePawnY = curY - jumpArc * 0.3;
@@ -1411,24 +1274,40 @@
       }
     }
 
-    // Staub-Partikel beim Laufen in den Buffer zeichnen
+    // Tile-Upgrade-Feier-Partikel
+    for (var tb = this.tileBursts.length - 1; tb >= 0; tb--) {
+      var bp = this.tileBursts[tb];
+      bp.ox += bp.vx; bp.oy += bp.vy; bp.vy += 0.14; bp.life -= 0.032;
+      if (bp.life <= 0) {
+        this.tileBursts.splice(tb, 1);
+      } else {
+        var bt = this.tiles[bp.tileIdx];
+        if (bt) {
+          var bcx = pad + bt.col * cell + cell / 2 + bp.ox;
+          var bcy = pad + bt.row * cell + cell / 2 + bp.oy;
+          bctx.save();
+          bctx.globalAlpha = Math.max(0, bp.life);
+          bctx.fillStyle = bp.color;
+          bctx.fillRect(Math.round(bcx), Math.round(bcy), bp.size, bp.size);
+          bctx.restore();
+        }
+      }
+    }
+
+    // Lauf-Staub
     for (var du = this.dust.length - 1; du >= 0; du--) {
       var dp = this.dust[du];
-      dp.x += dp.vx;
-      dp.y += dp.vy;
-      dp.life -= 0.045;
-      if (dp.life <= 0) {
-        this.dust.splice(du, 1);
-      } else {
-        bctx.save();
-        bctx.globalAlpha = Math.max(0, dp.life * 0.75);
+      dp.x += dp.vx; dp.y += dp.vy; dp.life -= 0.045;
+      if (dp.life <= 0) this.dust.splice(du, 1);
+      else {
+        bctx.save(); bctx.globalAlpha = Math.max(0, dp.life * 0.75);
         bctx.fillStyle = '#CBD5E1';
         bctx.fillRect(Math.round(dp.x), Math.round(dp.y), dp.size, dp.size);
         bctx.restore();
       }
     }
 
-    // Schwebende Budget-Popups in den Buffer zeichnen
+    // Budget-Popups
     for (var q = this.popups.length - 1; q >= 0; q--) {
       var pop = this.popups[q];
       pop.age++;
@@ -1449,12 +1328,9 @@
         bctx.fillText(pop.text, pxCenter, pyPos);
         bctx.restore();
       }
-      if (pop.age >= pop.maxAge) {
-        this.popups.splice(q, 1);
-      }
+      if (pop.age >= pop.maxAge) this.popups.splice(q, 1);
     }
 
-    // PASS 2: Board-Buffer auf sichtbares Canvas übertragen
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.boardBuffer, 0, 0);
 
@@ -1497,67 +1373,54 @@
   };
 
   // =========================================================================
-  // 32-BIT SIEGERTREPPCHEN & TROPHÄEN RENDERER (Goldener Bauhelm + Warnweste)
+  // 32-BIT SIEGERTREPPCHEN & TROPHÄEN RENDERER
   // =========================================================================
   function renderVictoryPodium(canvas, winner, safetyChamp, tick) {
     if (!canvas) return;
+    var PLAYER_COLORS = getSpriteMod().PLAYER_COLORS || [];
+    var sprites = getSpriteMod().getSprites ? getSpriteMod().getSprites() : null;
     var ctx = canvas.getContext('2d');
     var w = canvas.width;
     var h = canvas.height;
-    var sprites = getSprites();
+    var reduced = prefersReducedMotion();
     ctx.imageSmoothingEnabled = false;
 
-    // Nacht-Arena Hintergrund
     ctx.fillStyle = '#090E17';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#111B2E';
     ctx.fillRect(0, Math.round(h * 0.72), w, Math.round(h * 0.28));
 
-    // Goldene Flutlichter
     ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
     ctx.beginPath();
-    ctx.moveTo(w * 0.25, 0);
-    ctx.lineTo(w * 0.05, h);
-    ctx.lineTo(w * 0.45, h);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(w * 0.25, 0); ctx.lineTo(w * 0.05, h); ctx.lineTo(w * 0.45, h); ctx.closePath(); ctx.fill();
     ctx.beginPath();
-    ctx.moveTo(w * 0.75, 0);
-    ctx.lineTo(w * 0.55, h);
-    ctx.lineTo(w * 0.95, h);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(w * 0.75, 0); ctx.lineTo(w * 0.55, h); ctx.lineTo(w * 0.95, h); ctx.closePath(); ctx.fill();
 
-    // Podeste
     var baseY = Math.round(h * 0.77);
-    // Links: Goldener Bauhelm (Gesamtsieg)
     ctx.fillStyle = '#1E293B';
     ctx.fillRect(Math.round(w * 0.13), baseY - 40, Math.round(w * 0.32), 40);
     ctx.fillStyle = '#FACC15';
     ctx.fillRect(Math.round(w * 0.13), baseY - 40, Math.round(w * 0.32), 4);
 
-    // Rechts: Goldene Warnweste (EC2-Sicherheits-Champion)
     ctx.fillStyle = '#1E293B';
     ctx.fillRect(Math.round(w * 0.55), baseY - 36, Math.round(w * 0.32), 36);
     ctx.fillStyle = '#F59E0B';
     ctx.fillRect(Math.round(w * 0.55), baseY - 36, Math.round(w * 0.32), 4);
 
-    var bob1 = Math.round(Math.sin(tick * 0.08) * 3);
-    var bob2 = Math.round(Math.cos(tick * 0.08) * 3);
+    var bob1 = reduced ? 0 : Math.round(Math.sin(tick * 0.08) * 3);
+    var bob2 = reduced ? 0 : Math.round(Math.cos(tick * 0.08) * 3);
 
     if (sprites) {
-      if (winner) {
-        var wc = PLAYER_COLORS[winner.colorIdx];
-        var ws = sprites.workers[wc.id];
+      if (winner && PLAYER_COLORS[winner.colorIdx]) {
+        var ws = sprites.workers[PLAYER_COLORS[winner.colorIdx].id];
         if (ws) ctx.drawImage(ws, Math.round(w * 0.21), baseY - 94 + bob1, 36, 48);
         if (sprites.helmet) ctx.drawImage(sprites.helmet, Math.round(w * 0.31), baseY - 92 - bob1, 48, 42);
       } else if (sprites.helmet) {
         ctx.drawImage(sprites.helmet, Math.round(w * 0.25), baseY - 92 + bob1, 52, 46);
       }
 
-      if (safetyChamp) {
-        var sc = PLAYER_COLORS[safetyChamp.colorIdx];
-        var ss = sprites.workers[sc.id];
+      if (safetyChamp && PLAYER_COLORS[safetyChamp.colorIdx]) {
+        var ss = sprites.workers[PLAYER_COLORS[safetyChamp.colorIdx].id];
         if (ss) ctx.drawImage(ss, Math.round(w * 0.61), baseY - 88 + bob2, 36, 48);
         if (sprites.vest) ctx.drawImage(sprites.vest, Math.round(w * 0.72), baseY - 88 - bob2, 46, 46);
       } else if (sprites.vest) {
@@ -1565,12 +1428,13 @@
       }
     }
 
-    // Goldene Funken
-    for (var s = 0; s < 18; s++) {
-      var sx = ((s * 61 + tick * 2) % w);
-      var sy = ((h - ((s * 37 + tick * 3) % Math.round(h * 0.8))));
-      ctx.fillStyle = s % 2 === 0 ? '#FACC15' : '#FEF08A';
-      ctx.fillRect(sx, sy, 3, 3);
+    if (!reduced) {
+      for (var s = 0; s < 18; s++) {
+        var sx = ((s * 61 + tick * 2) % w);
+        var sy = ((h - ((s * 37 + tick * 3) % Math.round(h * 0.8))));
+        ctx.fillStyle = s % 2 === 0 ? '#FACC15' : '#FEF08A';
+        ctx.fillRect(sx, sy, 3, 3);
+      }
     }
 
     ctx.textAlign = 'center';
@@ -1578,20 +1442,18 @@
     ctx.font = 'bold 12px "Segoe UI", sans-serif';
     ctx.fillText('GOLDENER BAUHELM', Math.round(w * 0.29), baseY - 14);
     ctx.fillStyle = '#F8FAFC';
-    ctx.font = 'bold 12px "Segoe UI", sans-serif';
     ctx.fillText(winner ? winner.name : 'Nicht vergeben', Math.round(w * 0.29), baseY + 18);
 
     ctx.fillStyle = '#FDE047';
-    ctx.font = 'bold 12px "Segoe UI", sans-serif';
     ctx.fillText('GOLDENE WARNWESTE', Math.round(w * 0.71), baseY - 12);
     ctx.fillStyle = '#F8FAFC';
-    ctx.font = 'bold 12px "Segoe UI", sans-serif';
     ctx.fillText(safetyChamp ? safetyChamp.name : 'Nicht vergeben', Math.round(w * 0.71), baseY + 18);
   }
 
   root.PIXEL_ART = {
-    PLAYER_COLORS: PLAYER_COLORS,
-    getSprites: getSprites,
+    get PLAYER_COLORS() { return getSpriteMod().PLAYER_COLORS || []; },
+    getSprites: function () { return getSpriteMod().getSprites ? getSpriteMod().getSprites() : null; },
+    renderEventVignette: function (c, card) { if (getSpriteMod().renderEventVignette) getSpriteMod().renderEventVignette(c, card); },
     formatEuro: formatEuro,
     formatEuroShort: formatEuroShort,
     BoardRenderer: BoardRenderer,

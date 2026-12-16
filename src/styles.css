@@ -709,7 +709,122 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .guide-skip-lbl input { width: 15px; height: 15px; accent-color: var(--gold); }
 
-@media (max-width: 960px) {
-  .title-grid, .victory-layout, .guide-grid { grid-template-columns: 1fr; }
-  #game-layout { grid-template-columns: 1fr; overflow-y: auto; }
+/* Autosave Resume Bar & Koop Banner */
+.resume-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: rgba(46, 196, 182, 0.14);
+  border: 1px solid var(--teal);
+  border-left: 4px solid var(--gold);
+  border-radius: 4px;
+  font-size: 13px;
 }
+.coop-banner {
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid var(--emerald);
+  border-radius: 4px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #D1FAE5;
+}
+
+/* TUHH Event Vignette Header */
+.ev-card-flex {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.ev-vignette-canvas {
+  width: 96px;
+  height: 72px;
+  flex-shrink: 0;
+  border: 2px solid var(--border-steel);
+  border-radius: 4px;
+  background: #090E17;
+  image-rendering: pixelated;
+}
+
+/* Peer-Audit Box (Hot-Seat Gegenprüfung) */
+.peer-audit-box {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px dashed var(--amber);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.peer-audit-box strong { color: #FDE68A; }
+
+/* 6-Perspektiven Debriefing Cube */
+.cube-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.cube-tab-btn {
+  padding: 4px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--bg-slate);
+  border: 1px solid var(--border-steel);
+  border-radius: 3px;
+  color: var(--ink-soft);
+}
+.cube-tab-btn.active {
+  background: #1E6B64;
+  border-color: var(--teal);
+  color: #F8FAFC;
+}
+.cube-prompt-text {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-main);
+}
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 960px) {
+  html, body { overflow: auto; height: auto; min-height: 100%; }
+  #screen-game { height: auto; min-height: 100vh; overflow: visible; }
+  .title-grid, .victory-layout, .guide-grid { grid-template-columns: 1fr; }
+  #topbar { height: auto; flex-wrap: wrap; padding: 8px 10px; }
+  .tb-right { flex-wrap: wrap; gap: 5px; }
+  #game-layout { grid-template-columns: 1fr; padding: 8px 10px; }
+  #board-stage { min-height: 320px; }
+  #sidebar { overflow: visible; }
+  #hud-log { max-height: 180px; }
+}
+
+@media (max-width: 640px) {
+  .title-card { padding: 14px; }
+  .title-header { flex-direction: column; align-items: flex-start; }
+  .title-header h1 { font-size: 20px; }
+  .tb-right .btn-sm { padding: 5px 7px; font-size: 11px; }
+  .ev-card-flex { flex-direction: column; align-items: flex-start; }
+  .modal-box { max-height: 95vh; }
+  .modal-header { padding: 9px 12px; }
+  .modal-body { padding: 11px 12px; }
+  .num-input-row { flex-wrap: wrap; }
+  .num-input-row input { width: 130px; }
+  #calc-window { right: 8px; bottom: 8px; width: 228px; }
+}
+

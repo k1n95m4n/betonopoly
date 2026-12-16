@@ -16,6 +16,18 @@
     return copy;
   }
 
+  function fmtEuro(v) {
+    if (root.FORMATTERS) return root.FORMATTERS.formatEuro(v);
+    if (root.PIXEL_ART && root.PIXEL_ART.formatEuro) return root.PIXEL_ART.formatEuro(v);
+    return Math.round(v) + ' €';
+  }
+
+  function fmtEuroShort(v) {
+    if (root.FORMATTERS) return root.FORMATTERS.formatEuroShort(v);
+    if (root.PIXEL_ART && root.PIXEL_ART.formatEuroShort) return root.PIXEL_ART.formatEuroShort(v);
+    return Math.round(v / 1000) + 'k €';
+  }
+
   var AI_PROFILES = {
     ersti: { label: 'Ersti', accuracy: 0.45 },
     bauleiter: { label: 'Bauleiter', accuracy: 0.70 },
@@ -43,13 +55,18 @@
     function log(msg, tone) {
       if (!state) return;
       state.logs.unshift({ round: state.round, msg: msg, tone: tone || 'info' });
-      if (state.logs.length > 35) state.logs.length = 35;
+      if (state.logs.length > 40) state.logs.length = 40;
+    }
+
+    function pickRandomToolId() {
+      var keys = Object.keys(CB.TOOLS);
+      return keys[Math.floor(Math.random() * keys.length)];
     }
 
     function initGame(config) {
       clearPendingTimers();
       config = config || {};
-      var mode = config.mode || 'hotseat'; // 'hotseat' | 'ai' | 'solo'
+      var mode = config.mode || 'hotseat'; // 'hotseat' | 'coop' | 'ai' | 'solo'
       var maxRounds = config.maxRounds || 8;
       var learningMode = !!config.learningMode;
       var aiLevel = config.aiLevel || 'bauleiter';
@@ -94,6 +111,10 @@
         }
       }
 
+      var modeLabel = mode === 'coop'
+        ? 'Koop-Konsortium (Ziel: ' + (maxRounds <= 8 ? 4 : 6) + ' Großbaustellen ★ gemeinsam)'
+        : (learningMode ? 'Lern-Modus (ohne Zeitdruck)' : 'Wettkampf-Modus');
+
       state = {
         mode: mode,
         maxRounds: maxRounds,
@@ -103,6 +124,7 @@
         players: players,
         currentPlayerIdx: 0,
         phase: 'ready', // 'ready' | 'rolling' | 'rolled' | 'moving' | 'action' | 'ended'
+        builtThisTurn: false,
         lastRoll: null,
         pendingSteps: 0,
         diceAnim: null,
@@ -117,17 +139,13 @@
         mistakesLog: [],
         logs: [],
         soloTargetNetWorth: maxRounds <= 8 ? 1600000 : 2300000,
+        coopTargetStage3: maxRounds <= 8 ? 4 : 6,
         winnerInfo: null
       };
 
-      log('Baustart in Hamburg! Modus: ' + (learningMode ? 'Lern-Modus (ohne Zeitdruck)' : 'Wettkampf-Modus') + ', ' + maxRounds + ' Runden.', 'gold');
+      log('Baustart in Hamburg! ' + modeLabel + ', ' + maxRounds + ' Runden.', 'gold');
       emit('init');
       return state;
-    }
-
-    function pickRandomToolId() {
-      var keys = Object.keys(CB.TOOLS);
-      return keys[Math.floor(Math.random() * keys.length)];
     }
 
     function giveTool(player, toolId) {
@@ -136,10 +154,18 @@
         player.tools.push(chosen);
         return chosen;
       }
-      // Ersatz-Bonus falls Inventar voll
       player.budget += 35000;
       log(player.name + ' hat 3 Werkzeuge voll → +35.000 € Auszahlung statt Werkzeug.', 'info');
       return null;
+    }
+
+    function consumeTool(player, toolId) {
+      if (!player || !player.tools) return false;
+      var idx = player.tools.indexOf(toolId);
+      if (idx === -1) return false;
+      player.tools.splice(idx, 1);
+      emit('tool_consumed', { playerId: player.id, toolId: toolId });
+      return true;
     }
 
     function adjustBudget(player, delta, tileIdx) {
@@ -149,12 +175,37 @@
         var loanStep = Math.ceil(needed / 100000) * 100000;
         player.loans += loanStep;
         player.budget += loanStep;
-        log(player.name + ' nimmt einen zinsfreien Baukredit von ' + root.PIXEL_ART.formatEuro(loanStep) + ' auf.', 'warn');
+        log(player.name + ' nimmt einen zinsfreien Baukredit von ' + fmtEuro(loanStep) + ' auf.', 'warn');
       }
       if (hooks.onPopup && tileIdx !== undefined) {
-        var fmt = (delta >= 0 ? '+' : '') + root.PIXEL_ART.formatEuroShort(delta);
+        var fmt = (delta >= 0 ? '+' : '') + fmtEuroShort(delta);
         hooks.onPopup(tileIdx, fmt, delta >= 0 ? '#34D399' : '#E05252');
       }
+    }
+
+    function buySite(player, tileIdx, totalCost) {
+      if (!state || !state.sites[tileIdx]) return false;
+      adjustBudget(player, -totalCost, tileIdx);
+      state.sites[tileIdx].ownerId = player.id;
+      state.sites[tileIdx].level = 1;
+      if (hooks.onSiteBurst) hooks.onSiteBurst(tileIdx, '#2EC4B6');
+      emit('site_changed', { tileIdx: tileIdx, level: 1, ownerId: player.id });
+      return true;
+    }
+
+    function upgradeSite(player, tileIdx, cost, nextLvl) {
+      if (!state || !state.sites[tileIdx]) return false;
+      adjustBudget(player, -cost, tileIdx);
+      state.sites[tileIdx].level = nextLvl;
+      if (hooks.onSiteBurst) hooks.onSiteBurst(tileIdx, nextLvl >= 3 ? '#FACC15' : '#34D399');
+      emit('site_changed', { tileIdx: tileIdx, level: nextLvl, ownerId: state.sites[tileIdx].ownerId });
+      return true;
+    }
+
+    function payRent(fromPlayer, toPlayer, amount, tileIdx) {
+      adjustBudget(fromPlayer, -amount, tileIdx);
+      adjustBudget(toPlayer, amount, tileIdx);
+      emit('rent_paid', { fromId: fromPlayer.id, toId: toPlayer.id, amount: amount, tileIdx: tileIdx });
     }
 
     function getCurrentPlayer() {
@@ -167,6 +218,25 @@
         if (state.sites[idx].ownerId === playerId && state.sites[idx].level === 3) count++;
       }
       return count;
+    }
+
+    function countTeamStage3() {
+      var count = 0;
+      for (var idx in state.sites) {
+        if (state.sites[idx].ownerId !== null && state.sites[idx].level === 3) count++;
+      }
+      return count;
+    }
+
+    function getUpgradableSites(player) {
+      if (!state || !player) return [];
+      var isCoop = state.mode === 'coop';
+      return CB.BOARD_TILES.filter(function (t) {
+        if (t.type !== 'site') return false;
+        var s = state.sites[t.idx];
+        if (!s || s.ownerId === null || s.level >= 3) return false;
+        return isCoop ? true : (s.ownerId === player.id);
+      });
     }
 
     function hasDistrictMonopoly(playerId, districtId) {
@@ -186,7 +256,7 @@
         if (s.ownerId === player.id) {
           var tile = CB.BOARD_TILES[parseInt(idx, 10)];
           total += tile.buy + Math.max(0, s.level - 1) * tile.upgrade;
-          if (s.level === 3) total += 120000; // Großbaustellen-Abnahme-Bonus
+          if (s.level === 3) total += 120000;
         }
       }
       return total;
@@ -213,13 +283,12 @@
     }
 
     // Anti-Spoiler Aufgabenauswahl
-    function pickTask(districtId, stage, player) {
+    function pickTask(districtId, stage) {
       var pool;
       if (stage === 1) pool = CB.TASKS_STAGE1[districtId];
       else if (stage === 2) pool = CB.CHALLENGES_STAGE2[districtId];
       else pool = CB.TASKS_STAGE3[districtId];
 
-      // Bevorzuge Aufgaben, die nicht in den letzten 4 Zügen dran waren
       var fresh = pool.filter(function (t) {
         return state.recentTaskIds.indexOf(t.id) === -1;
       });
@@ -230,8 +299,23 @@
       return chosen;
     }
 
-    function pickRescueOrEc2Event(player) {
-      // Adaptive Fehler-Deck Revanche mit 40% Chance wenn gefüllt
+    function pickRescueOrEc2Event(player, preferDistrict) {
+      if (preferDistrict) {
+        var distPool = CB.EC2_EVENTS.filter(function (e) {
+          return e.district === preferDistrict && state.recentTaskIds.indexOf(e.id) === -1;
+        });
+        if (!distPool.length) {
+          distPool = (CB.TASKS_STAGE1[preferDistrict] || []).filter(function (t) {
+            return state.recentTaskIds.indexOf(t.id) === -1;
+          });
+        }
+        if (distPool.length) {
+          var picked = distPool[Math.floor(Math.random() * distPool.length)];
+          state.recentTaskIds.push(picked.id);
+          if (state.recentTaskIds.length > 8) state.recentTaskIds.shift();
+          return picked;
+        }
+      }
       if (player && player.errorDeck.length > 0 && Math.random() < 0.4) {
         var rev = player.errorDeck.shift();
         if (rev && rev.options) return rev;
@@ -391,9 +475,17 @@
     }
 
     function checkInstantWin() {
+      if (state.mode === 'coop') {
+        var teamS3 = countTeamStage3();
+        if (teamS3 >= state.coopTargetStage3) {
+          finishGame('Koop-Bauziel erreicht! ' + teamS3 + ' Großbaustellen ★ gemeinsam fertiggestellt!');
+          return true;
+        }
+        return false;
+      }
       for (var i = 0; i < state.players.length; i++) {
         if (countCompletedStage3(state.players[i].id) >= 3) {
-          finishGame('3 fertige Großbaustellen (Stufe 3) abgeschlossen!');
+          finishGame('3 fertige Großbaustellen (Stufe 3 ★) abgeschlossen!');
           return true;
         }
       }
@@ -423,8 +515,30 @@
 
       var helmetWinner = null;
       var vestWinner = null;
+      var coopSummary = null;
 
-      if (state.mode === 'solo') {
+      if (state.mode === 'coop') {
+        var totalAns = 0;
+        var totalCor = 0;
+        var totalWorth = 0;
+        rankings.forEach(function (r) {
+          totalAns += r.player.stats.answered;
+          totalCor += r.player.stats.correct;
+          totalWorth += r.netWorth;
+        });
+        var teamAcc = totalAns > 0 ? totalCor / totalAns : 0;
+        var teamS3 = countTeamStage3();
+        var coopWon = teamS3 >= state.coopTargetStage3 && teamAcc >= 0.65;
+        coopSummary = {
+          won: coopWon,
+          teamStage3: teamS3,
+          targetStage3: state.coopTargetStage3,
+          teamAcc: teamAcc,
+          totalWorth: totalWorth
+        };
+        helmetWinner = coopWon ? rankings[0].player : null;
+        vestWinner = (teamAcc >= 0.65 && totalAns >= 3) ? rankings[0].player : null;
+      } else if (state.mode === 'solo') {
         var sp = rankings[0];
         var pctWorth = sp.netWorth / state.soloTargetNetWorth;
         var hasVest = sp.accuracy >= 0.55 && sp.player.stats.answered >= 3;
@@ -445,7 +559,8 @@
         reason: reason,
         rankings: rankings,
         helmetWinner: helmetWinner,
-        vestWinner: vestWinner
+        vestWinner: vestWinner,
+        coopSummary: coopSummary
       };
       if (root.SOUND_FX) root.SOUND_FX.playVictory();
       emit('ended', state.winnerInfo);
@@ -466,6 +581,7 @@
         }
       }
       state.phase = 'ready';
+      state.builtThisTurn = false;
       state.lastRoll = null;
       state.pendingSteps = 0;
       state.diceAnim = null;
@@ -474,18 +590,53 @@
       emit('turn_changed');
     }
 
+    function serializeState() {
+      if (!state || state.phase === 'ended') return null;
+      var snap = clone(state);
+      snap.diceAnim = null;
+      snap.moveAnim = null;
+      snap.arrivalFocusUntil = 0;
+      if (snap.phase === 'rolling' || snap.phase === 'moving' || snap.phase === 'action' || snap.phase === 'rolled') {
+        snap.phase = 'ready';
+        snap.lastRoll = null;
+        snap.pendingSteps = 0;
+      }
+      return { version: 1, savedAt: Date.now(), state: snap };
+    }
+
+    function restoreState(snapshot) {
+      if (!snapshot || !snapshot.state || !snapshot.state.players || !snapshot.state.sites) return null;
+      clearPendingTimers();
+      state = clone(snapshot.state);
+      state.phase = 'ready';
+      state.diceAnim = null;
+      state.moveAnim = null;
+      state.arrivalFocusUntil = 0;
+      state.lastRoll = null;
+      state.pendingSteps = 0;
+      if (typeof state.builtThisTurn !== 'boolean') state.builtThisTurn = false;
+      emit('restored');
+      return state;
+    }
+
     return {
       AI_PROFILES: AI_PROFILES,
       getState: function () { return state; },
       initGame: initGame,
       getCurrentPlayer: getCurrentPlayer,
       countCompletedStage3: countCompletedStage3,
+      countTeamStage3: countTeamStage3,
+      getUpgradableSites: getUpgradableSites,
       hasDistrictMonopoly: hasDistrictMonopoly,
       hasStepModTool: hasStepModTool,
       clearPendingTimers: clearPendingTimers,
       calcNetWorth: calcNetWorth,
       adjustBudget: adjustBudget,
+      buySite: buySite,
+      upgradeSite: upgradeSite,
+      payRent: payRent,
       giveTool: giveTool,
+      consumeTool: consumeTool,
       recordAnswer: recordAnswer,
       pickTask: pickTask,
       pickRescueOrEc2Event: pickRescueOrEc2Event,
@@ -498,6 +649,8 @@
       checkInstantWin: checkInstantWin,
       finishGame: finishGame,
       endTurn: endTurn,
+      serializeState: serializeState,
+      restoreState: restoreState,
       log: log
     };
   }
@@ -506,4 +659,7 @@
     createGameEngine: createGameEngine,
     AI_PROFILES: AI_PROFILES
   };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = root.GAME_ENGINE;
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

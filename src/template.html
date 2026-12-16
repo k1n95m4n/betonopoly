@@ -22,37 +22,50 @@
         <canvas id="title-trophy-canvas" width="160" height="72" aria-label="Goldener Bauhelm und Goldene Warnweste"></canvas>
       </div>
 
+      <div id="resume-save-bar" class="resume-bar hidden">
+        <div>
+          <strong>💾 Gespeicherte Baustelle gefunden!</strong>
+          <span id="resume-save-meta" class="muted-small"></span>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-resume-save" class="btn btn-sm btn-primary">▶ Laufende Partie fortsetzen</button>
+          <button type="button" id="btn-clear-save" class="btn btn-xs btn-secondary" aria-label="Spielstand löschen">✕</button>
+        </div>
+      </div>
+
       <div class="title-grid">
         <div class="cfg-section">
           <h3>1. Spielmodus &amp; Bauunternehmen</h3>
           <div class="radio-list">
-            <label class="radio-opt"><input type="radio" name="game-mode" value="hotseat" checked /><span><b>Hot-Seat (2–4 Spieler:innen / Teams)</b><br/><span class="muted-small">Gemeinsam am Laptop oder Beamer – mit Anti-Spoiler-Varianten!</span></span></label>
+            <label class="radio-opt"><input type="radio" name="game-mode" value="hotseat" checked /><span><b>Hot-Seat (2–4 Spieler:innen / Teams)</b><br/><span class="muted-small">Wettkampf am Laptop/Beamer – inkl. Peer-Audit &amp; Anti-Spoiler!</span></span></label>
+            <label class="radio-opt"><input type="radio" name="game-mode" value="coop" /><span><b>Koop-Konsortium (2–4 Teams gemeinsam)</b><br/><span class="muted-small">Baut zusammen 4 Großbaustellen ★ (≥ 65 % EC2-Quote) – kein Honorar unter Partnern!</span></span></label>
             <label class="radio-opt"><input type="radio" name="game-mode" value="ai" /><span><b>Solo gegen KI-Bauunternehmen</b><br/><span class="muted-small">Trete alleine gegen 1–3 KI-Konkurrenten an.</span></span></label>
             <label class="radio-opt"><input type="radio" name="game-mode" value="solo" /><span><b>Solo-Bauleiter (ohne KI-Wartezeit)</b><br/><span class="muted-small">Spiele im eigenen Tempo um Goldene Warnweste &amp; Goldenen Bauhelm.</span></span></label>
           </div>
 
           <div id="cfg-hotseat-box">
-            <div class="form-row"><label>Anzahl Teams/Spieler:</label>
+            <div id="cfg-coop-hint" class="coop-banner hidden">🤝 <b>Koop-Modus:</b> Alle Teams teilen die Baustellen und bauen gemeinsam auf Stufe 3 ★ aus!</div>
+            <div class="form-row"><label for="hs-count">Anzahl Teams/Spieler:</label>
               <select id="hs-count"><option value="2" selected>2 Spieler:innen</option><option value="3">3 Spieler:innen</option><option value="4">4 Spieler:innen</option></select>
             </div>
-            <div class="form-row" id="hs-p1-row"><label>Team 1 (Teal):</label><input type="text" id="hs-p1-name" value="Team Elbe" /></div>
-            <div class="form-row" id="hs-p2-row"><label>Team 2 (Amber):</label><input type="text" id="hs-p2-name" value="Team Alster" /></div>
-            <div class="form-row hidden" id="hs-p3-row"><label>Team 3 (Rot):</label><input type="text" id="hs-p3-name" value="Team Harburg" /></div>
-            <div class="form-row hidden" id="hs-p4-row"><label>Team 4 (Smaragd):</label><input type="text" id="hs-p4-name" value="Team Speicherstadt" /></div>
+            <div class="form-row" id="hs-p1-row"><label for="hs-p1-name">Team 1 (Teal):</label><input type="text" id="hs-p1-name" value="Team Elbe" /></div>
+            <div class="form-row" id="hs-p2-row"><label for="hs-p2-name">Team 2 (Amber):</label><input type="text" id="hs-p2-name" value="Team Alster" /></div>
+            <div class="form-row hidden" id="hs-p3-row"><label for="hs-p3-name">Team 3 (Rot):</label><input type="text" id="hs-p3-name" value="Team Harburg" /></div>
+            <div class="form-row hidden" id="hs-p4-row"><label for="hs-p4-name">Team 4 (Smaragd):</label><input type="text" id="hs-p4-name" value="Team Speicherstadt" /></div>
           </div>
 
           <div id="cfg-ai-box" class="hidden">
-            <div class="form-row"><label>Dein Name:</label><input type="text" id="ai-human-name" value="Bauleitung TUHH" /></div>
-            <div class="form-row"><label>KI-Gegner:</label>
+            <div class="form-row"><label for="ai-human-name">Dein Name:</label><input type="text" id="ai-human-name" value="Bauleitung TUHH" /></div>
+            <div class="form-row"><label for="ai-bot-count">KI-Gegner:</label>
               <select id="ai-bot-count"><option value="1">1 KI-Gegner</option><option value="2" selected>2 KI-Gegner</option><option value="3">3 KI-Gegner</option></select>
             </div>
-            <div class="form-row"><label>KI-Stärke:</label>
+            <div class="form-row"><label for="ai-level">KI-Stärke:</label>
               <select id="ai-level"><option value="ersti">Ersti (45 %)</option><option value="bauleiter" selected>Bauleiter (70 %)</option><option value="pruefstatiker">Prüfstatiker (88 %)</option></select>
             </div>
           </div>
 
           <div id="cfg-solo-box" class="hidden">
-            <div class="form-row"><label>Dein Name:</label><input type="text" id="solo-name" value="Solo-Bauleitung" /></div>
+            <div class="form-row"><label for="solo-name">Dein Name:</label><input type="text" id="solo-name" value="Solo-Bauleitung" /></div>
             <p class="muted-small">Rangziel: Goldene Warnweste ab ≥ 55 % EC2-Quote; Goldener Bauhelm ab 3 Großbaustellen oder ≥ 75 % Bauwert + Quote.</p>
           </div>
         </div>
@@ -60,7 +73,7 @@
         <div class="cfg-section">
           <h3>2. Partie-Länge &amp; Didaktik-Modus</h3>
           <div class="radio-list">
-            <label class="radio-opt"><input type="radio" name="round-limit" value="8" checked /><span><b>Schnellpartie (8 Runden, ca. 10–15 Min.)</b><br/><span class="muted-small">Ideal fürs Seminar am 19.12. · Sofortsieg bei 3 fertigen Großbaustellen ★</span></span></label>
+            <label class="radio-opt"><input type="radio" name="round-limit" value="8" checked /><span><b>Schnellpartie (8 Runden, ca. 10–15 Min.)</b><br/><span class="muted-small">Ideal fürs Seminar · 1× Ausbau vor jedem Wurf · Sofortsieg bei 3 ★ (Koop: 4 ★)</span></span></label>
             <label class="radio-opt"><input type="radio" name="round-limit" value="14" /><span><b>Standardpartie (14 Runden, ca. 20–30 Min.)</b><br/><span class="muted-small">Tiefer Ausbau ganzer Hamburger Stadtbezirke.</span></span></label>
           </div>
           <div class="radio-list">
@@ -89,6 +102,7 @@
         <span class="tb-brand">BETONOPOLY</span>
         <span id="hud-round" class="pill mono">Runde 1 / 8</span>
         <span id="hud-mode-pill" class="pill pill-teal">Lern-Modus</span>
+        <span id="hud-coop-pill" class="pill pill-gold hidden">🤝 0/4 ★</span>
       </div>
       <div class="tb-right">
         <button type="button" id="btn-top-help" class="btn btn-sm btn-secondary">❓ Anleitung</button>
@@ -106,7 +120,7 @@
         <canvas id="board-canvas" width="620" height="620" aria-label="BETONOPOLY 32-Bit Spielbrett"></canvas>
       </div>
       <aside id="sidebar">
-        <div class="side-panel" id="hud-action"></div>
+        <div class="side-panel" id="hud-action" aria-live="polite"></div>
         <div class="side-panel">
           <h4 class="side-title">Bauunternehmen &amp; Baukassen</h4>
           <div id="hud-players"></div>
@@ -117,14 +131,14 @@
         </div>
         <div class="side-panel log-panel">
           <h4 class="side-title">Bautagebuch</h4>
-          <div id="hud-log"></div>
+          <div id="hud-log" aria-live="polite"></div>
         </div>
       </aside>
     </main>
   </section>
 
   <!-- HAUPT-MODAL -->
-  <div id="modal-backdrop" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div id="modal-backdrop" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div id="modal-box" class="modal-box">
       <div class="modal-header">
         <h3 id="modal-title">Titel</h3>
@@ -135,11 +149,11 @@
   </div>
 
   <!-- OVERLAY DRAWER (Taschenbuch / Prüfmodus / Feldinspektor) -->
-  <div id="drawer-backdrop" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div id="drawer-backdrop" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
     <div class="modal-box modal-wide">
       <div class="modal-header">
         <h3 id="drawer-title">EC2-Nachschlagewerk</h3>
-        <button type="button" id="btn-close-drawer" class="btn btn-sm btn-secondary">✕ Schließen</button>
+        <button type="button" id="btn-close-drawer" class="btn btn-sm btn-secondary">✕ Schließen (Esc)</button>
       </div>
       <div id="drawer-body" class="modal-body"></div>
     </div>
@@ -149,9 +163,9 @@
   <div id="calc-window" class="hidden" aria-label="EC2 Mini-Taschenrechner">
     <div class="calc-head">
       <span>🧮 EC2-Rechner</span>
-      <button type="button" id="btn-close-calc" class="btn btn-xs btn-secondary">✕</button>
+      <button type="button" id="btn-close-calc" class="btn btn-xs btn-secondary" aria-label="Rechner schließen">✕</button>
     </div>
-    <input type="text" id="calc-display" value="0" readonly />
+    <input type="text" id="calc-display" value="0" readonly aria-label="Rechner-Anzeige" />
     <div id="calc-keys">
       <button type="button" data-k="C">C</button>
       <button type="button" data-k="BACK">⌫</button>

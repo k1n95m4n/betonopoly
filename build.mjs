@@ -11,18 +11,37 @@ const VENDOR = path.join(ROOT, 'vendor');
 const jsOrder = [
   path.join(VENDOR, 'katex.min.js'),
   path.join(SRC, 'math_render.js'),
+  path.join(SRC, 'formatters.js'),
   path.join(SRC, 'ec2_engine.js'),
   path.join(SRC, 'content_bank.js'),
   path.join(SRC, 'audio.js'),
+  path.join(SRC, 'calc_parser.js'),
+  path.join(SRC, 'sprites.js'),
   path.join(SRC, 'pixel_art.js'),
-  path.join(SRC, 'challenges.js'),
+  path.join(SRC, 'challenges', 'shared.js'),
+  path.join(SRC, 'challenges', 'verbund.js'),
+  path.join(SRC, 'challenges', 'verankerung.js'),
+  path.join(SRC, 'challenges', 'zugkraft.js'),
+  path.join(SRC, 'challenges', 'stoss.js'),
+  path.join(SRC, 'challenges', 'sonderstoss.js'),
   path.join(SRC, 'game_engine.js'),
+  path.join(SRC, 'ui_reference.js'),
   path.join(SRC, 'ui_modals.js')
 ];
 
 const katexCss = fs.readFileSync(path.join(VENDOR, 'katex.inline.css'), 'utf8');
 const appCss = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
 const css = `/* === vendor/katex.inline.css === */\n${katexCss}\n\n/* === styles.css === */\n${appCss}`;
+
+// Sicherheitsprüfung: Kein eval() oder Function() im eigenen App-Code (CSP-Konformität)
+const appJsFiles = jsOrder.filter(f => !f.startsWith(VENDOR));
+for (const filePath of appJsFiles) {
+  const code = fs.readFileSync(filePath, 'utf8');
+  if (/\beval\s*\(|\bnew\s+Function\s*\(|\bFunction\s*\(/.test(code)) {
+    console.error('FEHLER: Unsicheres eval()/Function() im App-Code gefunden:', path.relative(ROOT, filePath));
+    process.exit(1);
+  }
+}
 
 const jsChunks = jsOrder.map(filePath => {
   const rel = path.relative(ROOT, filePath);
@@ -56,7 +75,7 @@ const outNamed = path.join(ROOT, 'Betonopoly.html');
 fs.writeFileSync(outIndex, bundled, 'utf8');
 fs.writeFileSync(outNamed, bundled, 'utf8');
 
-console.log(`Bundle erfolgreich erstellt:`);
+console.log(`Bundle erfolgreich erstellt (${jsOrder.length} Module):`);
 console.log(` - ${outIndex} (${(Buffer.byteLength(bundled, 'utf8') / 1024).toFixed(1)} KB)`);
 console.log(` - ${outNamed} (${(Buffer.byteLength(bundled, 'utf8') / 1024).toFixed(1)} KB)`);
-console.log(`Externe Abhängigkeiten: 0 (100 % offline-fähig)`);
+console.log(`Externe Abhängigkeiten: 0 · eval/Function im App-Code: 0 (100 % offline & CSP-sicher)`);

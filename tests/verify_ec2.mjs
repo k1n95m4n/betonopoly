@@ -131,3 +131,48 @@ assert(Math.abs(EC2.calcMeshL0(8.0, 150, 10, 30, true).l0 - 500) <= 1); // s3-d5
 assert(Math.abs(EC2.calcBundleDia(25, 4, true).diaN - 50) <= 0.1); // s3-d5-2
 
 console.log(`PASS: ${totalTasks} Bezirks-Aufgaben + 10 EC2-Checks + 18 TUHH-Karten vollständig verifiziert.`);
+
+console.log('=== 5. Prüfung CSP-sicherer Rechner-Parser (src/calc_parser.js) ===');
+const CALC = require('../src/calc_parser.js');
+assert(Math.abs(CALC.evaluateExpression('(500/1.15)') - 434.7826087) < 1e-4);
+assert(Math.abs(CALC.evaluateExpression('0.315 * (10 + 15) - 2,5') - 5.375) < 1e-6);
+assert.strictEqual(CALC.evaluateExpression('-12 + (3 * 4)'), 0);
+assert.throws(() => CALC.evaluateExpression('10/0'), /Division durch 0/);
+assert.throws(() => CALC.evaluateExpression('alert(1)'), /Unerlaubtes Zeichen/);
+assert.throws(() => CALC.evaluateExpression('2 + (3'), /Klammer/);
+console.log('PASS: CALC_PARSER rechnet korrekt und blockiert unerlaubte Eingaben.');
+
+console.log('=== 6. Prüfung 32-Bit Sprite-Matrizen auf einheitliche Breite (src/sprites.js) ===');
+const SPR = require('../src/sprites.js');
+let gridCount = 0;
+for (const [name, rows] of Object.entries(SPR.ALL_GRIDS)) {
+  const widths = new Set(rows.map(r => r.length));
+  assert.strictEqual(widths.size, 1, `Uneinheitliche Zeilenbreite in ${name}: ${[...widths]}`);
+  gridCount++;
+}
+for (const [name, rows] of Object.entries(SPR.SPECIAL_GRIDS)) {
+  const widths = new Set(rows.map(r => r.length));
+  assert.strictEqual(widths.size, 1, `Uneinheitliche Zeilenbreite in SPECIAL_GRIDS.${name}: ${[...widths]}`);
+  gridCount++;
+}
+console.log(`PASS: Alle ${gridCount} 32-Bit Pixel-Matrizen (inkl. STAGE1_GRID) haben exakte Zeilenbreiten.`);
+
+console.log('=== 7. Psychometrie- & Debriefing-Cube-Prüfung (Katsarov) ===');
+const allMc = [...CB.EC2_EVENTS];
+for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
+  allMc.push(...CB.TASKS_STAGE1[dk]);
+  CB.TASKS_STAGE3[dk].forEach(t => { if (t.type === 'choice') allMc.push(t); });
+}
+const idxDist = [0, 0, 0, 0];
+let longestCorrect = 0;
+allMc.forEach(t => {
+  idxDist[t.answerIdx]++;
+  const lens = t.options.map(o => o.length);
+  if (lens[t.answerIdx] === Math.max(...lens)) longestCorrect++;
+});
+assert(idxDist.every(c => c >= 4), `Unbalancierte answerIdx-Verteilung: ${JSON.stringify(idxDist)}`);
+assert(longestCorrect <= Math.ceil(allMc.length * 0.55), `Zu viele längste Optionen korrekt: ${longestCorrect}/${allMc.length}`);
+assert.strictEqual(CB.DEBRIEFING_CUBE.length, 6, '6 Debriefing-Cube-Perspektiven erwartet');
+assert.strictEqual(CB.DEBRIEFING_CUBE[0].id, 'emotions', 'Debriefing Cube muss mit Emotionen starten');
+console.log(`PASS: MC-Antwortpositionen balanciert ${JSON.stringify(idxDist)}, Längste-Antwort-Quote ${longestCorrect}/${allMc.length}, 6-Perspektiven-Debriefing-Cube aktiv.`);
+

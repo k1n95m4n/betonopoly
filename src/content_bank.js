@@ -359,10 +359,10 @@
       title: 'Endauflager-Zugkraft beim Balken',
       prompt: 'Wie groß ist die am Endauflager mindestens zu verankernde Zugkraft $F_{sd}$ bei $N_{Ed} = 0$ (ohne Normalkraft)?',
       options: [
-        'Mindestens $0{,}25 \\cdot V_{Ed}$',
-        'Mindestens $0{,}50 \\cdot V_{Ed}$ ($F_{sd} = V_{Ed} \\cdot \\frac{a_l}{z} \\ge 0{,}5 \\cdot V_{Ed}$)',
-        'Genau $1{,}00 \\cdot V_{Ed}$ unabhängig vom Fachwerkwinkel $\\theta$',
-        'Null, da am gelenkigen Endauflager $M_{Ed} = 0$ ist'
+        'Mindestens $0{,}25 \\cdot V_{Ed}$ aus dem halben Fachwerkanteil am Endauflager',
+        'Mindestens $0{,}50 \\cdot V_{Ed}$ infolge Fachwerkwirkung und Versatzmaß $a_l$',
+        'Genau $1{,}00 \\cdot V_{Ed}$ unabhängig vom gewählten Fachwerkwinkel $\\theta$',
+        'Keine Zugkraft ($0\\text{ kN}$), da am gelenkigen Endauflager $M_{Ed} = 0$ ist'
       ],
       answerIdx: 1,
       formula: '$F_{sd} = V_{Ed} \\cdot \\frac{a_l}{z} + N_{Ed} \\ge \\frac{V_{Ed}}{2}\\text{ (EC2 Gl. 9.3DE)}$',
@@ -375,12 +375,12 @@
       title: 'Durchlaufende Feldbewehrung zum Auflager',
       prompt: 'Wie viel Prozent der maximalen Feldbewehrung eines Balkens müssen mindestens bis zu den Auflagern durchgeführt werden?',
       options: [
-        'Mindestens 10 % der Feldbewehrung',
-        'Mindestens 25 % der maximalen Feldbewehrung',
-        'Mindestens 50 % der Feldbewehrung',
-        '100 % – Bewehrungsstaffelung ist bei Balken verboten'
+        'Mindestens $10\\,\\%$ der maximalen unteren Feldbewehrung',
+        'Mindestens $50\\,\\%$ der maximalen unteren Feldbewehrung',
+        'Mindestens $25\\,\\%$ der maximalen unteren Feldbewehrung',
+        'Vollständige $100\\,\\%$, da eine Bewehrungsstaffelung unzulässig ist'
       ],
-      answerIdx: 1,
+      answerIdx: 2,
       formula: '$A_{s,\\mathrm{Auflager}} \\ge 0{,}25 \\cdot A_{s,\\mathrm{Feld,max}}$',
       skriptRef: 'MB II Kap. 6.7.5 (S. 169)',
       explanation: 'Mindestens $25\\,\\%$ der maximalen Feldbewehrung laufen bis ins Auflager durch (Schutz vor unplanmäßigen Momenten, z. B. Stützensenkung), mit mind. $10\\,\\varnothing$ ($6\\,\\varnothing$ hinter Auflagerrand in D).'
@@ -391,12 +391,12 @@
       title: 'Lichter Abstand im Übergreifungsstoß',
       prompt: 'Auf dem Plan haben zwei übergreifende Stäbe $\\varnothing\\,20\\text{ mm}$ einen lichten Abstand von $120\\text{ mm}$ statt direkt anzuliegen. Wie reagiert EC2?',
       options: [
-        'Kein Problem, bis $10\\,\\varnothing$ ist kein Zuschlag nötig',
-        'Ab Abstand $> 4\\,\\varnothing$ ($= 80\\text{ mm}$) muss $l_0$ um die Überschreitung ($+40\\text{ mm}$) vergrößert werden',
-        'Übergreifungsstöße dürfen nur bei $0\\text{ mm}$ Kontaktabstand gebaut werden',
-        '$l_0$ darf wegen günstiger Betoneinschnürung um $40\\text{ mm}$ gekürzt werden'
+        'Unkritisch, bis zu einem lichten Stababstand von $10\\,\\varnothing$ ist kein Zuschlag nötig',
+        'Übergreifungsstöße dürfen nur bei direktem Kontakt ($0\\text{ mm}$ Abstand) gebaut werden',
+        'Der Wert $l_0$ darf wegen günstiger Betoneinschnürung um $40\\text{ mm}$ gekürzt werden',
+        'Ab Abstand $> 4\\,\\varnothing$ ($80\\text{ mm}$) wird $l_0$ um die Differenz ($+40\\text{ mm}$) erhöht'
       ],
-      answerIdx: 1,
+      answerIdx: 3,
       formula: '$\\text{Bei } e > 4\\,\\varnothing:\\; \\Delta l_0 = e - 4\\,\\varnothing = 120 - 80 = +40\\text{ mm}$',
       skriptRef: 'MB II Kap. 6.8.5 (S. 182)',
       explanation: 'Bis zu einem lichten Abstand von $4\\,\\varnothing$ ist die Kraftübertragung voll gesichert. Wird $4\\,\\varnothing$ überschritten, ist $l_0$ um genau diesen Mehrbetrag zu vergrößern.'
@@ -407,12 +407,12 @@
       title: 'Längsversatz bei gestaffelten Stößen',
       prompt: 'Welchen Mindest-Längsversatz müssen zwei benachbarte Übergreifungsstöße einhalten, um als getrennt zu gelten?',
       options: [
-        'Mindestens $0{,}3 \\cdot l_0$ zwischen den Stoßenden (Stoßabschnitt $= 1{,}3 \\cdot l_0$)',
-        'Mindestens $0{,}1 \\cdot l_0$',
-        'Mindestens $2{,}0 \\cdot l_0$',
-        'Mindestens $4\\,\\varnothing$ unabhängig von $l_0$'
+        'Mindestens $0{,}1 \\cdot l_0$ zwischen den beiden Stoßenden',
+        'Mindestens $0{,}3 \\cdot l_0$ zwischen den beiden Stoßenden',
+        'Mindestens $2{,}0 \\cdot l_0$ zwischen den beiden Stoßmitten',
+        'Mindestens $4\\,\\varnothing$ unabhängig von der Länge $l_0$'
       ],
-      answerIdx: 0,
+      answerIdx: 1,
       formula: '$\\text{Längsversatz} \\ge 0{,}3 \\cdot l_0,\\quad \\text{Stoßabschnitt} = \\pm 0{,}65\\,l_0 = 1{,}3\\,l_0$',
       skriptRef: 'MB II Kap. 6.8 (S. 170) & Abb. 6-31 (S. 182)',
       explanation: 'Nach EC2 Bild 8.8 (Abb. 6-31) gelten Stöße als versetzt, wenn zwischen ihren Stoßenden mindestens $0{,}3 \\cdot l_0$ Abstand liegt (Prüffenster $\\pm 0{,}65\\,l_0$).'
@@ -421,14 +421,14 @@
       id: 'ev-8',
       district: 'd4',
       title: 'Mindestübergreifungslänge $l_{0,\\min}$',
-      prompt: 'Welcher Absolutwert darf bei Übergreifungsstößen $l_{0,\\min}$ nach EC2 Gl. (8.11) niemals unterschritten werden?',
+      prompt: 'Welcher Ausdruck bestimmt die Mindestübergreifungslänge $l_{0,\\min}$ nach EC2 Gl. (8.11)?',
       options: [
-        '$\\max\\{0{,}3 \\cdot \\alpha_1 \\cdot \\alpha_6 \\cdot l_{b,\\mathrm{rqd}};\\; 15\\,\\varnothing;\\; 200\\text{ mm}\\}$',
         '$\\max\\{0{,}3 \\cdot \\alpha_1 \\cdot l_{b,\\mathrm{rqd}};\\; 10\\,\\varnothing;\\; 100\\text{ mm}\\}$',
-        '$\\max\\{0{,}6 \\cdot l_{b,\\mathrm{rqd}};\\; 10\\,\\varnothing\\}$',
-        'pauschal $300\\text{ mm}$'
+        '$\\max\\{0{,}6 \\cdot \\alpha_6 \\cdot l_{b,\\mathrm{rqd}};\\; 10\\,\\varnothing;\\; 150\\text{ mm}\\}$',
+        '$\\max\\{0{,}3 \\cdot \\alpha_1 \\cdot \\alpha_6 \\cdot l_{b,\\mathrm{rqd}};\\; 15\\,\\varnothing;\\; 200\\text{ mm}\\}$',
+        '$\\max\\{0{,}5 \\cdot \\alpha_5 \\cdot l_{b,\\mathrm{rqd}};\\; 20\\,\\varnothing;\\; 300\\text{ mm}\\}$'
       ],
-      answerIdx: 0,
+      answerIdx: 2,
       formula: '$l_{0,\\min} = \\max\\{0{,}3 \\cdot \\alpha_1 \\cdot \\alpha_6 \\cdot l_{b,\\mathrm{rqd}};\\; 15\\,\\varnothing;\\; 200\\text{ mm}\\}\\text{ (Gl. 6.22)}$',
       skriptRef: 'MB II Kap. 6.8, Gl. 6.22 (S. 170)',
       explanation: 'Im Gegensatz zur Verankerung ($10\\,\\varnothing$, kein $200\\text{-mm}$-Fixwert) verlangt der Stoß mindestens $15\\,\\varnothing$ und mindestens $200\\text{ mm}$ (plus Faktor $0{,}3 \\cdot \\alpha_1 \\cdot \\alpha_6 \\cdot l_{b,\\mathrm{rqd}}$).'
@@ -439,12 +439,12 @@
       title: 'Stabbündel – zulässige Verankerungsform',
       prompt: 'Ein Bündel aus $3 \\times \\varnothing\\,20\\text{ mm}$ ($\\varnothing_n = 34{,}6\\text{ mm}$) soll am Randunterzug verankert werden. Was ist zwingend zu beachten?',
       options: [
-        'Nur gerade Stabverankerungen sind zulässig und $c_{\\mathrm{nom}} > \\varnothing_n$!',
         'Alle 3 Stäbe werden gemeinsam mit einem großen $15\\,\\varnothing$-Haken gebogen',
-        '$\\varnothing_n$ wird halbiert, da sich die drei Stäbe gegenseitig stützen',
-        'Stabbündel sind nur bis Einzelstab $\\varnothing\\,16\\text{ mm}$ zulässig'
+        '$\\varnothing_n$ wird halbiert, da sich die drei Stäbe gegenseitig im Beton stützen',
+        'Stabbündel sind nach EC2 nur bis Einzelstab $\\varnothing\\,16\\text{ mm}$ zulässig',
+        'Nur gerade Stabverankerungen sind zulässig und es gilt $c_{\\mathrm{nom}} > \\varnothing_n$'
       ],
-      answerIdx: 0,
+      answerIdx: 3,
       formula: '$\\varnothing_n = \\varnothing \\cdot \\sqrt{n_b} \\le 55\\text{ mm};\\quad \\varnothing \\le 28\\text{ mm};\\quad c_{\\mathrm{nom}} > \\varnothing_n\\text{ (nur gerade!)}$',
       skriptRef: 'MB II Kap. 6.9.2, Gl. 6.26 (S. 183)',
       explanation: 'Für Stabbündel sind nach Kap. 6.9.2 nur gerade Einzelstab-Verankerungen zulässig, mit $c_{\\mathrm{nom}} > \\varnothing_n$ und $\\varnothing \\le 28\\text{ mm}$.'
@@ -455,10 +455,10 @@
       title: 'Schweißen vs. Muffen bei dynamischer Brückenlast',
       prompt: 'An der Köhlbrandbrücke wirken nicht vorwiegend ruhende (dynamische) Verkehrslasten. Warum ist Bewehrungsschweißen dort kritisch?',
       options: [
-        'Wärmeeinflusszone kann Stahl verspröden; geschweißte Bewehrung ist bei dynamischen Lasten stark eingeschränkt → eher mechanische Muffenkopplung',
-        'Schweißen erhöht die Betondeckung unzulässig',
-        'Schweißen vergrößert $\\alpha_6$ auf $3{,}0$',
-        'Schweißstöße dürfen grundsätzlich nur Druckkräfte übertragen'
+        'Die Wärmeeinflusszone kann den Stahl verspröden und die Ermüdungsfestigkeit senken',
+        'Schweißnähte verdoppeln die nötige Betondeckung $c_{\\mathrm{nom}}$ im gesamten Feld',
+        'Durch das Schweißen steigt der Stoßbeiwert $\\alpha_6$ automatisch auf $3{,}0$',
+        'Geschweißte Bewehrungsstöße dürfen grundsätzlich nur Druckkräfte übertragen'
       ],
       answerIdx: 0,
       formula: '$\\text{DIN EN ISO 17660-1: Wärmeeinflusszone} \\Rightarrow \\text{Versprödung / Ermüdung}$',
@@ -477,44 +477,44 @@
         title: 'Verbundmechanismen am Rippenstahl',
         prompt: 'Auf welchem Mechanismus beruht die Kraftübertragung beim gerippten Betonstahl im GZT im Wesentlichen?',
         options: [
-          'Scherverbund über Beton-Konsolen zwischen den Stahlrippen (Adhäsion & Reibung weitgehend vernachlässigbar)',
-          'Reiner Haftverbund durch chemische Klebewirkung des Zementleims',
-          'Magnetische Anziehung zwischen Zuschlag und Bewehrung',
-          'Reibungsverbund ohne Mitwirkung der Querrippen'
+          'Reiner Haftverbund durch chemische Klebewirkung des Zementleims am Stahl',
+          'Scherverbund über Beton-Konsolen zwischen den schrägen Stahlrippen',
+          'Reibungsverbund an der glatten Stahloberfläche ohne Mitwirkung der Rippen',
+          'Querkraftverzahnung durch grobe Gesteinskörnung an den Schalungswänden'
         ],
-        answerIdx: 0,
+        answerIdx: 1,
         formula: '$\\text{Haftverbund (Adhäsion)} \\rightarrow \\text{Reibungsverbund} \\rightarrow \\text{Scherverbund (Rippenverzahnung)}$',
         skriptRef: 'MB II Kap. 6.7.1 (S. 164) & MB I Kap. 3.3.2 (S. 46)',
         hint: 'Warum haben Betonstähle überhaupt schräge Querrippen ($a_R \\approx 0{,}05\\text{–}0{,}08\\,d_s$)?',
-        explanation: 'Der Verbund beruht beim Rippenstahl im Wesentlichen auf dem Scherverbund: Die schrägen Rippen stützen sich über Druckstreben am umgebenden Beton ab.'
+        explanation: 'Der Verbund beruht beim Rippenstahl im Wesentlichen auf dem Scherverbund: Die schrägen Rippen stützen sich über Druckstreben am umgebenden Beton ab (Adhäsion & Reibung sind im GZT vernachlässigbar).'
       },
       {
         id: 's1-d1-2',
         title: 'Große Stabdurchmesser $\\varnothing > 32\\text{ mm}$',
         prompt: 'Wie berücksichtigt die Formel für $f_{bd}$ Stabdurchmesser größer als $32\\text{ mm}$ (z. B. $\\varnothing\\,40\\text{ mm}$)?',
         options: [
-          'Abminderungsbeiwert $\\eta_2 = \\frac{132 - \\varnothing}{100}$ reduziert $f_{bd}$ (z. B. $\\eta_2 = 0{,}92$ bei $\\varnothing\\,40$)',
-          '$\\eta_2$ steigt auf $1{,}25$ durch die größere Mantelfläche',
-          'Es wird nur $\\eta_1$ auf $0{,}50$ halbiert',
-          'Durchmesser $> 32\\text{ mm}$ haben exakt dieselbe Verbundfestigkeit wie $\\varnothing\\,16\\text{ mm}$'
+          'Der Beiwert $\\eta_2$ steigt auf $1{,}25$ infolge der größeren Stahl-Mantelfläche',
+          'Der Verbundbeiwert $\\eta_1$ wird für große Durchmesser pauschal auf $0{,}50$ halbiert',
+          'Der Abminderungsbeiwert $\\eta_2 = \\frac{132 - \\varnothing}{100}$ reduziert $f_{bd}$ linear',
+          'Durchmesser $> 32\\text{ mm}$ behalten exakt denselben Wert $f_{bd}$ wie $\\varnothing\\,16\\text{ mm}$'
         ],
-        answerIdx: 0,
+        answerIdx: 2,
         formula: '$f_{bd} = 2{,}25 \\cdot \\eta_1 \\cdot \\eta_2 \\cdot f_{ctd}\\quad \\text{mit } \\eta_2 = \\frac{132 - \\varnothing}{100}\\; (\\varnothing > 32\\text{ mm})$',
         skriptRef: 'MB I Kap. 3.3.2, Gl. 3.39 (S. 45) & MB II Gl. 6.20 (S. 168)',
         hint: 'Schau dir den Faktor $\\eta_2$ in Gl. (3.39) an: Für $\\varnothing \\le 32\\text{ mm}$ ist $\\eta_2 = 1{,}0$.',
-        explanation: 'Bei sehr dicken Stäben ($\\varnothing > 32\\text{ mm}$) steigt das Risiko lokaler Spaltwirkung und ungleichmäßiger Verbundspannungen → $\\eta_2 = \\frac{132 - \\varnothing}{100}$ mindert $f_{bd}$ ab.'
+        explanation: 'Bei sehr dicken Stäben ($\\varnothing > 32\\text{ mm}$) steigt das Risiko lokaler Spaltwirkung → $\\eta_2 = \\frac{132 - \\varnothing}{100}$ mindert $f_{bd}$ ab (z. B. $\\eta_2 = 0{,}92$ bei $\\varnothing\\,40$).'
       },
       {
         id: 's1-d1-3',
         title: 'Schrägstehende Stäbe im Bauteil',
         prompt: 'Wann liegen nach EC2 Abb. 6-16 unabhängig von der Bauteilhöhe $h$ IMMER gute Verbundbedingungen ($\\eta_1 = 1{,}0$) vor?',
         options: [
-          'Wenn der Stab beim Betonieren unter einem Winkel von $45^\\circ \\le \\alpha \\le 90^\\circ$ zur Horizontalen geneigt ist',
-          'Nur bei vertikalen Stäben mit $h \\le 300\\text{ mm}$',
-          'Bei jedem horizontalen Stab in einer Deckenplatte von $450\\text{ mm}$ Dicke (oben)',
-          'Im Gleitschalungsbau bei vertikalen Wänden'
+          'Nur bei vertikalen Stäben in Bauteilen mit Gesamthöhe $h \\le 300\\text{ mm}$',
+          'Bei jedem horizontalen Stab in einer $450\\text{ mm}$ dicken Decke (obere Lage)',
+          'Bei vertikalen Wänden, die im kontinuierlichen Gleitschalungsbau entstehen',
+          'Wenn der Stab beim Betonieren unter $45^\\circ \\le \\alpha \\le 90^\\circ$ geneigt liegt'
         ],
-        answerIdx: 0,
+        answerIdx: 3,
         formula: '$45^\\circ \\le \\alpha \\le 90^\\circ \\Rightarrow \\eta_1 = 1{,}0\\text{ für jedes } h\\text{ (Abb. 6-16 a)}$',
         skriptRef: 'MB II Kap. 6.7.4, Abb. 6-16 a) (S. 168)',
         hint: 'Steil stehende Stäbe lassen aufsteigendes Bluten/Wasser leicht nach oben entweichen.',
@@ -527,10 +527,10 @@
         title: 'Ausnutzungsgrad $A_{s,\\mathrm{erf}} / A_{s,\\mathrm{vorh}}$',
         prompt: 'Wo wird der Ausnutzungsgrad der Bewehrung ($\\frac{A_{s,\\mathrm{erf}}}{A_{s,\\mathrm{vorh}}}$) nach EC2 korrekt angesetzt?',
         options: [
-          'Erst bei $l_{bd}$ (wobei $l_{b,\\min}$ weiterhin mit $\\sigma_{sd} = f_{yd}$ aus $l_{b,\\mathrm{rqd}}$ berechnet wird!)',
-          'Bereits bei $l_{b,\\min}$ – man darf $l_{b,\\min}$ direkt halbieren',
-          'Überhaupt nicht – Stahl wird immer mit $f_{yd}$ verankert',
-          'Nur bei Betonstahlmatten, nie bei Stabstahl'
+          'Erst bei $l_{bd}$, während $l_{b,\\min}$ weiter mit $\\sigma_{sd} = f_{yd}$ gerechnet wird',
+          'Bereits in $l_{b,\\min}$, sodass die Mindestlänge proportional halbiert werden darf',
+          'Überhaupt nicht, da jeder Betonstahl im GZT stets voll mit $f_{yd}$ verankert wird',
+          'Ausschließlich bei Betonstahlmatten, nicht jedoch bei geripptem Stabstahl'
         ],
         answerIdx: 0,
         formula: '$l_{b,\\mathrm{rqd}}\\text{ mit }\\sigma_{sd}=f_{yd};\\quad l_{bd} = \\alpha_1\\alpha_2\\alpha_3\\alpha_4\\alpha_5 \\cdot l_{b,\\mathrm{rqd}} \\cdot \\frac{A_{s,\\mathrm{erf}}}{A_{s,\\mathrm{vorh}}} \\ge l_{b,\\min}$',
@@ -543,12 +543,12 @@
         title: 'Wann gilt $\\alpha_1 = 0{,}7$ bei Haken oder Winkelhaken?',
         prompt: 'Wann darf die Verankerungslänge eines Zugstabs mit Winkelhaken oder Haken um $\\alpha_1 = 0{,}7$ abgemindert werden?',
         options: [
-          'Wenn die maßgebende Betondeckung $c_d \\ge 3\\,\\varnothing$ rechtwinklig zur Biegeebene beträgt',
           'Immer pauschal, auch wenn der Stab direkt am Bauteilrand sitzt ($c_d = 1\\,\\varnothing$)',
-          'Auch bei Druckstäben, sofern $c_d \\ge 3\\,\\varnothing$',
-          'Nur bei Verwendung von C50/60'
+          'Wenn die maßgebende Betondeckung $c_d \\ge 3\\,\\varnothing$ rechtwinklig zur Biegeebene ist',
+          'Ebenso bei gebogenen Druckstäben, sofern seitlich $c_d \\ge 3\\,\\varnothing$ vorliegt',
+          'Nur bei hochfestem Beton ab Festigkeitsklasse C50/60 mit enger Verbügelung'
         ],
-        answerIdx: 0,
+        answerIdx: 1,
         formula: '$\\text{Zugstab gebogen (b, c, d): } \\alpha_1 = 0{,}7\\text{ für } c_d \\ge 3\\,\\varnothing,\\text{ sonst } \\alpha_1 = 1{,}0$',
         skriptRef: 'MB II Kap. 6.7.3 Tabelle & Abb. 6-20 (S. 166, 170)',
         hint: 'In der Krümmung entsteht Spaltzug – ohne ausreichend Betondeckung $c_d$ platzt der Beton ab!',
@@ -559,12 +559,12 @@
         title: 'Querbewehrung im Verankerungsbereich',
         prompt: 'Wie groß muss die Querbewehrung $A_{st}$ im Verankerungsbereich eines Balkens zur Aufnahme von Querzugspannungen mindestens sein?',
         options: [
-          'Mindestens $\\frac{1}{4}$ der Querschnittsfläche eines verankerten Stabes ($A_{st} \\ge 0{,}25 \\cdot A_s$)',
-          'Mindestens $100\\,\\%$ der Fläche aller verankerten Stäbe zusammen',
-          'Bei Balken $\\Sigma A_{st,\\min} = 0$ (nur bei Platten nötig)',
-          'Mindestens $10\\,\\%$ der Betonquerschnittsfläche'
+          'Mindestens $100\\,\\%$ der Querschnittsfläche aller verankerten Stäbe zusammen',
+          'Bei Balken gilt $\\Sigma A_{st,\\min} = 0$, da Querbewehrung nur bei Platten nötig ist',
+          'Mindestens $0{,}25 \\cdot A_s$ eines verankerten Stabes ($\\frac{1}{4}$ der Stabfläche)',
+          'Mindestens $10\\,\\%$ der gesamten umschließenden Betonquerschnittsfläche'
         ],
-        answerIdx: 0,
+        answerIdx: 2,
         formula: '$\\Sigma A_{st,\\min} = 0{,}25 \\cdot A_s\\text{ (für Balken; }0\\text{ für Platten)}$',
         skriptRef: 'MB II Kap. 6.7.3 & 6.7.5 (S. 166, 168)',
         hint: 'Dieser Basiswert $\\Sigma A_{st,\\min} = 0{,}25 \\cdot A_s$ taucht auch in $\\lambda$ für den Beiwert $\\alpha_3$ wieder auf!',
@@ -577,12 +577,12 @@
         title: 'Versatzmaß $a_l$ bei Platten vs. Balken',
         prompt: 'Welches Versatzmaß $a_l$ gilt nach Skript Kap. 6.6.1 generell bei Platten (ohne Querkraftbewehrung)?',
         options: [
-          'Generell $a_l = d$ (statische Nutzhöhe)',
-          'Generell $a_l = 0{,}5 \\cdot z \\cdot \\cot\\theta$ mit $\\theta = 21{,}8^\\circ$',
-          '$a_l = 0$, da Platten keinen Risswinkel haben',
-          '$a_l = 2{,}0 \\cdot h$'
+          'Generell $a_l = 0{,}5 \\cdot z \\cdot \\cot\\theta$ mit festem Risswinkel $\\theta = 21{,}8^\\circ$',
+          'Generell $a_l = 0$, da schubbewehrungsfreie Platten keinen Risswinkel besitzen',
+          'Generell $a_l = 2{,}0 \\cdot h$ über die volle Plattendicke im Auflagerbereich',
+          'Generell $a_l = d$ (entsprechend der statischen Nutzhöhe der Platte)'
         ],
-        answerIdx: 0,
+        answerIdx: 3,
         formula: '$\\text{Balken: } a_l = 0{,}5 \\cdot z \\cdot (\\cot\\theta - \\cot\\alpha);\\quad \\text{Platten: } a_l = d$',
         skriptRef: 'MB II Kap. 6.6.1, Gl. 6.8 (S. 164)',
         hint: 'Bei Platten ohne Bügel bildet sich der Schubriss unter ca. $45^\\circ$ über die Nutzhöhe $d$.',
@@ -593,10 +593,10 @@
         title: 'Ab welchem Punkt muss ein abgestufter Stab verankert werden?',
         prompt: 'Ab welchem Punkt muss ein abgestufter Biegezugstab gemäß Zugkraftdeckungslinie für seine volle Zugkraft verankert werden?',
         options: [
-          'Ab der Stelle, an der der Stab statisch nicht mehr erforderlich ist (inkl. Versatzmaß $a_l$ der $M/z$-Linie!)',
-          'Ab der rechnerischen Nullstelle von $M_{Ed} / z$ ohne Versatzmaß',
-          'Erst ab dem Endauflager-Rand',
-          'Immer in Feldmitte auf Länge $l_0$'
+          'Ab der um $a_l$ verschobenen Stelle, an der der Stab statisch nicht mehr nötig ist',
+          'Direkt ab der rechnerischen Nullstelle von $M_{Ed} / z$ ohne Versatzmaß $a_l$',
+          'Erst ab dem vorderen Rand des Endauflagers in Richtung Feldmitte gemessen',
+          'Grundsätzlich bereits ab der Feldmitte über die gesamte Übergreifungslänge $l_0$'
         ],
         answerIdx: 0,
         formula: '$F_s(x) = \\frac{M_{Ed}(x \\pm a_l)}{z} + N_{Ed}\\text{ (Abb. 6-13)}$',
@@ -609,12 +609,12 @@
         title: 'Gerade Verankerung am Zwischenauflager',
         prompt: 'Wie lang muss die Verankerungslänge eines geraden unteren Feldstabes am Zwischenauflager mindestens sein (mit/ohne Berechnung)?',
         options: [
-          'Mindestens $10\\,\\varnothing$ nach EC2 (bzw. $6\\,\\varnothing$ hinter dem Auflagerrand in Deutschland ohne Berechnung)',
-          'Mindestens $40\\,\\varnothing$ in jedem Fall',
-          'Gar nicht, da über Zwischenauflagern nur Druck herrscht',
-          'Mindestens $2\\,\\varnothing$ hinter der Stützenachse'
+          'Mindestens $40\\,\\varnothing$ unabhängig von Betonklasse und Auflagerbreite',
+          'Mindestens $10\\,\\varnothing$ nach EC2 (in D: $6\\,\\varnothing$ hinter dem Auflagerrand)',
+          'Keine Verankerung nötig, da über Zwischenauflagern unten nur Druck herrscht',
+          'Mindestens $2\\,\\varnothing$ hinter der Stützenachse bei jeder Feldbewehrung'
         ],
-        answerIdx: 0,
+        answerIdx: 1,
         formula: '$\\text{Gerade Stäbe am Zwischenauflager: } \\ge 10\\,\\varnothing\\text{ (in D: } 6\\,\\varnothing\\text{ hinter Auflagerrand)}$',
         skriptRef: 'MB II Kap. 6.7.5, Abb. 6-19 (S. 169)',
         hint: 'Schau dir den Text oberhalb von Abb. 6-19 auf S. 169 an (Schutz bei Auflagersetzung/Explosion)!',
@@ -627,28 +627,28 @@
         title: 'Warum gilt $l_0 > l_{bd}$ beim Übergreifungsstoß?',
         prompt: 'Warum ist die erforderliche Übergreifungslänge $l_0$ grundsätzlich größer als die Verankerungslänge $l_{bd}$ eines Einzelstabes?',
         options: [
-          'Weil die Kraftübertragung zwischen den beiden Stäben nur auf einer Seite des Stabes über den Beton erfolgt (zusätzlicher Beiwert $\\alpha_6$)',
-          'Weil die Stahlfestigkeit im Stoß um $50\\,\\%$ abfällt',
-          'Weil Beton im Stoßbereich keine Druckspannungen aufnehmen kann',
-          'Weil $\\alpha_1$ beim Stoß immer $2{,}0$ ist'
+          'Weil die Stahlstreckgrenze $f_{yd}$ im Stoßbereich pauschal um $50\\,\\%$ abfällt',
+          'Weil der Beton zwischen zwei Stäben überhaupt keine Druckstreben ausbilden kann',
+          'Weil die Kraftübertragung einseitig über den Beton erfolgt (Spaltzug, $\\alpha_6$)',
+          'Weil der Formbeiwert $\\alpha_1$ bei jedem Übergreifungsstoß stets $2{,}0$ beträgt'
         ],
-        answerIdx: 0,
+        answerIdx: 2,
         formula: '$l_0 = \\alpha_1 \\cdot \\alpha_5 \\cdot \\alpha_6 \\cdot l_{b,\\mathrm{rqd}} \\ge l_{0,\\min}\\quad (\\alpha_6 \\in [1{,}0; 2{,}0])$',
         skriptRef: 'MB II Kap. 6.8, Gl. 6.21 (S. 170)',
         hint: 'Zwei eng nebeneinander endende Zugstäbe erzeugen im Beton erhöhte einseitige Spaltzugkräfte.',
-        explanation: 'Da zwei Stäbe ihre Kräfte über denselben umgebenden Betonbereich austauschen und Spaltkräfte konzentriert auftreten, verlängert der Faktor $\\alpha_6$ die Verankerungslänge.'
+        explanation: 'Da zwei Stäbe ihre Kräfte nur einseitig über denselben umgebenden Betonbereich austauschen und Spaltkräfte konzentriert auftreten, verlängert der Faktor $\\alpha_6$ die Verankerungslänge.'
       },
       {
         id: 's1-d4-2',
         title: 'Maximaler Stoßanteil bei versetzter Anordnung',
         prompt: 'Welche „Sollte“-Regel gilt nach Skript S. 170 für versetzt angeordnete Übergreifungsstöße auf Zug?',
         options: [
-          'Der Stoßanteil in einem Querschnitt soll überall maximal $50\\,\\%$ betragen (besser $\\le 33\\,\\%$)',
-          'Es müssen immer $100\\,\\%$ der Stäbe am selben Schnitt gestoßen werden',
-          'Höchstens $5\\,\\%$ der Stäbe dürfen gestoßen werden',
-          'Versetzte Anordnung erhöht $\\alpha_6$ auf $2{,}0$'
+          'Es sollten stets $100\\,\\%$ der Stäbe im selben Schnitt gemeinsam gestoßen werden',
+          'Es dürfen höchstens $5\\,\\%$ der Zugstäbe im gesamten Bauteil gestoßen werden',
+          'Eine versetzte Anordnung erhöht den Beiwert $\\alpha_6$ automatisch auf $2{,}0$',
+          'Der Stoßanteil je Schnitt soll maximal $50\\,\\%$ betragen (ideal $\\le 33\\,\\%$)'
         ],
-        answerIdx: 0,
+        answerIdx: 3,
         formula: '$\\text{Versetzte Anordnung: Stoßanteil überall } \\le 50\\,\\%\\text{ (gering belastete Bereiche)}$',
         skriptRef: 'MB II Kap. 6.8, Regeln zu Übergreifungsstößen (S. 170)',
         hint: 'Das reduziert die Querzug-Spaltwirkung im Beton erheblich und senkt meist auch $\\alpha_6$.',
@@ -659,10 +659,10 @@
         title: 'Druckstoß vs. Zugstoß',
         prompt: 'Wie groß ist der Beiwert $\\alpha_6$ bei einem reinen DRUCKSTOSS (unabhängig vom Stoßanteil und Durchmesser)?',
         options: [
-          '$\\alpha_6 = 1{,}0$ (auch bei $100\\,\\%$ Stoßanteil!)',
-          '$\\alpha_6 = 2{,}0$ ab $50\\,\\%$ Stoßanteil',
-          '$\\alpha_6 = 1{,}4$ für $\\varnothing \\ge 16\\text{ mm}$',
-          'Druckstöße müssen immer geschweißt werden'
+          '$\\alpha_6 = 1{,}0$ unabhängig vom Stoßanteil und Stabdurchmesser',
+          '$\\alpha_6 = 2{,}0$ sobald der Stoßanteil mehr als $33\\,\\%$ beträgt',
+          '$\\alpha_6 = 1{,}4$ für alle Druckstäbe mit $\\varnothing \\ge 16\\text{ mm}$',
+          'Reine Druckstöße dürfen nicht übergreifend, sondern nur geschweißt erfolgen'
         ],
         answerIdx: 0,
         formula: '$\\text{Tab. 6-10: Druckstoß} \\Rightarrow \\alpha_6 = 1{,}0\\; (\\le 33\\,\\%\\text{ und } > 33\\,\\%)$',
@@ -677,28 +677,28 @@
         title: 'Direkte vs. indirekte Bewehrungsstöße',
         prompt: 'Wodurch unterscheiden sich direkte und indirekte Bewehrungsstöße in der Tragwirkung?',
         options: [
-          'Direkter Stoß: Kraftfluss direkt über Verbindungsmittel (Schweißen/Muffe); Indirekter Stoß: Kraftfluss über den umgebenden Beton (Übergreifung)',
-          'Direkter Stoß bedeutet Stoß in zwei Ebenen; Indirekter Stoß bedeutet Verschränkung',
-          'Direkte Stöße benötigen doppelte Übergreifungslänge $l_0$',
-          'Indirekte Stöße sind teurer und nur bei $\\varnothing > 40\\text{ mm}$ erlaubt'
+          'Direkt bedeutet Stoß in zwei Mattenebenen; indirekt bedeutet verschränkte Matten',
+          'Direkt: Kraftfluss über Muffe/Schweißnaht; Indirekt: Kraftfluss über den Beton',
+          'Direkte Stöße benötigen stets die doppelte Übergreifungslänge $l_0$ im Beton',
+          'Indirekte Stöße sind deutlich teurer und erst ab $\\varnothing > 40\\text{ mm}$ erlaubt'
         ],
-        answerIdx: 0,
+        answerIdx: 1,
         formula: '$\\text{Indirekt (Übergreifung, meist günstiger)} \\;\\text{vs.}\\; \\text{Direkt (Schweißen / Muffe)}$',
         skriptRef: 'MB II Kap. 6.8.5 (S. 181)',
         hint: 'Welches Verfahren wird wegen der Kosten in der Baupraxis größtenteils bevorzugt?',
-        explanation: 'Beim direkten Stoß fließt die Kraft durch eine Kupplung oder Schweißnaht; beim indirekten Übergreifungsstoß wird sie über Verbund durch den Beton übertragen.'
+        explanation: 'Beim direkten Stoß fließt die Kraft unmittelbar durch eine Kupplung oder Schweißnaht; beim indirekten Übergreifungsstoß wird sie über Verbund durch den umgebenden Beton übertragen.'
       },
       {
         id: 's1-d5-2',
         title: 'Betonstahlmatten – Verschränkung vs. 2-Ebenen-Stoß',
         prompt: 'Was passiert bei Lagermatten, wenn der hauptsächlich verwendete Zwei-Ebenen-Stoß versehentlich in MEHR als zwei Stoßebenen überlagert wird?',
         options: [
-          'Der innere Hebelarm $z$ nimmt deutlich ab (und die Stahlausnutzung/Rissbreite wird kritisch)',
-          'Die Verbundfestigkeit verdoppelt sich automatisch',
-          'Es darf $\\alpha_7 = 0{,}4$ angesetzt werden',
-          'Nichts, beliebig viele Matten dürfen im Kreuzstoß übereinander liegen'
+          'Die Verbundfestigkeit $f_{bd}$ verdoppelt sich durch die dichtere Stahlpackung',
+          'Der Beiwert $\\alpha_7$ darf pauschal auf das Minimum $0{,}4$ abgemindert werden',
+          'Der innere Hebelarm $z$ nimmt stark ab und Stahlausnutzung/Rissbreite steigen',
+          'Es entsteht kein Nachteil, solange die Betondeckung $c_{\\mathrm{nom}} \\ge 20\\text{ mm}$ bleibt'
         ],
-        answerIdx: 0,
+        answerIdx: 2,
         formula: '$\\text{Max. 2 Stoßebenen bei Mattenstößen (Kap. 6.1.2.2 \\& 6.8.6)}$',
         skriptRef: 'MB II Kap. 6.1.2.2 (S. 153) & Kap. 6.8.6 (S. 172)',
         hint: 'Vier Lagen Mattenstähle übereinander verschieben den Schwerpunkt der oberen Bewehrung nach unten!',
@@ -709,12 +709,12 @@
         title: 'Schrauben, Klemmen & Stützenschuhe',
         prompt: 'Wodurch werden mechanische Verbindungen (Schraubmuffen, Klemmanschlüsse, Stützenschuhe) in Deutschland baurechtlich geregelt?',
         options: [
-          'Durch Allgemeine Bauaufsichtliche Zulassungen (abZ), nicht im Detail durch DIN EN 1992-1-1',
-          'Direkt durch $\\alpha_7$ in EC2 Tab. 8.3DE',
-          'Gar nicht – sie gelten als freie Baustellenkonstruktion',
-          'Ausschließlich durch DIN EN ISO 17660-1 (Schweißen)'
+          'Direkt und abschließend durch den Beiwert $\\alpha_7$ in EC2 Tab. 8.3DE',
+          'Gar nicht – sie gelten auf der Baustelle als freie Konstruktion ohne Nachweis',
+          'Ausschließlich durch die Schweißnorm DIN EN ISO 17660-1 für Betonstahl',
+          'Durch Allgemeine Bauaufsichtliche Zulassungen (abZ), nicht im Detail im EC2'
         ],
-        answerIdx: 0,
+        answerIdx: 3,
         formula: '$\\text{Mechanische Verbindungen} \\Rightarrow \\text{Allgemeine Bauaufsichtliche Zulassung (abZ)}$',
         skriptRef: 'MB II Kap. 6.8.5 (S. 177–178)',
         hint: 'Sie werden bei hohen Bewehrungsgraden, engen Betonierabschnitten und Fertigteilen genutzt.',
@@ -994,12 +994,12 @@
         title: 'Bauabnahme Landungsbrücken-Kai (Rippeneinfluss)',
         prompt: 'Bei der Abnahme wird ein glatter Rundstahl statt eines gerippten B500-Stabes entdeckt. Warum darf die volle Tab.-3.5-Verbundspannung $f_{bd}$ NICHT angesetzt werden?',
         options: [
-          'Tab. 3.5 & Gl. 6.20 gelten nur für Rippenstahl mit ausreichender bezogener Rippenfläche $f_R$ (Scherverbund fehlt bei Glattstahl)',
-          'Glattstahl hat immer $\\eta_1 = 0{,}7$ statt $1{,}0$',
-          'Glattstahl hat $f_{yk} = 1000\\text{ N/mm}^2$ und überlastet den Beton',
-          'Die Betondeckung verdoppelt sich automatisch bei Glattstahl'
+          'Glattstahl erhält unabhängig von der Bauteilhöhe immer $\\eta_1 = 0{,}7$ statt $1{,}0$',
+          'Tab. 3.5 gilt nur für Rippenstahl mit bezogener Rippenfläche $f_R$ (Scherverbund)',
+          'Glattstahl besitzt $f_{yk} = 1000\\text{ N/mm}^2$ und überlastet die Betondruckzone',
+          'Bei glatten Rundstählen verdoppelt sich automatisch die Betondeckung $c_{\\mathrm{nom}}$'
         ],
-        answerIdx: 0,
+        answerIdx: 1,
         formula: '$f_{bd} = 2{,}25 \\cdot \\eta_1 \\cdot \\eta_2 \\cdot f_{ctd}\\text{ gilt nur für Betonrippenstahl }(f_R)$',
         skriptRef: 'MB I Kap. 3.3.2, Gl. 3.38–3.39 (S. 45–46)',
         hint: 'Adhäsion und Reibung ohne Rippen übertragen nur minimale Kräfte.',
@@ -1080,12 +1080,12 @@
         title: 'Bauabnahme Köhlbrandbrücke (Zugkraft-Falle)',
         prompt: 'An einem Einfeldträger mit $V_{Ed} = 320\\text{ kN}$ wird eine steile Druckstrebe und geneigte Bügel ($\\alpha = 60^\\circ$) angesetzt, sodass $V_{Ed} \\cdot \\frac{a_l}{z} = 68\\text{ kN}$ ergibt ($N_{Ed} = 0$). Mit welcher Kraft $F_{sd}$ muss das Endauflager verankert werden?',
         options: [
-          '$160\\text{ kN}$ – die Mindestkraft $F_{sd} \\ge 0{,}5 \\cdot V_{Ed}$ aus Gl. (6.9) wird maßgebend!',
-          '$68\\text{ kN}$ – genau der Wert aus dem Fachwerkmodell genügt',
-          '$320\\text{ kN}$ – immer die volle Auflagerkraft $V_{Ed}$',
-          '$0\\text{ kN}$ – am Gelenk ist keine Zugkraft vorhanden'
+          '$68\\text{ kN}$ – genau der rechnerische Wert aus dem Fachwerkmodell genügt',
+          '$320\\text{ kN}$ – es muss immer die volle Auflagerkraft $V_{Ed}$ verankert werden',
+          '$160\\text{ kN}$ – die Mindestkraft $0{,}5 \\cdot V_{Ed}$ nach Gl. (6.9) wird maßgebend',
+          '$0\\text{ kN}$ – am gelenkigen Endauflager wirkt keine Gurtzugkraft mehr'
         ],
-        answerIdx: 0,
+        answerIdx: 2,
         formula: '$F_{sd} = \\max\\left\\{V_{Ed} \\cdot \\frac{a_l}{z} + N_{Ed};\\; 0{,}5 \\cdot V_{Ed}\\right\\} = \\max\\{68;\\; 160\\} = 160\\text{ kN}$',
         skriptRef: 'MB II Kap. 6.6.1, Gl. 6.9 (S. 164)',
         hint: 'Schau dir die rechte Ungleichung von Gl. (6.9) / EC2 Gl. 9.3DE an!',
@@ -1166,12 +1166,12 @@
         title: 'Bauabnahme Elbtower (Bündel-Falle)',
         prompt: 'Am Elbtower plant ein Kollege ein Zug-Stabbündel aus $n_b = 4 \\times \\varnothing\\,25\\text{ mm}$ im waagerechten Unterzug ($\\varnothing_n = 50\\text{ mm} \\le 55\\text{ mm}$). Besteht das Detail die Bauabnahme?',
         options: [
-          'NEIN – für andere Fälle als lotrechte Druckstäbe bzw. Übergreifungsstöße sind max. $n_b \\le 3$ Stäbe je Bündel zulässig!',
-          'JA – solange $\\varnothing_n \\le 55\\text{ mm}$ und $\\varnothing \\le 28\\text{ mm}$ eingehalten sind',
-          'JA – falls die vier Stäbe mit einem gemeinsamen Haken gebogen werden',
-          'NEIN – in Unterzügen darf $n_b = 1$ nicht überschritten werden'
+          'JA – solange $\\varnothing_n \\le 55\\text{ mm}$ und Einzelstab $\\varnothing \\le 28\\text{ mm}$ eingehalten sind',
+          'JA – sofern alle vier Stäbe gemeinsam mit einem Endhaken gebogen werden',
+          'NEIN – in waagerechten Zugunterzügen darf generell nur $n_b = 1$ liegen',
+          'NEIN – außer bei Druckstützen/Stößen sind höchstens $n_b \\le 3$ Stäbe zulässig'
         ],
-        answerIdx: 0,
+        answerIdx: 3,
         formula: '$n_b \\le 4\\text{ nur für lotrechte Druckstäbe und Übergreifungsstöße; sonst } n_b \\le 3!$',
         skriptRef: 'MB II Kap. 6.9.2 (S. 183)',
         hint: 'Lies die Bedingung für $n_b$ direkt unter Gl. (6.26) auf Skript S. 183 genau!',
@@ -1220,12 +1220,65 @@
     ]
   };
 
-  var DEBRIEFING_PROMPTS = [
-    'Warum wirkt ein gekrümmter Stab auf Zug entlastend ($\\alpha_1 = 0{,}7$), ist aber auf Druck nach EC2 strikt unzulässig?',
-    'Wo im Betonquerschnitt (z. B. beim dicken Unterzug vs. in der dünnen Deckenplatte) verstecken sich mäßige Verbundbereiche – und welche Konsequenz hat das für die Baukosten?',
-    'Wie kann ein Tragwerksplaner allein durch geschickten Stoßversatz und Stababstand ($a \\ge 8\\,\\varnothing$, $c_1 \\ge 4\\,\\varnothing$) die Übergreifungslänge um bis zu $50\\,\\%$ verkürzen?',
-    'Warum reichen bei einem Balken im Auflagerbereich weder $M/z = 0$ noch bloße Geradstäbe ohne $25\\,\\%$-Mindestbewehrung und Versatzmaß $a_l$ aus?'
+  // 6 Perspektiven nach The Debriefing Cube (Katsarov et al., S. 22 & S. 365–368) – Emotionen zuerst!
+  var DEBRIEFING_CUBE = [
+    {
+      id: 'emotions',
+      icon: '❤️',
+      label: '1. Emotionen',
+      prompts: [
+        'Welche Baustellen-Situation oder EC2-Falle hat euch am meisten überrascht, gefreut oder kurz frustriert – und warum?',
+        'Wie hat sich der Moment angefühlt, als ein Schadensbild (z. B. gebogener Druckstab oder Längsriss) ausgelöst wurde?'
+      ]
+    },
+    {
+      id: 'process',
+      icon: '⚙️',
+      label: '2. Ablauf',
+      prompts: [
+        'An welchem Wendepunkt der Partie hat sich euer Bauplan geändert – und welche Rolle spielten Werkzeuge vs. EC2-Wissen?',
+        'Wo im Betonquerschnitt (z. B. dicker Unterzug vs. dünne Platte) habt ihr mäßige Verbundbereiche zuerst übersehen?'
+      ]
+    },
+    {
+      id: 'goal',
+      icon: '🎯',
+      label: '3. Ziel',
+      prompts: [
+        'Wie habt ihr Sicherheit (Norm einhalten) und Wirtschaftlichkeit ($l_{bd}$ bzw. $l_0$ nicht unnötig lang) gegeneinander abgewogen?',
+        'Wie kann ein Tragwerksplaner durch Stoßversatz und Stababstand ($a \\ge 8\\,\\varnothing$, $c_1 \\ge 4\\,\\varnothing$) die Übergreifungslänge um bis zu $50\\,\\%$ verkürzen?'
+      ]
+    },
+    {
+      id: 'group',
+      icon: '🤝',
+      label: '4. Teamdynamik',
+      prompts: [
+        'Wie hat euch das Peer-Audit bzw. die gemeinsame Diskussion im Team geholfen, knifflige Beiwerte ($\\alpha_1$–$\\alpha_7$) schneller zu durchschauen?',
+        'Welche Rollen haben sich in eurer Gruppe ganz natürlich ergeben (Rechner, Nachschlagewerk-Profi, Detail-Prüfer)?'
+      ]
+    },
+    {
+      id: 'communication',
+      icon: '💬',
+      label: '5. Fachsprache',
+      prompts: [
+        'Erklärt einem Kommilitonen in zwei Sätzen: Warum wirkt ein Haken auf Zug entlastend ($\\alpha_1 = 0{,}7$), ist aber auf Druck nach EC2 strikt unzulässig?',
+        'Warum reichen am Endauflager weder $M/z = 0$ noch bloße Geradstäbe ohne $25\\,\\%$-Mindestbewehrung und Versatzmaß $a_l$ aus?'
+      ]
+    },
+    {
+      id: 'takeaway',
+      icon: '📌',
+      label: '6. Klausur-Transfer',
+      prompts: [
+        'Was ist euer wichtigster „What now?“-Merksatz aus dieser Partie für die nächste Stahlbetonbau-II-Übung oder Klausur?',
+        'Welche eine Formel oder Tabelle (Tab. 3.5, 6-9, 6-10 oder 6-11) wollt ihr nach diesem Spiel gezielt noch einmal im Skript nachschlagen?'
+      ]
+    }
   ];
+
+  var DEBRIEFING_PROMPTS = DEBRIEFING_CUBE.map(function (c) { return c.prompts[0]; });
 
   var CONTENT_BANK = {
     DISTRICTS: DISTRICTS,
@@ -1237,6 +1290,7 @@
     CHALLENGES_STAGE2: CHALLENGES_STAGE2,
     TASKS_STAGE3: TASKS_STAGE3,
     EC2_HANDBOOK_DATA: EC2_HANDBOOK_DATA,
+    DEBRIEFING_CUBE: DEBRIEFING_CUBE,
     DEBRIEFING_PROMPTS: DEBRIEFING_PROMPTS
   };
 

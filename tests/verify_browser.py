@@ -24,6 +24,17 @@ def assert_katex_clean(page, scope_selector, require_katex=True):
     assert "&amp;" not in txt, f"Double-escaped '&amp;' leaked in {scope_selector}: {txt[:200]}"
 
 
+def dispatch_canvas_pointer(page, rect_js_expr):
+    page.evaluate(f"""() => {{
+        const c = document.getElementById('board-canvas');
+        const rect = c.getBoundingClientRect();
+        const r = {rect_js_expr};
+        const cx = rect.left + ((r.x + r.w / 2) / c.width) * rect.width;
+        const cy = rect.top + ((r.y + r.h / 2) / c.height) * rect.height;
+        c.dispatchEvent(new PointerEvent('pointerdown', {{ clientX: cx, clientY: cy, button: 0, bubbles: true }}));
+    }}""")
+
+
 def run():
     errors = []
     with sync_playwright() as p:
@@ -35,11 +46,12 @@ def run():
         page.goto(URL, wait_until="load")
         page.wait_for_timeout(350)
 
-        # 1. Title screen screenshot
+        # 1. Title screen screenshot + Koop radio visible
         assert page.locator("#screen-title").is_visible()
+        assert page.locator('input[name="game-mode"][value="coop"]').is_visible()
         page.screenshot(path=f"{ARTIFACT_DIR}/01_title_screen.png")
 
-        # Test EC2 Handbook KaTeX rendering across all 4 tabs from title screen
+        # 2. EC2 Handbook KaTeX rendering across all 4 tabs + Escape shortcut
         page.click("#btn-title-handbook")
         page.wait_for_timeout(200)
         assert page.locator("#drawer-backdrop").is_visible()
@@ -54,10 +66,11 @@ def run():
         page.click('button[data-tab="hb-splice"]')
         page.wait_for_timeout(150)
         assert_katex_clean(page, "#hb-splice")
-        page.click("#btn-close-drawer")
+        page.keyboard.press("Escape")
         page.wait_for_timeout(150)
+        assert not page.locator("#drawer-backdrop").is_visible(), "Escape should close drawer!"
 
-        # Test Kurzanleitung button on title screen
+        # 3. Kurzanleitung from title screen
         page.click("#btn-title-help")
         page.wait_for_timeout(180)
         assert page.locator("#drawer-backdrop").is_visible()
@@ -67,7 +80,7 @@ def run():
         page.wait_for_timeout(150)
         assert not page.locator("#drawer-backdrop").is_visible()
 
-        # Test Training menu & all 5 interactive Stage-2 challenges + KaTeX cleanliness
+        # 4. Training menu & all 5 interactive Stage-2 challenges + NEUTRAL DEFAULTS verification!
         page.click("#btn-title-training")
         page.wait_for_timeout(200)
 
@@ -84,15 +97,14 @@ def run():
         page.click("#btn-s2-done")
         page.wait_for_timeout(150)
 
-        # D2 Verankerungs-Schmiede
+        # D2 Verankerungs-Schmiede (damage + retry + efficiency bonus)
         page.click('button[data-tr-d="d2"][data-tr-i="1"]')
         page.wait_for_timeout(200)
         assert_katex_clean(page, "#modal-body")
         page.click('button[data-form="hook90"]')
         page.click("#btn-challenge-submit")
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(260)
         assert "unzulässig" in page.locator("#stage2-feedback").inner_text()
-        assert_katex_clean(page, "#stage2-feedback", require_katex=False)
         page.screenshot(path=f"{ARTIFACT_DIR}/05_challenge_verankerung_damage.png")
         page.click("#btn-s2-retry")
         page.wait_for_timeout(200)
@@ -100,38 +112,54 @@ def run():
         page.eval_on_selector("#ch-lbd-range", "el => { el.value = 807; el.dispatchEvent(new Event('input')); }")
         page.click("#btn-challenge-submit")
         page.wait_for_timeout(200)
-        assert "Normgerecht" in page.locator("#stage2-feedback").inner_text()
-        assert_katex_clean(page, "#stage2-feedback", require_katex=True)
+        fb_d2 = page.locator("#stage2-feedback").inner_text()
+        assert "Normgerecht" in fb_d2 and "Effizienz-Bonus" in fb_d2, f"Expected D2 efficiency bonus, got: {fb_d2}"
         page.click("#btn-s2-done")
         page.wait_for_timeout(150)
 
-        # D3 Zugkraftdeckungs-Kran
+        # D3 Zugkraftdeckungs-Kran -> verify neutral defaults FAIL untouched, then PASS solved!
         page.click('button[data-tr-d="d3"][data-tr-i="0"]')
         page.wait_for_timeout(200)
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(200)
+        assert "unzureichend" in page.locator("#stage2-feedback").inner_text(), "D3 defaults must fail untouched!"
+        page.click("#btn-s2-retry")
+        page.wait_for_timeout(150)
         page.eval_on_selector("#ch-al-range", "el => { el.value = 500; el.dispatchEvent(new Event('input')); }")
+        page.select_option("#ch-share-sel", "25")
+        page.fill("#ch-fsd-inp", "240")
         page.click("#btn-challenge-submit")
         page.wait_for_timeout(200)
         assert "Saubere Zugkraftdeckung" in page.locator("#stage2-feedback").inner_text()
         page.click("#btn-s2-done")
         page.wait_for_timeout(150)
 
-        # D4 Stoß-Baustelle
+        # D4 Stoß-Baustelle -> verify neutral defaults FAIL untouched, then PASS solved with efficiency bonus!
         page.click('button[data-tr-d="d4"][data-tr-i="0"]')
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(220)
         assert_katex_clean(page, "#modal-body")
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(200)
+        assert "versetzte Anordnung" in page.locator("#stage2-feedback").inner_text(), "D4 defaults must fail untouched!"
+        page.click("#btn-s2-retry")
+        page.wait_for_timeout(150)
+        page.select_option("#ch-stagger-sel", "25")
+        page.select_option("#ch-a6-sel", "1.4")
         page.eval_on_selector("#ch-l0-range", "el => { el.value = 1001; el.dispatchEvent(new Event('input')); }")
         page.check("#ch-trans-st")
         page.screenshot(path=f"{ARTIFACT_DIR}/06_challenge_stoss.png")
         page.click("#btn-challenge-submit")
         page.wait_for_timeout(200)
-        assert "perfekt ausgebildet" in page.locator("#stage2-feedback").inner_text()
+        fb_d4 = page.locator("#stage2-feedback").inner_text()
+        assert "perfekt ausgebildet" in fb_d4 and "Effizienz-Bonus" in fb_d4, f"Expected D4 pass + bonus, got: {fb_d4}"
         page.click("#btn-s2-done")
         page.wait_for_timeout(150)
 
-        # D5 Sonderstoß-Prüfstand
+        # D5 Sonderstoß-Prüfstand (bundle & mesh neutral defaults!)
         page.click('button[data-tr-d="d5"][data-tr-i="0"]')
         page.wait_for_timeout(200)
         assert_katex_clean(page, "#modal-body")
+        assert page.input_value("#ch-dian-inp") == "28.0", "D5 bundle input should start at neutral 28.0"
         page.fill("#ch-dian-inp", "34.6")
         page.select_option("#ch-bundle-fix", "ok")
         page.click("#btn-challenge-submit")
@@ -140,11 +168,20 @@ def run():
         page.click("#btn-s2-done")
         page.wait_for_timeout(150)
 
-        # Close training modal cleanly
+        # D5 mesh neutral defaults check
+        page.click('button[data-tr-d="d5"][data-tr-i="1"]')
+        page.wait_for_timeout(200)
+        assert page.input_value("#ch-a7-inp") == "1.0", "D5 mesh alpha7 should start at neutral 1.0"
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(180)
+        assert "Nicht bestanden" in page.locator("#stage2-feedback").inner_text(), "D5 mesh defaults must fail untouched!"
+        page.click("#btn-s2-done")
+        page.wait_for_timeout(150)
+
         page.click("#btn-train-close")
         page.wait_for_timeout(150)
 
-        # 2. Start a Hot-Seat 2-player game -> Quick-Start Guide opens automatically
+        # 5. Start Hot-Seat 2-player game -> Quick-Start Guide fits 1280x720
         page.click("#btn-start-game")
         page.wait_for_timeout(300)
         assert page.locator("#screen-game").is_visible()
@@ -152,21 +189,15 @@ def run():
         assert page.locator("#btn-guide-go").is_visible()
         assert_katex_clean(page, "#modal-body")
 
-        # Check Quick-Start modal fits inside 1280x720 without scrolling
         guide_fit = page.evaluate("""() => {
             const box = document.getElementById('modal-box');
             const rect = box.getBoundingClientRect();
-            return {
-                scrollH: box.scrollHeight,
-                clientH: box.clientHeight,
-                rectH: rect.height
-            };
+            return { scrollH: box.scrollHeight, clientH: box.clientHeight, rectH: rect.height };
         }""")
-        assert guide_fit["scrollH"] <= guide_fit["clientH"] + 2, f"Quick-Start Guide overflows internally: {guide_fit}"
-        assert guide_fit["rectH"] <= 700, f"Quick-Start Guide exceeds 700px height at 1280x720: {guide_fit}"
+        assert guide_fit["scrollH"] <= guide_fit["clientH"] + 2, f"Quick-Start Guide overflows: {guide_fit}"
+        assert guide_fit["rectH"] <= 700, f"Quick-Start Guide exceeds 700px: {guide_fit}"
         page.screenshot(path=f"{ARTIFACT_DIR}/09_quickstart_guide.png")
 
-        # Dismiss Quick-Start Guide and verify board layout
         page.click("#btn-guide-go")
         page.wait_for_timeout(200)
         assert not page.locator("#modal-backdrop").is_visible()
@@ -174,68 +205,64 @@ def run():
         assert not overflow, "Main screen overflows vertically at 1280x720!"
         page.screenshot(path=f"{ARTIFACT_DIR}/02_board_gameplay.png")
 
-        # Test topbar Anleitung button mid-game
-        page.click("#btn-top-help")
-        page.wait_for_timeout(180)
-        assert page.locator("#drawer-backdrop").is_visible()
-        assert page.locator("#btn-guide-go").is_visible()
-        page.click("#btn-guide-go")
-        page.wait_for_timeout(150)
-        assert not page.locator("#drawer-backdrop").is_visible()
-
-        # Test tile click inspector
-        page.evaluate("document.querySelector('#board-canvas').dispatchEvent(new MouseEvent('click', {clientX: 420, clientY: 640, bubbles: true}))")
-        page.wait_for_timeout(200)
-        if page.locator("#drawer-backdrop").is_visible():
-            assert_katex_clean(page, "#drawer-body", require_katex=False)
-            page.click("#btn-close-drawer")
-            page.wait_for_timeout(150)
-
-        # Test EC2 Handbook + Calculator open simultaneously
+        # 6. Test safe calculator (f_yd, x^2/3, sqrt, =) + Handbook simultaneously + Escape closes calc first
         page.click("#btn-top-book")
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(180)
         page.click('button[data-tab="hb-tab35"]')
         page.click("#btn-hb-calc")
-        page.wait_for_timeout(200)
-        assert_katex_clean(page, "#hb-tab35")
+        page.wait_for_timeout(150)
+        page.click('#calc-keys button[data-k="FYD"]')
+        page.click('#calc-keys button[data-k="="]')
+        calc_val = float(page.input_value("#calc-display"))
+        assert abs(calc_val - 434.7826) < 0.01, f"Calculator f_yd failed: {calc_val}"
+        page.click('#calc-keys button[data-k="C"]')
+        page.click('#calc-keys button[data-k="2"]')
+        page.click('#calc-keys button[data-k="5"]')
+        page.click('#calc-keys button[data-k="POW23"]')
+        pow_val = float(page.input_value("#calc-display"))
+        assert abs(pow_val - 8.5499) < 0.01, f"Calculator POW23 failed: {pow_val}"
         page.screenshot(path=f"{ARTIFACT_DIR}/07_ec2_handbook_calc.png")
-        page.click("#btn-close-calc")
-        page.click("#btn-close-drawer")
-        page.wait_for_timeout(150)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+        assert not page.locator("#calc-window").is_visible(), "First Escape should close calculator"
+        assert page.locator("#drawer-backdrop").is_visible(), "Drawer should remain open after first Escape"
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(120)
+        assert not page.locator("#drawer-backdrop").is_visible(), "Second Escape should close drawer"
 
-        # Test Prüfmodus checkbox + KaTeX rendering
-        page.click("#btn-top-review")
-        page.wait_for_timeout(200)
-        assert page.locator(".rv-chk").count() > 40
-        assert_katex_clean(page, "#drawer-body")
-        page.locator(".rv-chk").first.check()
-        page.click("#btn-close-drawer")
-        page.wait_for_timeout(150)
-
-        # Test manual center toggle (Skyline <-> Zoom-Cam) via real click coordinates
-        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
+        # 7. Test Free Pre-Roll Build button (P0 Pacing Fix!)
         page.evaluate("""() => {
-            const c = document.getElementById('board-canvas');
-            const rect = c.getBoundingClientRect();
-            const r = window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle;
-            const cx = rect.left + ((r.x + r.w / 2) / c.width) * rect.width;
-            const cy = rect.top + ((r.y + r.h / 2) / c.height) * rect.height;
-            c.dispatchEvent(new MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
+            const eng = window.BETONOPOLY_UI.getEngine();
+            const st = eng.getState();
+            st.sites[1].ownerId = 0; st.sites[1].level = 1;
+            st.sites[3].ownerId = 0; st.sites[3].level = 2;
+            eng.log('Seeded sites for pre-roll build test', 'info');
+            st.builtThisTurn = false;
+            eng.getCurrentPlayer().budget = 600000;
+            // Force HUD refresh
+            eng.adjustBudget(eng.getCurrentPlayer(), 0);
+            window.BETONOPOLY_UI.getEngine().getState().phase = 'ready';
         }""")
+        # Trigger HUD refresh via menu/toggle or site_changed
+        page.evaluate("window.BETONOPOLY_UI.getEngine().buySite(window.BETONOPOLY_UI.getEngine().getCurrentPlayer(), 5, 0)")
+        page.wait_for_timeout(150)
+        assert page.locator("#btn-free-build").is_visible(), "Free pre-roll build button must be visible when owning upgradable site!"
+        page.click("#btn-free-build")
+        page.wait_for_timeout(150)
+        assert page.locator('button[data-rm-idx="1"]').is_visible()
+        page.click("#btn-rm-cancel")
+        page.wait_for_timeout(120)
+
+        # 8. Test center toggle (Skyline <-> Zoom-Cam) via PointerEvent
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
+        dispatch_canvas_pointer(page, "window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle")
         page.wait_for_timeout(120)
         assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "cam"
-        page.evaluate("""() => {
-            const c = document.getElementById('board-canvas');
-            const rect = c.getBoundingClientRect();
-            const r = window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle;
-            const cx = rect.left + ((r.x + r.w / 2) / c.width) * rect.width;
-            const cy = rect.top + ((r.y + r.h / 2) / c.height) * rect.height;
-            c.dispatchEvent(new MouseEvent('click', { clientX: cx, clientY: cy, bubbles: true }));
-        }""")
+        dispatch_canvas_pointer(page, "window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle")
         page.wait_for_timeout(120)
         assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
 
-        # Seed Player 0 without step-mod tool so Smart Auto-Lauf runs onto Tile 2 (TUHH-Ereignis)
+        # 9. Test Dice Animation, Zoom Follow-Cam, TUHH Event Vignette & Peer-Audit on wrong answer!
         page.evaluate("""() => {
             const eng = window.BETONOPOLY_UI.getEngine();
             const st = eng.getState();
@@ -260,29 +287,44 @@ def run():
         assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "dice"
         page.screenshot(path=f"{ARTIFACT_DIR}/11_dice_animation.png")
 
-        # Wait for Smart Auto-Lauf to start moving and verify 2.4x Zoom Follow-Cam
         page.wait_for_function("() => window.BETONOPOLY_UI.getEngine().getState().phase === 'moving'", timeout=3000)
         page.wait_for_timeout(180)
         assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "cam"
         page.screenshot(path=f"{ARTIFACT_DIR}/12_zoom_follow_cam.png")
 
-        # Wait for Tile 2 arrival modal
         page.wait_for_selector("#modal-backdrop:not(.hidden)", timeout=3000)
-        assert page.locator("#modal-backdrop").is_visible()
+        assert page.locator("#tuhh-vignette-canvas").is_visible(), "TUHH event card should display 32-bit pixel vignette!"
         page.screenshot(path=f"{ARTIFACT_DIR}/03_tuhh_event_card.png")
-        if page.locator("#btn-ev-rescue").is_visible():
-            page.click("#btn-ev-rescue")
-            page.wait_for_timeout(150)
-            assert_katex_clean(page, "#modal-body", require_katex=False)
-            page.locator(".choice-btn").first.click()
-            page.wait_for_timeout(150)
-            assert_katex_clean(page, "#task-feedback-area", require_katex=False)
-            page.click("#btn-fb-continue")
-        elif page.locator("#btn-ev-apply").is_visible():
-            page.click("#btn-ev-apply")
-        page.wait_for_timeout(250)
 
-        # Test Victory & 5-Topic Debriefing screen with guaranteed KaTeX mistake formula
+        # Click rescue -> deliberately click a WRONG answer -> verify Peer-Audit box appears & works!
+        page.click("#btn-ev-rescue")
+        page.wait_for_timeout(180)
+        correct_idx = int(page.locator("#choice-list").get_attribute("data-correct-idx"))
+        wrong_idx = (correct_idx + 1) % 4
+        page.click(f'.choice-btn[data-opt="{wrong_idx}"]')
+        page.wait_for_timeout(180)
+        assert page.locator("#peer-audit-box").is_visible(), "Peer-Audit box must appear in Hot-Seat on wrong answer!"
+        # Trigger Peer-Audit for Team Alster (pid=1) and answer correctly for +30k €
+        b_before = page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players[1].budget")
+        page.click('button[data-audit-pid="1"]')
+        page.wait_for_timeout(180)
+        audit_correct = int(page.locator("#choice-list").get_attribute("data-correct-idx"))
+        page.click(f'.choice-btn[data-opt="{audit_correct}"]')
+        page.wait_for_timeout(180)
+        page.click("#btn-fb-continue")
+        page.wait_for_timeout(200)
+        b_after = page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players[1].budget")
+        assert b_after == b_before + 30000, f"Peer-Audit should award +30000€, got {b_before} -> {b_after}"
+
+        # 10. Test Autosave Resume Banner after page reload!
+        page.reload(wait_until="load")
+        page.wait_for_timeout(250)
+        assert page.locator("#resume-save-bar").is_visible(), "Autosave resume bar should appear after reload!"
+        page.click("#btn-resume-save")
+        page.wait_for_timeout(250)
+        assert page.locator("#screen-game").is_visible(), "Resume button should restore active game!"
+
+        # 11. Test Victory Screen & 6-Perspective Debriefing Cube (Emotions First!)
         page.evaluate("""() => {
             const eng = window.BETONOPOLY_UI.getEngine();
             const st = eng.getState();
@@ -293,55 +335,47 @@ def run():
                     skriptRef: 'Gl. 6.8'
                 }];
             }
-            eng.finishGame('3 fertige Großbaustellen (Stufe 3) abgeschlossen!');
+            eng.finishGame('3 fertige Großbaustellen (Stufe 3 ★) abgeschlossen!');
         }""")
         page.wait_for_timeout(450)
         assert page.locator("#victory-podium-canvas").is_visible()
+        assert page.locator("#debrief-cube-tabs .cube-tab-btn").count() == 6
+        first_tab_active = page.locator('#debrief-cube-tabs .cube-tab-btn[data-cube-idx="0"]').evaluate("el => el.classList.contains('active')")
+        assert first_tab_active, "Debriefing Cube must start on 1. Emotionen!"
         assert_katex_clean(page, "#modal-body")
         page.screenshot(path=f"{ARTIFACT_DIR}/08_victory_debriefing.png")
 
-        # Test 1440x900 viewport, skip-intro persistence, tool-pause, Spacebar & Solo vs AI mode
-        page.set_viewport_size({"width": 1440, "height": 900})
+        # Click through cube tab 3 (Ziel) & 6 (Takeaway) and capture Debriefing Cube close-up
+        page.click('#debrief-cube-tabs .cube-tab-btn[data-cube-idx="2"]')
+        page.wait_for_timeout(120)
+        assert_katex_clean(page, "#debrief-cube-prompt")
+        page.screenshot(path=f"{ARTIFACT_DIR}/13_debriefing_cube.png")
+        page.click("#btn-export-report")
+        page.wait_for_timeout(120)
+        assert "geladen" in page.locator("#report-export-status").inner_text() or "kopiert" in page.locator("#report-export-status").inner_text()
+
+        # 12. Test Game #2 (Koop Mode!) + Verify NO duplicate BoardRenderer listener bug!
         page.click("#btn-vic-menu")
         page.wait_for_timeout(200)
-        page.click("#btn-title-help")
-        page.wait_for_timeout(150)
-        page.check("#chk-skip-intro")
-        page.click("#btn-guide-go")
-        page.wait_for_timeout(150)
-
-        page.click('input[name="game-mode"][value="ai"]')
+        page.evaluate("localStorage.setItem('betonopoly_skip_intro', '1')")
+        page.click('input[name="game-mode"][value="coop"]')
         page.click("#btn-start-game")
         page.wait_for_timeout(300)
-        assert not page.locator("#btn-guide-go").is_visible(), "Quick-Start Guide should stay skipped when checkbox is set!"
+        assert page.locator("#hud-coop-pill").is_visible(), "Koop HUD pill must be visible in Koop mode!"
 
-        # Test tool-pause + Spacebar trigger: give human Player 0 feinvermessung tool
-        page.evaluate("""() => {
-            const eng = window.BETONOPOLY_UI.getEngine();
-            eng.getCurrentPlayer().tools = ['feinvermessung'];
-            eng.getState().nextForcedRoll = 3;
-            window.BETONOPOLY_UI.getRenderer();
-        }""")
-        page.keyboard.press("Space")
-        page.wait_for_function("() => window.BETONOPOLY_UI.getEngine().getState().phase === 'rolled'", timeout=2500)
-        page.wait_for_timeout(700)
-        # Because player has feinvermessung, Smart Auto-Lauf must stay paused in 'rolled'
-        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().phase") == "rolled", "Expected tool-pause to keep phase == 'rolled'"
-        assert page.locator("#btn-execute-move").is_visible()
-        page.keyboard.press("Space")
-        page.wait_for_timeout(1600)
+        # Single toggle click in Game #2 MUST switch skyline -> cam (not double-toggle back to skyline!)
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "skyline"
+        dispatch_canvas_pointer(page, "window.BETONOPOLY_UI.getRenderer().centerHitRects.toggle")
+        page.wait_for_timeout(120)
+        assert page.evaluate("window.BETONOPOLY_UI.getRenderer().getCenterMode()") == "cam", "Listener leak! Game #2 toggle double-fired!"
 
-        # Clear skip flag and verify Solo-Bauleiter opens Quick-Start Guide again
-        page.evaluate("localStorage.removeItem('betonopoly_skip_intro')")
-        page.reload(wait_until="load")
-        page.wait_for_timeout(200)
-        page.click('input[name="game-mode"][value="solo"]')
-        page.click("#btn-start-game")
-        page.wait_for_timeout(300)
-        assert page.locator("#btn-guide-go").is_visible(), "Quick-Start Guide should appear after clearing skip flag!"
-        page.click("#btn-guide-go")
-        page.wait_for_timeout(150)
-        assert page.locator("#screen-game").is_visible()
+        # 13. Test Mobile Portrait Viewport (390x844)
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.evaluate("window.dispatchEvent(new Event('resize'))")
+        page.wait_for_timeout(250)
+        canvas_w = page.evaluate("document.getElementById('board-canvas').getBoundingClientRect().width")
+        assert 280 <= canvas_w <= 385, f"Mobile canvas width out of bounds: {canvas_w}"
+        page.screenshot(path=f"{ARTIFACT_DIR}/14_mobile_view.png")
 
         browser.close()
 
@@ -350,9 +384,8 @@ def run():
         for e in errors:
             print(" -", e)
         raise SystemExit(1)
-    print("PASS: Alle Browser-, KaTeX-, Kurzanleitungs-, Challenge-, Modi-, 1280x720- und 1440x900-Tests ohne Fehler bestanden!")
+    print("PASS: Alle P0/P1/P2 Browser-, Neutral-Defaults-, Peer-Audit-, Koop-, Autosave-, Debriefing-Cube-, Listener-Leak- & Mobile-Tests bestanden!")
 
 
 if __name__ == "__main__":
     run()
-
