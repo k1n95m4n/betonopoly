@@ -324,6 +324,61 @@ def run():
         page.wait_for_timeout(250)
         assert page.locator("#screen-game").is_visible(), "Resume button should restore active game!"
 
+        # 10b. Regression test: TUHH-Bibliothek EC2 release modal MUST close cleanly on Weiter (pass & fail)!
+        page.evaluate("""() => {
+            const eng = window.BETONOPOLY_UI.getEngine();
+            const st = eng.getState();
+            st.currentPlayerIdx = 0;
+            st.players[0].pos = 6;
+            st.players[0].detained = true;
+            localStorage.setItem('betonopoly_autosave_v1', JSON.stringify(eng.serializeState()));
+        }""")
+        page.reload(wait_until="load")
+        page.wait_for_timeout(200)
+        page.click("#btn-resume-save")
+        page.wait_for_timeout(220)
+        assert page.locator("#btn-det-ec2").is_visible(), "Detention modal should open for detained player!"
+        page.click("#btn-det-ec2")
+        page.wait_for_timeout(180)
+        det_correct = int(page.locator("#choice-list").get_attribute("data-correct-idx"))
+        page.click(f'.choice-btn[data-opt="{det_correct}"]')
+        page.wait_for_timeout(180)
+        page.click("#btn-fb-continue")
+        page.wait_for_timeout(200)
+        assert not page.locator("#modal-backdrop").is_visible(), "Modal MUST close after passing Bib EC2 release!"
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getCurrentPlayer().detained") is False
+        assert page.locator("#btn-roll-dice").is_visible(), "Player must be able to roll immediately after Bib release!"
+
+        # Also verify failing Bib EC2 release closes modal cleanly and advances turn!
+        page.evaluate("""() => {
+            const eng = window.BETONOPOLY_UI.getEngine();
+            const st = eng.getState();
+            st.currentPlayerIdx = 0;
+            st.players[0].pos = 6;
+            st.players[0].detained = true;
+            localStorage.setItem('betonopoly_autosave_v1', JSON.stringify(eng.serializeState()));
+        }""")
+        page.reload(wait_until="load")
+        page.wait_for_timeout(200)
+        page.click("#btn-resume-save")
+        page.wait_for_timeout(220)
+        page.click("#btn-det-ec2")
+        page.wait_for_timeout(180)
+        det_correct2 = int(page.locator("#choice-list").get_attribute("data-correct-idx"))
+        det_wrong2 = (det_correct2 + 1) % 4
+        page.click(f'.choice-btn[data-opt="{det_wrong2}"]')
+        page.wait_for_timeout(180)
+        page.click("#btn-fb-continue")
+        page.wait_for_timeout(200)
+        assert not page.locator("#modal-backdrop").is_visible(), "Modal MUST close after failing Bib EC2 release!"
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().currentPlayerIdx") == 1, "Turn should advance after failing Bib release!"
+        # Restore player 0 as active & clean state for Step 11
+        page.evaluate("""() => {
+            const st = window.BETONOPOLY_UI.getEngine().getState();
+            st.players[0].detained = false;
+            st.currentPlayerIdx = 0;
+        }""")
+
         # 11. Test Board-Center Victory Ceremony (Fireworks, Podium, Helmet & Vest Handover) -> Summary Modal & Replay!
         page.evaluate("""() => {
             const eng = window.BETONOPOLY_UI.getEngine();

@@ -9651,9 +9651,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     $('btn-det-ec2').addEventListener('click', function () {
       var ev = engine.pickRescueOrEc2Event(player);
       presentChoiceTask(ev, player, null, 'Befreiung Prüfungsamt', function (ok) {
+        closeModal();
         if (ok) {
           player.detained = false;
           engine.log(player.name + ' besteht EC2-Freigabe an der TUHH-Bib!', 'ok');
+          saveAutosave();
           renderHUD();
         } else {
           engine.log(player.name + ' scheitert an der Freigabe und bleibt 1 Runde in der Bib.', 'warn');
