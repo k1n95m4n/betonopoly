@@ -4683,7 +4683,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       role: 'Massivbau-Professor',
       badge: 'Prof.',
       accent: '#818CF8',
-      bio: 'Dunkle Haare mit grauen Strähnen, Brille, lockeres Sakko & Spannungs-Dehnungs-Diagramm von Beton in der Hand.',
+      bio: 'Dunkle Haare, Brille, lockeres Sakko & Spannungs-Dehnungs-Diagramm von Beton in der Hand.',
       motto: '„Schauen wir erst auf die $\\sigma$-$\\varepsilon$-Linie von Beton, bevor wir raten!“'
     }
   ];
@@ -5366,7 +5366,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
     } else if (charId === 'lukas') {
-      // 8. PROFESSOR-LUKAS: Dunkle Haare mit grauen Strähnen, Brille, lockeres Sakko & Beton-Spannungs-Dehnungs-Diagramm!
+      // 8. PROFESSOR-LUKAS: Dunkle Haare, Brille, lockeres Sakko & Beton-Spannungs-Dehnungs-Diagramm!
       drawHumanLegs(pc, pose, bob, ['#475569', '#334155', '#1E293B'], ['#78350F', '#451A03', '#1C0A00']);
       // Lockeres dunkelblau-anthrazit Sakko über hellem Hemd (offener Kragen, kein steifer Schlips)
       pc.gradRect(9, 19 + bob, 14, 13, ['#475E88', '#33486E', '#233454', '#18243C'], 'h');
@@ -5383,18 +5383,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       drawHumanArms(pc, pose, bob, ['#475E88', '#33486E', '#1E2D4A'], '#F1C27D');
       // Gesicht
       drawHumanFace(pc, 9 + bob, { skinHi: '#FCE0C2', skin: '#F1C27D', skinShade: '#C88D55', cheer: isCheer });
-      // Dunkle Haare mit ein paar grauen Strähnen!
-      pc.oval(16, 9 + bob, 6.2, 3.6, '#1E2430');
-      pc.rect(10, 8 + bob, 12, 4, '#242B3A');
-      pc.rect(10, 10 + bob, 2, 4, '#1E2430');
-      pc.rect(20, 10 + bob, 2, 4, '#1E2430');
-      // Markante graue Strähnen an den Schläfen & im Deckhaar!
-      pc.rect(10, 11 + bob, 2, 2, '#94A3B8');
-      pc.px(11, 10 + bob, '#CBD5E1');
-      pc.rect(20, 11 + bob, 2, 2, '#94A3B8');
-      pc.px(20, 10 + bob, '#CBD5E1');
-      pc.line(13, 7 + bob, 16, 8 + bob, '#CBD5E1', 1);
-      pc.line(17, 7 + bob, 19, 9 + bob, '#94A3B8', 1);
+      // Dunkle Haare (64-Bit-Shading ohne graue Strähnen)
+      pc.oval(16, 9 + bob, 6.2, 3.6, '#1B202C');
+      pc.rect(10, 8 + bob, 12, 4, '#232A38');
+      pc.rect(10, 10 + bob, 2, 4, '#1B202C');
+      pc.rect(20, 10 + bob, 2, 4, '#1B202C');
+      pc.line(13, 7 + bob, 17, 7 + bob, '#313B4F', 1);
+      pc.px(12, 8 + bob, '#2B3447');
       // Brille (dunkler Rahmen, helle Gläser)
       pc.rect(12, 12 + bob, 4, 3, '#0F172A');
       pc.rect(13, 13 + bob, 2, 1, '#BAE6FD');
