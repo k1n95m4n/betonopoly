@@ -11,21 +11,28 @@
 
     // SUBTYPE 1: Stabbündel
     if (scenario.subtype === 'bundle') {
-      var bRes = EC2.calcBundleDia(scenario.dia, scenario.nb, false);
-      // NEUTRALER Startwert (28.0 statt 34.6!)
-      var bState = { diaN: 28.0, fixChoice: '' };
+      var isVertComp = !!scenario.isVerticalCompressionOrSplice;
+      var bRes = EC2.calcBundleDia(scenario.dia, scenario.nb, isVertComp);
+      var neutralDiaN = scenario.neutralDiaN !== undefined ? scenario.neutralDiaN : 28.0;
+      var bState = { diaN: neutralDiaN, fixChoice: '' };
+      var expectedFix = scenario.expectedFix || 'ok';
+      var fixOptions = scenario.fixOptions || [
+        { value: 'hook', label: 'Gemeinsamer 15 Ø-Haken + cₙₒₘ = 28 mm lassen' },
+        { value: 'ok', label: 'Gerade Einzelstab-Verankerung + Betondeckung cₙₒₘ > 35 mm' },
+        { value: 'weld', label: 'Bündelenden komplett verschweißen' }
+      ];
 
       controls.innerHTML =
         '<div class="ctrl-group row-split">' +
           '<div><label>1. Vergleichsdurchmesser ' + rt('$\\varnothing_n = \\varnothing \\cdot \\sqrt{n_b}$') + ' [mm]:</label>' +
-            '<input type="number" id="ch-dian-inp" step="0.1" value="28.0" />' +
+            '<input type="number" id="ch-dian-inp" step="0.1" value="' + neutralDiaN.toFixed(1) + '" />' +
           '</div>' +
           '<div><label>2. Normgerechte Korrektur wählen:</label>' +
             '<select id="ch-bundle-fix">' +
               '<option value="">-- Bitte wählen --</option>' +
-              '<option value="hook">Gemeinsamer 15 Ø-Haken + cₙₒₘ = 28 mm lassen</option>' +
-              '<option value="ok">Gerade Einzelstab-Verankerung + Betondeckung cₙₒₘ &gt; 35 mm</option>' +
-              '<option value="weld">Bündelenden komplett verschweißen</option>' +
+              fixOptions.map(function (o) {
+                return '<option value="' + o.value + '">' + o.label + '</option>';
+              }).join('') +
             '</select>' +
           '</div>' +
         '</div>';
@@ -44,15 +51,27 @@
           api.drawBackdrop(ctx, w, h, 398);
           api.drawConcreteBlock(ctx, 36, 30, 344, 188);
 
-          // Kreisförmiges 3er-Stabbündel + gestrichelter Vergleichskreis Ø_n
+          // 2er-, 3er- oder 4er-Stabbündel + gestrichelter Vergleichskreis Ø_n
           var cx = 132;
           var cy = 132;
-          var r = 15;
-          var bars = [
-            [cx - r, cy + r * 0.62],
-            [cx + r, cy + r * 0.62],
-            [cx, cy - r * 1.1]
-          ];
+          var r = scenario.nb >= 4 ? 13 : 15;
+          var bars;
+          if (scenario.nb >= 4) {
+            bars = [
+              [cx - r, cy - r],
+              [cx + r, cy - r],
+              [cx - r, cy + r],
+              [cx + r, cy + r]
+            ];
+          } else if (scenario.nb === 2) {
+            bars = [[cx - r, cy], [cx + r, cy]];
+          } else {
+            bars = [
+              [cx - r, cy + r * 0.62],
+              [cx + r, cy + r * 0.62],
+              [cx, cy - r * 1.1]
+            ];
+          }
           for (var i = 0; i < bars.length; i++) {
             var bx = bars[i][0];
             var by = bars[i][1];
@@ -77,7 +96,7 @@
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
-          ctx.arc(cx, cy + 2, eqR + 5, 0, Math.PI * 2);
+          ctx.arc(cx, cy + (scenario.nb >= 4 ? 0 : 2), eqR + 5, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
@@ -86,24 +105,32 @@
             color: '#38BDF8', labelDy: -7
           });
 
-          // Rechts im Querschnitt: Plan-Fehler Haken vs. korrigierte Gerade
-          if (bState.fixChoice === 'ok') {
+          // Rechts im Querschnitt: Plan-Fehler vs. korrigierte Gerade
+          if (bState.fixChoice === expectedFix) {
             api.drawRibbedBar(ctx, 220, 140, 356, 140, { color: '#34D399', highlight: '#A7F3D0', thickness: 7 });
             api.drawRibbedBar(ctx, 220, 152, 332, 152, { color: '#34D399', highlight: '#A7F3D0', thickness: 7 });
-          } else {
+          } else if (scenario.proposedBent) {
             api.drawRibbedBar(ctx, 220, 145, 338, 145, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
             api.drawRibbedBar(ctx, 338, 145, 338, 92, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
+          } else {
+            api.drawRibbedBar(ctx, 220, 134, 344, 134, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
+            api.drawRibbedBar(ctx, 220, 146, 344, 146, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
+            api.drawRibbedBar(ctx, 220, 158, 344, 158, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
           }
 
           ctx.textAlign = 'left';
-          ctx.fillStyle = bState.fixChoice === 'ok' ? '#34D399' : '#EF4444';
+          ctx.fillStyle = bState.fixChoice === expectedFix ? '#34D399' : '#EF4444';
           var fBold = 'bold 11px Consolas, monospace';
-          drawMath(ctx, bState.fixChoice === 'ok' ? 'KORRIGIERT: Gerade Einzelstäbe, c_nom > 35 mm' : 'PLAN-FEHLER: c_nom = 28 mm & Winkelhaken!', 52, 52, fBold);
+          var minCov = Math.ceil(bRes.diaN) + 1;
+          var maxNbAllowed = isVertComp ? 4 : 3;
+          var goodTxt = 'KORRIGIERT: max. ' + maxNbAllowed + ' Stäbe, gerade, c_nom > ' + Math.round(bRes.diaN) + ' mm';
+          var badTxt = 'PLAN-FEHLER: ' + scenario.nb + '×Ø' + scenario.dia + ', c_nom=' + scenario.proposedCoverMm + ' mm' + (scenario.proposedBent ? ' & Haken!' : '!');
+          drawMath(ctx, bState.fixChoice === expectedFix ? goodTxt : badTxt, 48, 52, fBold);
 
           if (damageMode) {
             api.drawCrackEffect(ctx, [[316, 86], [334, 118], [352, 154], [364, 188]], tick);
             ctx.fillStyle = '#EF4444';
-            ctx.fillText('BETONDECKUNG ABGESPRENGT!', 195, 206);
+            ctx.fillText('NORMVERSTOSS IM BÜNDEL!', 195, 206);
           }
 
           ctx.fillStyle = '#CBD5E1';
@@ -114,26 +141,36 @@
           drawMath(ctx, 'Eingabe: Ø_n = ' + api.round1(bState.diaN) + ' mm', 398, 112, infoFont);
           if (api.opts.spickzettelActive) {
             ctx.fillStyle = '#34D399';
-            drawMath(ctx, 'Ziel: Ø_n = ' + api.round1(bRes.diaN) + ' mm', 398, 142, infoFont);
+            drawMath(ctx, 'Ziel: Ø_n = ' + api.round1(bRes.diaN) + ' mm, c>' + (minCov - 1), 398, 142, infoFont);
           }
         },
         evaluate: function () {
           var diaOk = Math.abs(bState.diaN - bRes.diaN) <= 1.0;
-          var fixOk = bState.fixChoice === 'ok';
+          var fixOk = bState.fixChoice === expectedFix;
+          var diaNStr = api.round1(bRes.diaN).toFixed(1).replace('.', ',');
+          var maxNbAllowed = isVertComp ? 4 : 3;
           if (diaOk && fixOk) {
-            return { ok: true, feedback: 'Richtig! $\\varnothing_n = 20 \\cdot \\sqrt{3} = 34{,}6\\text{ mm}$ ($\\le 55\\text{ mm}$), $c_{\\mathrm{nom}} > \\varnothing_n$ und nur gerade Einzelstab-Verankerung (Skript S. 183).' };
+            return {
+              ok: true,
+              feedback: scenario.okFeedback || ('Richtig! $\\varnothing_n = ' + scenario.dia + ' \\cdot \\sqrt{' + scenario.nb + '} = ' + diaNStr + '\\text{ mm}$ ($\\le 55\\text{ mm}$), $c_{\\mathrm{nom}} > \\varnothing_n$, höchstens $n_b \\le ' + maxNbAllowed + '$ Stäbe und nur gerade Einzelstab-Verankerung (Skript S. 183).')
+            };
           }
           api.triggerDamage();
-          return { ok: false, feedback: 'Fehler! $\\varnothing_n = ' + api.round1(bRes.diaN) + '\\text{ mm} \\Rightarrow$ es sind nur gerade Einzelstab-Verankerungen zulässig und $c_{\\mathrm{nom}} > 35\\text{ mm}$ nötig (S. 183).' };
+          return {
+            ok: false,
+            feedback: scenario.errFeedback || ('Fehler! $\\varnothing_n = ' + diaNStr + '\\text{ mm} \\Rightarrow$ nur gerade Einzelstäbe, $c_{\\mathrm{nom}} > ' + Math.round(bRes.diaN) + '\\text{ mm}$ und maximal $n_b \\le ' + maxNbAllowed + '$ Stäbe je Bündel zulässig (S. 183).')
+          };
         }
       };
     }
 
     // SUBTYPE 2: 2-Ebenen-Mattenstoß
     if (scenario.subtype === 'mesh') {
-      var mRes = EC2.calcMeshL0(scenario.asVorhCm2m, scenario.sqMm, scenario.dia, scenario.fck, true);
+      var isGoodBond = scenario.isGoodBond !== false;
+      var mRes = EC2.calcMeshL0(scenario.asVorhCm2m, scenario.sqMm, scenario.dia, scenario.fck, isGoodBond);
       var transMin = EC2.getMeshTransverseMinLap(scenario.dia);
-      // NEUTRALE Startwerte (alpha7 = 1.0, l0Mm = 320 statt Ziel 1.20 / 484!)
+      var maxML0 = Math.max(850, Math.ceil((mRes.l0 * 1.35) / 50) * 50);
+      // NEUTRALE Startwerte (alpha7 = 1.0, l0Mm = 320 statt Ziel!)
       var mState = { alpha7: 1.0, l0Mm: 320, transRule: '' };
 
       controls.innerHTML =
@@ -153,7 +190,7 @@
         '</div>' +
         '<div class="ctrl-group">' +
           '<label>3. Längs-Übergreifung ' + rt('$l_0$') + ': <strong id="ch-ml0-val" class="mono">320 mm</strong></label>' +
-          '<input type="range" id="ch-ml0-range" min="200" max="850" step="5" value="320" />' +
+          '<input type="range" id="ch-ml0-range" min="200" max="' + maxML0 + '" step="5" value="320" />' +
         '</div>';
 
       controls.querySelector('#ch-a7-inp').addEventListener('input', function () {
@@ -176,7 +213,7 @@
           api.drawBackdrop(ctx, w, h, 398);
           api.drawConcreteBlock(ctx, 28, 30, 355, 185, { fill: '#141D2F' });
 
-          var lapPx = Math.round((mState.l0Mm / 850) * 160);
+          var lapPx = Math.round((mState.l0Mm / maxML0) * 160);
           var midX = 205;
           var lapStart = Math.round(midX - lapPx / 2);
           var lapEnd = Math.round(midX + lapPx / 2);
@@ -208,13 +245,16 @@
           ctx.fillStyle = '#CBD5E1';
           var infoFont = 'bold 12px Consolas, monospace';
           ctx.font = infoFont;
-          ctx.fillText('2-Ebenen-Mattenstoß', 398, 56);
-          drawMath(ctx, 'a_s,vorh = ' + scenario.asVorhCm2m + ' cm²/m', 398, 78, infoFont);
-          ctx.fillText('Ø ' + scenario.dia + ' · ' + scenario.concrete, 398, 98);
-          drawMath(ctx, 'l_b,rqd = ' + Math.round(mRes.lbRqd) + ' mm', 398, 118, infoFont);
+          ctx.fillText('2-Ebenen-Mattenstoß', 398, 52);
+          drawMath(ctx, 'a_s,vorh = ' + scenario.asVorhCm2m + ' cm²/m', 398, 74, infoFont);
+          ctx.fillText('Ø ' + scenario.dia + ' · ' + scenario.concrete, 398, 94);
+          ctx.fillText('Verbund: ' + (isGoodBond ? 'gut' : 'mäßig'), 398, 114);
+          if (!scenario.hideLbRqd) {
+            drawMath(ctx, 'l_b,rqd = ' + Math.round(mRes.lbRqd) + ' mm', 398, 134, infoFont);
+          }
           if (api.opts.spickzettelActive) {
             ctx.fillStyle = '#34D399';
-            drawMath(ctx, 'α_7=' + api.round2(mRes.alpha7) + ', l_0≈' + Math.round(mRes.l0), 398, 148, infoFont);
+            drawMath(ctx, 'α_7=' + api.round2(mRes.alpha7) + ', l_0≈' + Math.round(mRes.l0), 398, 164, infoFont);
           }
         },
         evaluate: function () {
@@ -230,15 +270,23 @@
       };
     }
 
-    // SUBTYPE 3: Schweißen / Mechanische Kupplung
+    // SUBTYPE 3: Schweißen / Mechanische Kupplung / Matten-Sonderregeln
     var wState = { choice: '' };
+    var cChoices = scenario.choices || [
+      { value: 'weld_in', label: 'Schweißnaht auf die Krümmungs-Innenseite verlegen' },
+      { value: 'muffe', label: 'Schraubmuffe / Klemmanschluss (mit abZ) statt Schweißen in der Krümmung' },
+      { value: 'warm', label: 'Stab mit Brenner (> 500 °C) warm biegen und ohne Muffe stoßen' }
+    ];
+    var correctChoice = scenario.correctChoice || 'muffe';
+    var qLabel = scenario.questionLabel || ('Welche fachliche Entscheidung rettet den dynamisch belasteten Anschluss ' + rt('$\\varnothing\\,' + scenario.dia + '$') + '?');
+
     controls.innerHTML =
       '<div class="ctrl-group">' +
-        '<label>Welche fachliche Entscheidung rettet den dynamisch belasteten Anschluss ' + rt('$\\varnothing\\,28$') + '?</label>' +
+        '<label>' + rt(qLabel) + '</label>' +
         '<div class="seg-btns">' +
-          '<button type="button" class="seg-btn" data-c="weld_in">Schweißnaht auf die Krümmungs-Innenseite verlegen</button>' +
-          '<button type="button" class="seg-btn" data-c="muffe">Schraubmuffe / Klemmanschluss (mit abZ) statt Schweißen in der Krümmung</button>' +
-          '<button type="button" class="seg-btn" data-c="warm">Stab mit Brenner (&gt; 500 °C) warm biegen und ohne Muffe stoßen</button>' +
+          cChoices.map(function (c) {
+            return '<button type="button" class="seg-btn" data-c="' + c.value + '">' + c.label + '</button>';
+          }).join('') +
         '</div>' +
       '</div>';
 
@@ -259,45 +307,57 @@
         api.drawBackdrop(ctx, w, h, 400);
         api.drawConcreteBlock(ctx, 40, 34, 340, 180);
 
-        api.drawRibbedBar(ctx, 70, 90, 260, 90, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
-        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.arc(260, 120, 30, -Math.PI / 2, 0); ctx.stroke();
-        api.drawRibbedBar(ctx, 290, 120, 290, 188, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
-
-        // Muffe oder fehlerhafte Schweißzone
-        if (wState.choice === 'muffe') {
-          ctx.fillStyle = '#065F46';
-          ctx.fillRect(156, 78, 44, 24);
-          ctx.strokeStyle = '#34D399';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(156, 78, 44, 24);
-          api.drawDimLine(ctx, 200, 62, 260, 62, 'a ≥ 4 Ø', { color: '#34D399', labelDy: -6 });
+        if (scenario.correctChoice === 'two_planes') {
+          // 2-Ebenen vs. unzulässiger 3-Ebenen-Mattenstoß
+          api.drawRibbedBar(ctx, 70, 148, 280, 148, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 6 });
+          api.drawRibbedBar(ctx, 140, 132, 345, 132, { color: '#FACC15', highlight: '#FEF08A', thickness: 6 });
+          if (wState.choice !== 'two_planes') {
+            api.drawRibbedBar(ctx, 170, 116, 330, 116, { color: '#EF4444', highlight: '#FCA5A5', thickness: 6 });
+          }
         } else {
-          ctx.fillStyle = '#EF4444';
-          ctx.fillRect(246, 78, 28, 22);
+          api.drawRibbedBar(ctx, 70, 90, 260, 90, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(260, 120, 30, -Math.PI / 2, 0); ctx.stroke();
+          api.drawRibbedBar(ctx, 290, 120, 290, 188, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
+
+          // Muffe oder fehlerhafte Schweißzone
+          if (wState.choice === 'muffe') {
+            ctx.fillStyle = '#065F46';
+            ctx.fillRect(156, 78, 44, 24);
+            ctx.strokeStyle = '#34D399';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(156, 78, 44, 24);
+            api.drawDimLine(ctx, 200, 62, 260, 62, 'a ≥ 4 Ø', { color: '#34D399', labelDy: -6 });
+          } else {
+            ctx.fillStyle = '#EF4444';
+            ctx.fillRect(246, 78, 28, 22);
+          }
         }
 
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 12px Consolas, monospace';
-        ctx.fillText(wState.choice === 'muffe' ? 'Schraubmuffe (abZ)' : 'Schweißung a < 4 Ø!', 400, 84);
+        ctx.fillStyle = '#CBD5E1';
+        var cFont = 'bold 11px Consolas, monospace';
+        var labelGood = scenario.visualLabelGood || 'Schraubmuffe (abZ)';
+        var labelBad = scenario.visualLabelBad || 'Schweißung a < 4 Ø!';
+        drawMath(ctx, wState.choice === correctChoice ? labelGood : labelBad, 398, 84, cFont);
         ctx.fillStyle = '#94A3B8'; ctx.font = '11px Consolas, monospace';
-        ctx.fillText('Dynamisch · Ø 28 mm', 400, 108);
+        ctx.fillText(scenario.visualSub || ('Dynamisch · Ø ' + scenario.dia + ' mm'), 398, 108, 174);
 
         if (damageMode) {
           api.drawCrackEffect(ctx, [[252, 74], [268, 108], [282, 136], [264, 174]], tick);
           ctx.fillStyle = '#EF4444'; ctx.font = 'bold 11px Consolas, monospace';
-          ctx.fillText('SPRÖDBRUCH IN WÄRMEZONE!', 95, 198);
+          ctx.fillText(scenario.damageLabel || 'SPRÖDBRUCH IN WÄRMEZONE!', 95, 198);
         }
       },
       evaluate: function () {
         if (!wState.choice) {
           return { ok: false, incomplete: true, feedback: 'Bitte wähle zuerst eine fachliche Maßnahme aus!' };
         }
-        if (wState.choice === 'muffe') {
-          return { ok: true, feedback: 'Korrekt! Schweißen im Biegebereich unter dynamischer Last ($D$ bis $500\\,\\varnothing$ / Versprödung) wird durch mechanische Kupplung (abZ) sauber vermieden (S. 161, 174–178).' };
+        if (wState.choice === correctChoice) {
+          return { ok: true, feedback: scenario.okFeedback || 'Korrekt! Schweißen im Biegebereich unter dynamischer Last ($D$ bis $500\\,\\varnothing$ / Versprödung) wird durch mechanische Kupplung (abZ) sauber vermieden (S. 161, 174–178).' };
         }
         api.triggerDamage();
-        return { ok: false, feedback: 'Unzulässig! Schweißen im Biegebereich (Innenseite sogar $D \\ge 500\\,\\varnothing$!) bzw. Warmbiegen $\\ge 500\\,^\\circ\\text{C}$ ($f_{yk}$ sinkt auf $250\\text{ N/mm}^2$) schwächt das Bauteil massiv.' };
+        return { ok: false, feedback: scenario.errFeedback || 'Unzulässig! Schweißen im Biegebereich (Innenseite sogar $D \\ge 500\\,\\varnothing$!) bzw. Warmbiegen $\\ge 500\\,^\\circ\\text{C}$ ($f_{yk}$ sinkt auf $250\\text{ N/mm}^2$) schwächt das Bauteil massiv.' };
       }
     };
   });

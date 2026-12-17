@@ -99,9 +99,10 @@
       return;
     }
     var st = snap.state;
+    var diffLbl = (CB && CB.DIFFICULTIES && CB.DIFFICULTIES[st.difficulty]) ? CB.DIFFICULTIES[st.difficulty].shortLabel : 'Basis';
     var meta = $('resume-save-meta');
     if (meta) {
-      meta.textContent = ' Runde ' + st.round + '/' + st.maxRounds + ' · ' + st.players.map(function (p) { return p.name; }).join(', ');
+      meta.textContent = ' Runde ' + st.round + '/' + st.maxRounds + ' · ' + diffLbl + ' · ' + st.players.map(function (p) { return p.name; }).join(', ');
     }
     bar.classList.remove('hidden');
   }
@@ -507,6 +508,8 @@
       var mode = document.querySelector('input[name="game-mode"]:checked').value;
       var maxRounds = parseInt(document.querySelector('input[name="round-limit"]:checked').value, 10);
       var learningMode = document.querySelector('input[name="didactic-mode"]:checked').value === 'learn';
+      var diffEl = document.querySelector('input[name="task-difficulty"]:checked');
+      var difficulty = diffEl ? diffEl.value : 'basis';
       var players = [];
       var aiLevel = $('ai-level').value;
 
@@ -538,6 +541,7 @@
         mode: mode,
         maxRounds: maxRounds,
         learningMode: learningMode,
+        difficulty: difficulty,
         aiLevel: aiLevel,
         players: players
       });
@@ -715,8 +719,15 @@
     $('hud-round').textContent = 'Runde ' + st.round + ' / ' + st.maxRounds;
     $('hud-mode-pill').textContent = st.mode === 'coop'
       ? '🤝 Koop-Modus'
-      : (st.learningMode ? 'Lern-Modus (Kein Timer)' : 'Wettkampf-Modus');
+      : (st.learningMode ? 'Lern-Modus' : 'Wettkampf-Modus');
     $('hud-mode-pill').className = 'pill ' + (st.mode === 'coop' ? 'pill-teal' : (st.learningMode ? 'pill-teal' : 'pill-amber'));
+
+    var diffPill = $('hud-diff-pill');
+    if (diffPill) {
+      var isVertiefung = st.difficulty === 'vertiefung';
+      diffPill.textContent = isVertiefung ? '🔥 Vertiefung' : '📘 Basis';
+      diffPill.className = 'pill ' + (isVertiefung ? 'pill-amber' : 'pill-teal');
+    }
 
     var coopPill = $('hud-coop-pill');
     if (coopPill) {
@@ -1278,7 +1289,7 @@
       }
       var nextLvl = site.level + 1;
       var canUp = player.budget >= tile.upgrade;
-      var stageLabel = nextLvl === 2 ? 'Stufe 2 · Interaktive 32-Bit-Challenge' : 'Stufe 3 · Bauabnahme ★';
+      var stageLabel = nextLvl === 2 ? 'Stufe 2 · Interaktive 64-Bit-Challenge' : 'Stufe 3 · Bauabnahme ★';
       openModal(tile.name + ' ausbauen', '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + stageLabel + '</span>',
         (isPartnerSite ? '<div class="coop-banner">🤝 <b>Partner-Baustelle:</b> Gemeinsam weiterbauen ohne Honorar!</div>' : '') +
         '<p>Ausbaukosten auf Stufe ' + nextLvl + ': <strong class="mono">' + FMT.formatEuro(tile.upgrade) + '</strong> · Dein Budget: <strong class="mono">' + FMT.formatEuro(player.budget) + '</strong></p>' +
@@ -1586,11 +1597,25 @@
     }
   }
 
+  function resolveTaskDifficulty(taskObj) {
+    var st = engine ? engine.getState() : null;
+    var diffId = (taskObj && taskObj.difficulty)
+      || (taskObj && taskObj.id && taskObj.id.charAt(0) === 'h' ? 'vertiefung' : null)
+      || (st && st.difficulty)
+      || 'basis';
+    if (diffId !== 'vertiefung') diffId = 'basis';
+    var meta = (CB && CB.DIFFICULTIES && CB.DIFFICULTIES[diffId]) || null;
+    var timers = (meta && meta.timers) || { mc: 45, challenge: 75, stage3: 75 };
+    return { id: diffId, meta: meta, timers: timers };
+  }
+
   function presentChoiceTask(task, player, tile, headerTitle, onComplete, taskOpts) {
     taskOpts = taskOpts || {};
     var st = engine ? engine.getState() : { learningMode: true };
+    var diffInfo = resolveTaskDifficulty(task);
     var dist = task.district && CB.DISTRICTS[task.district] ? CB.DISTRICTS[task.district] : null;
-    var badge = dist ? '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.name) + '</span>' : '<span class="pill pill-amber">EC2-Prüfung</span>';
+    var badge = (dist ? '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.name) + '</span>' : '<span class="pill pill-amber">EC2-Prüfung</span>') +
+      (diffInfo.id === 'vertiefung' ? ' <span class="pill pill-amber">Vertiefung</span>' : '');
 
     // Laufzeit-Fisher-Yates-Shuffle der Antwortoptionen (P0 Psychometrie-Fix!)
     var items = task.options.map(function (optText, origIdx) {
@@ -1694,13 +1719,15 @@
       });
     }
 
-    startModalTimer(45, function () { finishWith(-1, true); });
+    startModalTimer(diffInfo.timers.mc, function () { finishWith(-1, true); });
   }
 
   function presentStage2Challenge(districtId, scenario, player, tile, onComplete, isTraining) {
     var st = engine ? engine.getState() : { learningMode: true };
+    var diffInfo = resolveTaskDifficulty(scenario);
     var dist = CB.DISTRICTS[districtId];
-    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.challengeName) + '</span>';
+    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.challengeName) + '</span>' +
+      (diffInfo.id === 'vertiefung' ? ' <span class="pill pill-amber">Vertiefung</span>' : '');
 
     var html =
       '<div class="task-q-box">' +
@@ -1764,7 +1791,7 @@
     }
 
     if (!isTraining) {
-      startModalTimer(75, function () {
+      startModalTimer(diffInfo.timers.challenge, function () {
         var fb = $('stage2-feedback');
         if (!fb || !fb.classList.contains('hidden')) return;
         SFX.playError();
@@ -1786,8 +1813,10 @@
     }
 
     var st = engine.getState();
+    var diffInfo = resolveTaskDifficulty(task);
     var dist = CB.DISTRICTS[districtId];
-    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">Bauabnahme ★</span>';
+    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">Bauabnahme ★</span>' +
+      (diffInfo.id === 'vertiefung' ? ' <span class="pill pill-amber">Vertiefung</span>' : '');
 
     var html =
       '<div class="task-q-box">' +
@@ -1839,7 +1868,7 @@
       var fb = $('task-feedback-area');
       fb.className = 'feedback-box ' + (ok ? 'fb-ok' : 'fb-err');
       fb.innerHTML =
-        '<div class="fb-head">' + (ok ? '✓ Bauabnahme bestanden! (' + task.expected + ' ' + escapeHtml(task.unit) + ')' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Mängel bei der Abnahme! Sollwert: ' + task.expected + ' ' + escapeHtml(task.unit))) + '</div>' +
+        '<div class="fb-head">' + (ok ? '✓ Bauabnahme bestanden! (' + task.expected + ' ' + rt(task.unit) + ')' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Mängel bei der Abnahme! Sollwert: ' + task.expected + ' ' + rt(task.unit))) + '</div>' +
         '<p>' + rt(task.explanation) + '</p>' +
         '<div class="fb-meta"><span class="formula-box">' + rt(task.formula) + '</span><span>' + rt(task.skriptRef) + '</span></div>' +
         auditHtml +
@@ -1866,12 +1895,14 @@
       spBtn.addEventListener('click', function () {
         engine.consumeTool(player, 'spickzettel');
         this.remove();
-        $('task-hint-area').innerHTML = rt('📄 Spickzettel: ' + task.hint + ' (Größenordnung: ' + Math.round(task.expected * 0.85) + '–' + Math.round(task.expected * 1.15) + ' ' + task.unit + ')');
+        var lo = Math.abs(task.expected) < 20 ? EC2.round2(task.expected * 0.85) : Math.round(task.expected * 0.85);
+        var hi = Math.abs(task.expected) < 20 ? EC2.round2(task.expected * 1.15) : Math.round(task.expected * 1.15);
+        $('task-hint-area').innerHTML = rt('📄 Spickzettel: ' + task.hint + ' (Größenordnung: ' + lo + '–' + hi + ' ' + task.unit + ')');
         $('task-hint-area').classList.remove('hidden');
       });
     }
 
-    startModalTimer(75, function () { submitNum(true); });
+    startModalTimer(diffInfo.timers.stage3, function () { submitNum(true); });
   }
 
   // =========================================================================

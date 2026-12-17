@@ -84,9 +84,11 @@
       }
       ctx.stroke();
 
+      var reqShare = scenario.requiredSharePct || 25;
+
       // Gerippte Längsbewehrung bis Auflager
-      var barCol = state.supportSharePct >= 25 ? '#FACC15' : '#EF4444';
-      var barHi = state.supportSharePct >= 25 ? '#FEF08A' : '#FCA5A5';
+      var barCol = state.supportSharePct >= reqShare ? '#FACC15' : '#EF4444';
+      var barHi = state.supportSharePct >= reqShare ? '#FEF08A' : '#FCA5A5';
       if (state.supportSharePct > 0) {
         api.drawRibbedBar(ctx, 42, 92, 390, 92, { color: barCol, highlight: barHi, thickness: 5 });
       } else {
@@ -148,13 +150,22 @@
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#CBD5E1';
-      var infoFont = 'bold 12px Consolas, monospace';
+      var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText(scenario.isSlab ? 'Bauteil: PLATTE' : 'Bauteil: BALKEN', 415, 48);
-      ctx.fillText('z = ' + scenario.zMm + ' mm', 415, 70);
-      ctx.fillText('d = ' + scenario.dMm + ' mm', 415, 90);
-      ctx.fillText('cot θ = ' + scenario.cotTheta.toFixed(1), 415, 110);
-      drawMath(ctx, 'V_Ed = ' + scenario.vEdKn + ' kN', 415, 130, infoFont);
+      ctx.fillText(scenario.isSlab ? 'Bauteil: PLATTE' : 'Bauteil: BALKEN', 415, 38, 158);
+      ctx.fillText('z = ' + scenario.zMm + ' · d = ' + scenario.dMm + ' mm', 415, 56, 158);
+      ctx.fillText('cot θ = ' + scenario.cotTheta.toFixed(1) + (scenario.cotAlpha ? (' · cot α = ' + scenario.cotAlpha.toFixed(1)) : ''), 415, 74, 158);
+      drawMath(ctx, 'V_Ed = ' + scenario.vEdKn + ' kN', 415, 92, infoFont);
+      var nextY = 110;
+      if (scenario.nEdKn) {
+        ctx.fillStyle = '#F59E0B';
+        drawMath(ctx, 'N_Ed = +' + scenario.nEdKn + ' kN (Zug)', 415, nextY, infoFont);
+        nextY += 18;
+      }
+      if (reqShare > 25) {
+        ctx.fillStyle = '#34D399';
+        ctx.fillText('100 kN/Stab · ≥' + reqShare + '%', 415, nextY, 158);
+      }
       ctx.fillStyle = '#38BDF8';
       drawMath(ctx, '— M_Ed / z', 415, 160, infoFont);
       ctx.fillStyle = '#FACC15';
@@ -166,19 +177,20 @@
     }
 
     function evaluate() {
+      var reqShare = scenario.requiredSharePct || 25;
       var alOk = Math.abs(state.alMm - targetShift.alMm) <= Math.max(25, targetShift.alMm * 0.06);
-      var shareOk = state.supportSharePct >= 25;
+      var shareOk = state.supportSharePct >= reqShare;
       var fsdOk = Math.abs(state.fsdKn - targetShift.fsdKn) <= Math.max(6, targetShift.fsdKn * 0.04);
       if (alOk && shareOk && fsdOk) {
         return {
           ok: true,
-          feedback: 'Saubere Zugkraftdeckung! $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$, $F_{sd} = ' + api.round1(targetShift.fsdKn) + '\\text{ kN}$ ($\\ge 0{,}5 \\cdot V_{Ed} = ' + api.round1(targetShift.fsdMinKn) + '\\text{ kN}$) und $\\ge 25\\,\\%$ zum Auflager.'
+          feedback: 'Saubere Zugkraftdeckung! $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$, $F_{sd} = ' + api.round1(targetShift.fsdKn) + '\\text{ kN}$ ($\\ge 0{,}5 \\cdot V_{Ed} = ' + api.round1(targetShift.fsdMinKn) + '\\text{ kN}$) und $\\ge ' + reqShare + '\\,\\%$ zum Auflager.'
         };
       }
       api.triggerDamage();
       var reasons = [];
       if (!alOk) reasons.push('Versatzmaß $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$');
-      if (!shareOk) reasons.push('mind. $25\\,\\%$ der Feldbewehrung bis Auflager führen');
+      if (!shareOk) reasons.push('mind. $' + reqShare + '\\,\\%$ der Feldbewehrung bis Auflager führen');
       if (!fsdOk) reasons.push('$F_{sd} = ' + api.round1(targetShift.fsdKn) + '\\text{ kN}$');
       return {
         ok: false,

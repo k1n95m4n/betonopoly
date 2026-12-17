@@ -69,6 +69,8 @@
       var mode = config.mode || 'hotseat'; // 'hotseat' | 'coop' | 'ai' | 'solo'
       var maxRounds = config.maxRounds || 8;
       var learningMode = !!config.learningMode;
+      var difficulty = config.difficulty === 'vertiefung' ? 'vertiefung' : 'basis';
+      var pools = CB.getTaskPools ? CB.getTaskPools(difficulty) : { ec2Events: CB.EC2_EVENTS, stage1: CB.TASKS_STAGE1, stage2: CB.CHALLENGES_STAGE2, stage3: CB.TASKS_STAGE3 };
       var aiLevel = config.aiLevel || 'bauleiter';
       var playersInput = config.players || [
         { name: 'Bau-Team A', isAI: false, colorIdx: 0 },
@@ -117,12 +119,14 @@
       var modeLabel = mode === 'coop'
         ? 'Koop-Konsortium (Ziel: ' + (maxRounds <= 8 ? 4 : 6) + ' Großbaustellen ★ gemeinsam)'
         : (learningMode ? 'Lern-Modus (ohne Zeitdruck)' : 'Wettkampf-Modus');
+      var diffLabel = (CB.DIFFICULTIES && CB.DIFFICULTIES[difficulty]) ? CB.DIFFICULTIES[difficulty].shortLabel : difficulty;
 
       state = {
         mode: mode,
         maxRounds: maxRounds,
         round: 1,
         learningMode: learningMode,
+        difficulty: difficulty,
         aiLevel: aiLevel,
         players: players,
         currentPlayerIdx: 0,
@@ -137,7 +141,7 @@
         sites: sites,
         richtfestPot: 100000,
         tuhhDeck: shuffle(CB.TUHH_EVENTS),
-        ec2Deck: shuffle(CB.EC2_EVENTS),
+        ec2Deck: shuffle(pools.ec2Events),
         recentTaskIds: [],
         mistakesLog: [],
         logs: [],
@@ -147,7 +151,7 @@
         ceremony: null
       };
 
-      log('Baustart in Hamburg! ' + modeLabel + ', ' + maxRounds + ' Runden.', 'gold');
+      log('Baustart in Hamburg! ' + modeLabel + ' · ' + diffLabel + ', ' + maxRounds + ' Runden.', 'gold');
       emit('init');
       return state;
     }
@@ -288,10 +292,11 @@
 
     // Anti-Spoiler Aufgabenauswahl
     function pickTask(districtId, stage) {
+      var pools = CB.getTaskPools(state && state.difficulty);
       var pool;
-      if (stage === 1) pool = CB.TASKS_STAGE1[districtId];
-      else if (stage === 2) pool = CB.CHALLENGES_STAGE2[districtId];
-      else pool = CB.TASKS_STAGE3[districtId];
+      if (stage === 1) pool = pools.stage1[districtId];
+      else if (stage === 2) pool = pools.stage2[districtId];
+      else pool = pools.stage3[districtId];
 
       var fresh = pool.filter(function (t) {
         return state.recentTaskIds.indexOf(t.id) === -1;
@@ -304,12 +309,13 @@
     }
 
     function pickRescueOrEc2Event(player, preferDistrict) {
+      var pools = CB.getTaskPools(state && state.difficulty);
       if (preferDistrict) {
-        var distPool = CB.EC2_EVENTS.filter(function (e) {
+        var distPool = pools.ec2Events.filter(function (e) {
           return e.district === preferDistrict && state.recentTaskIds.indexOf(e.id) === -1;
         });
         if (!distPool.length) {
-          distPool = (CB.TASKS_STAGE1[preferDistrict] || []).filter(function (t) {
+          distPool = (pools.stage1[preferDistrict] || []).filter(function (t) {
             return state.recentTaskIds.indexOf(t.id) === -1;
           });
         }
@@ -325,7 +331,7 @@
         if (rev && rev.options) return rev;
       }
       if (!state.ec2Deck.length) {
-        state.ec2Deck = shuffle(CB.EC2_EVENTS);
+        state.ec2Deck = shuffle(pools.ec2Events);
       }
       return state.ec2Deck.pop();
     }
@@ -637,6 +643,7 @@
       state.lastRoll = null;
       state.pendingSteps = 0;
       if (typeof state.builtThisTurn !== 'boolean') state.builtThisTurn = false;
+      if (!state.difficulty) state.difficulty = 'basis';
       var defChars = (root.SPRITES && root.SPRITES.DEFAULT_CHAR_ORDER) || ['fiete', 'klara', 'svenja', 'hinnerk', 'elena', 'moertel', 'bot', 'lukas'];
       for (var ri = 0; ri < state.players.length; ri++) {
         if (!state.players[ri].characterId) {

@@ -145,7 +145,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border: 2px solid var(--border-steel);
   box-shadow: 0 18px 48px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
   border-radius: 6px;
-  padding: 20px 24px;
+  padding: 12px 18px;
 }
 
 .title-header {
@@ -154,14 +154,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   align-items: center;
   gap: 16px;
   border-bottom: 2px solid var(--border-steel);
-  padding-bottom: 14px;
-  margin-bottom: 16px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .title-header h1 {
   margin: 0 0 4px 0;
   font-family: var(--font-mono);
-  font-size: 26px;
+  font-size: 25px;
   letter-spacing: 0.04em;
   color: var(--gold);
 }
@@ -183,18 +183,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .title-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 
 .cfg-section {
   background: var(--bg-panel);
   border: 1px solid var(--border-steel);
   border-radius: 4px;
-  padding: 12px 14px;
+  padding: 8px 12px;
 }
 
 .cfg-section h3 {
-  margin: 0 0 10px 0;
+  margin: 0 0 6px 0;
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -202,17 +202,30 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   font-family: var(--font-mono);
 }
 
-.radio-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.cfg-subhead {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold);
+  margin: 3px 0 3px;
+}
+
+.radio-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.radio-list-compact { gap: 4px; margin-bottom: 6px; }
+.radio-list-compact:last-child { margin-bottom: 0; }
 .radio-opt {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 5px 8px;
   background: var(--bg-slate);
   border: 1px solid var(--border-steel);
   border-radius: 4px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.3;
 }
 .radio-opt:hover { border-color: var(--border-bright); }
 
@@ -237,8 +250,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .title-footer {
-  margin-top: 16px;
-  padding-top: 14px;
+  margin-top: 10px;
+  padding-top: 9px;
   border-top: 2px solid var(--border-steel);
   display: flex;
   flex-wrap: wrap;
@@ -268,7 +281,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 10px;
 }
 
-.tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
+.tb-left, .tb-right { display: flex; align-items: center; gap: 6px; }
 .tb-brand {
   font-family: var(--font-mono);
   font-weight: 800;
@@ -1059,7 +1072,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .title-grid, .victory-layout, .guide-grid, .cs-layout { grid-template-columns: 1fr; }
   .cs-grid { grid-template-columns: repeat(4, 1fr); }
   #topbar { height: auto; flex-wrap: wrap; padding: 8px 10px; }
-  .tb-right { flex-wrap: wrap; gap: 5px; }
+  .tb-left, .tb-right { flex-wrap: wrap; gap: 5px; }
   #game-layout { grid-template-columns: 1fr; padding: 8px 10px; }
   #board-stage { min-height: 320px; }
   #sidebar { overflow: visible; }
@@ -1146,14 +1159,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         </div>
 
         <div class="cfg-section">
-          <h3>2. Partie-Länge &amp; Didaktik-Modus</h3>
-          <div class="radio-list">
+          <h3>2. Partie-Länge, Schwierigkeit &amp; Didaktik</h3>
+          <div class="cfg-subhead">Partie-Länge</div>
+          <div class="radio-list radio-list-compact">
             <label class="radio-opt"><input type="radio" name="round-limit" value="8" checked /><span><b>Schnellpartie (8 Runden, ca. 10–15 Min.)</b><br/><span class="muted-small">Ideal fürs Seminar · 1× Ausbau vor jedem Wurf · Sofortsieg bei 3 ★ (Koop: 4 ★)</span></span></label>
             <label class="radio-opt"><input type="radio" name="round-limit" value="14" /><span><b>Standardpartie (14 Runden, ca. 20–30 Min.)</b><br/><span class="muted-small">Tiefer Ausbau ganzer Hamburger Stadtbezirke.</span></span></label>
           </div>
-          <div class="radio-list">
+          <div class="cfg-subhead">Aufgaben-Schwierigkeit</div>
+          <div class="radio-list radio-list-compact">
+            <label class="radio-opt"><input type="radio" name="task-difficulty" value="basis" checked /><span><b>Basis (Einstieg)</b><br/><span class="muted-small">Bewährte EC2-Grundlagen (Stufe 1–3 &amp; Checks) – ideal zum Einstieg.</span></span></label>
+            <label class="radio-opt"><input type="radio" name="task-difficulty" value="vertiefung" /><span><b>Vertiefung (Klausur &amp; Lernkarte)</b><br/><span class="muted-small">Mehrstufen-, Rückwärts- &amp; Kraftfluss-Aufgaben (Massivbau II).</span></span></label>
+          </div>
+          <div class="cfg-subhead">Didaktik &amp; Zeitdruck</div>
+          <div class="radio-list radio-list-compact">
             <label class="radio-opt"><input type="radio" name="didactic-mode" value="learn" checked /><span><b>Lern-Modus (Ohne Zeitdruck + Skript-Tipps)</b><br/><span class="muted-small">Entspanntes Verstehen mit jederzeit aufrufbaren Hinweisen.</span></span></label>
-            <label class="radio-opt"><input type="radio" name="didactic-mode" value="compete" /><span><b>Wettkampf-Modus (45–75 s Timer)</b><br/><span class="muted-small">Spannendes Prüfen unter Zeitdruck – Spickzettel bleibt erlaubt.</span></span></label>
+            <label class="radio-opt"><input type="radio" name="didactic-mode" value="compete" /><span><b>Wettkampf-Modus (45–120 s Timer)</b><br/><span class="muted-small">Prüfen unter Zeitdruck (Vertiefung: 60–120 s) – Spickzettel bleibt erlaubt.</span></span></label>
           </div>
         </div>
       </div>
@@ -1220,6 +1240,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <span class="tb-brand">BETONOPOLY</span>
         <span id="hud-round" class="pill mono">Runde 1 / 8</span>
         <span id="hud-mode-pill" class="pill pill-teal">Lern-Modus</span>
+        <span id="hud-diff-pill" class="pill pill-teal">📘 Basis</span>
         <span id="hud-coop-pill" class="pill pill-gold hidden">🤝 0/4 ★</span>
       </div>
       <div class="tb-right">
@@ -1852,6 +1873,40 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     };
   }
 
+  /**
+   * Basis-EC2 Beiwert α_2 (Betondeckung, Tab. 8.2; im NA(D) = 1,0 gesetzt)
+   */
+  function calcAlpha2BasisEC2(cdMm, dia, isStraight) {
+    var ref = isStraight === false ? 3 * dia : dia;
+    return clamp(1 - 0.15 * (cdMm - ref) / dia, 0.7, 1.0);
+  }
+
+  /**
+   * Mittlere Betonzugfestigkeit f_ctm [N/mm²] nach EC2 Tab. 3.1 (für f_ck ≤ 50 MPa)
+   */
+  function calcFctm(fck) {
+    return 0.30 * Math.pow(fck, 2 / 3);
+  }
+
+  /**
+   * Mittlere Verbundfestigkeit f_bm [N/mm²] für Versuchsprognosen ohne γ_C (Lernkarte S. 3)
+   */
+  function calcFbm(fck, isGoodBond, dia) {
+    var eta1 = isGoodBond === false ? 0.7 : 1.0;
+    var d = dia || 16;
+    var eta2 = d <= 32 ? 1.0 : (132 - d) / 100;
+    return 2.25 * eta1 * eta2 * calcFctm(fck);
+  }
+
+  /**
+   * Rückwärtsrechnung der nach Norm übertragbaren Stahlspannung σ_sd [N/mm²] bei gegebener Stoßlänge l_0
+   */
+  function calcMaxSigmaSdForL0(l0Mm, dia, fck, isGoodBond, alpha1, alpha5, alpha6) {
+    var fbd = calcFbd(fck, isGoodBond !== false, dia);
+    var prod = (alpha1 || 1) * (alpha5 || 1) * (alpha6 || 1);
+    return (l0Mm / prod) * (4 * fbd / dia);
+  }
+
   var EC2_ENGINE = {
     FYK: FYK,
     GAMMA_S: GAMMA_S,
@@ -1873,7 +1928,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     calcMeshAlpha7: calcMeshAlpha7,
     calcMeshL0: calcMeshL0,
     getMeshTransverseMinLap: getMeshTransverseMinLap,
-    calcBundleDia: calcBundleDia
+    calcBundleDia: calcBundleDia,
+    calcAlpha2BasisEC2: calcAlpha2BasisEC2,
+    calcFctm: calcFctm,
+    calcFbm: calcFbm,
+    calcMaxSigmaSdForL0: calcMaxSigmaSdForL0
   };
 
   root.EC2_ENGINE = EC2_ENGINE;
@@ -3067,6 +3126,989 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   };
 
   // =========================================================================
+  // SCHWIERIGKEITSGRADE & VERTIEFUNG-POOL (55 AUFGABEN: LERNKARTE & KLAUSUR)
+  // =========================================================================
+  var DIFFICULTIES = {
+    basis: {
+      id: 'basis',
+      label: 'Basis (Einstieg)',
+      shortLabel: 'Basis',
+      badgeClass: 'pill-teal',
+      desc: 'Bewährte EC2-Grundlagen (Stufe 1–3 & Checks) – ideal zum Einstieg.',
+      timers: { mc: 45, challenge: 75, stage3: 75 }
+    },
+    vertiefung: {
+      id: 'vertiefung',
+      label: 'Vertiefung (Klausur & Lernkarte)',
+      shortLabel: 'Vertiefung',
+      badgeClass: 'pill-amber',
+      desc: 'Anspruchsvolle Mehrstufen-, Rückwärts- & Kraftfluss-Aufgaben auf Massivbau-II-Lernkarten-Niveau.',
+      timers: { mc: 60, challenge: 120, stage3: 120 }
+    }
+  };
+
+  var EC2_EVENTS_HARD = [
+    {
+      id: 'hev-1',
+      district: 'd1',
+      title: 'Versuchsprognose vs. Normbemessung (Lernkarte)',
+      prompt: 'Für den Versuchsbalken ($1\\,\\varnothing\\,16$, C30/37, $l_0 = 800\\text{ mm}$) ergibt die Nachrechnung mit Mittelwerten ($f_{bm} = 2{,}25\\,f_{ctm}$ ohne $\\gamma_C$) rechnerisch $l_{0,m} \\approx 429\\text{ mm}$. Warum ist das trotzdem KEINE zulässige Bemessung?',
+      options: [
+        'Weil Mittelwerte ausschließlich für geschweißte Matten gelten und Stäbe stets mit $f_{ck} = 10\\text{ N/mm}^2$ bemessen werden',
+        'Weil $\\gamma_C$, $5\\,\\%$-Fraktile und die Spaltgefahr ($s = 300 > 150\\text{ mm}$) unberücksichtigt bleiben',
+        'Weil im Laborversuch die Stahlstreckgrenze pauschal auf $f_{yk} = 250\\text{ N/mm}^2$ halbiert werden muss',
+        'Weil bei konstantem Biegemoment im mittleren Feldbereich überhaupt keine Verbundspannungen wirken'
+      ],
+      answerIdx: 1,
+      formula: '$f_{bm} = 2{,}25\\,f_{ctm} \\neq f_{bd} = 2{,}25\\,f_{ctk;0{,}05}/\\gamma_C\\quad (\\text{Spaltgefahr bei } s > 150\\text{ mm})$',
+      skriptRef: 'Lernkarte MB II (S. 3) & MB I Tab. 3.5 (S. 45)',
+      hint: 'Vergleiche das Bemessungskonzept (Fraktile + Teilsicherheitsbeiwert $\\gamma_C$) mit Mittelwerten und prüfe den Bügelabstand.',
+      explanation: 'Mittelwerte bilden weder die Streuung der Betonzugfestigkeit ($5\\,\\%$-Fraktile) noch $\\gamma_C = 1{,}5$ ab. Zudem begünstigt der große Bügelabstand ($300 > 150\\text{ mm}$) ein schlagartiges Spaltversagen.'
+    },
+    {
+      id: 'hev-2',
+      district: 'd1',
+      title: 'Stoß im mäßigen Verbund konstruktiv vermeiden',
+      prompt: 'Auf einer Deckenbaustelle liegt ein geplanter Übergreifungsstoß im mäßigen Verbundbereich ($\\eta_1 = 0{,}7$). Welche zwei konstruktiven Maßnahmen vermeiden die Verlängerung um $\\frac{1}{0{,}7}$ am sinnvollsten?',
+      options: [
+        'Stoß in die untere Zuglage bzw. gering beanspruchte Zone legen oder Stäbe versetzen/durchführen',
+        'Betondeckung auf $5\\text{ mm}$ verringern und alle Längsstäbe aufbiegen',
+        'Stabdurchmesser von $\\varnothing\\,12$ auf $\\varnothing\\,40$ erhöhen, um eine größere Einzelstab-Mantelfläche zu nutzen',
+        'Den Beton beim Einbau bewusst unverdichtet belassen, um Reibung zu erhöhen'
+      ],
+      answerIdx: 0,
+      formula: '$\\eta_1 = 0{,}7 \\Rightarrow l_0 \\text{ steigt um } +43\\,\\%\\text{ (besser: Verbundzone wechseln / weniger stoßen)}$',
+      skriptRef: 'Lernkarte MB II (S. 2) & MB II Abb. 6-16 (S. 168)',
+      hint: 'Überlege anhand der Lernkarte Schritt 3, wie sich sowohl Lage als auch Momentenbeanspruchung beeinflussen lassen.',
+      explanation: 'Statt $l_0$ im mäßigen Verbund zu verlängern, legt man den Stoß bevorzugt in Zonen guten Verbunds (untere Lage / Steg) oder in gering beanspruchte Querschnitte (Ausnutzung reduzieren / Stäbe versetzen).'
+    },
+    {
+      id: 'hev-3',
+      district: 'd2',
+      title: 'Haken-Abminderungsfalle bei kleiner Randdeckung',
+      prompt: 'Ein Zugstab $\\varnothing\\,20\\text{ mm}$ endet mit einem $90^\\circ$-Winkelhaken; die seitliche Betondeckung beträgt $c_1 = 40\\text{ mm}$ und der halbe Stababstand $a/2 = 75\\text{ mm}$. Welcher Formbeiwert $\\alpha_1$ gilt?',
+      options: [
+        '$\\alpha_1 = 0{,}5$, weil jeder Winkelhaken das Betoneck konstruktiv umschließt und sichert',
+        '$\\alpha_1 = 0{,}7$, sobald die Betondeckung am Bauteilrand mindestens $2\\,\\varnothing$ beträgt',
+        '$\\alpha_1 = 0{,}85$, gemittelt zwischen geradem Stabende und der vollen Hakenabminderung',
+        '$\\alpha_1 = 1{,}0$, weil $c_d = 40\\text{ mm} < 3\\,\\varnothing = 60\\text{ mm}$ nicht genügt'
+      ],
+      answerIdx: 3,
+      formula: '$c_d = \\min\\{a/2;\\; c_1\\} = 40\\text{ mm} < 3\\,\\varnothing = 60\\text{ mm} \\Rightarrow \\alpha_1 = 1{,}0$',
+      skriptRef: 'MB II Kap. 6.7.3 & Abb. 6-20 (S. 166, 170)',
+      hint: 'Prüfe zuerst das maßgebende $c_d$ rechtwinklig zur Biegeebene und vergleiche mit $3\\,\\varnothing$.',
+      explanation: 'Rechtwinklig zur Biegeebene ist $c_d = \\min\\{a/2;\\; c_1\\} = 40\\text{ mm} < 3\\,\\varnothing = 60\\text{ mm}$. Ohne ausreichende Deckung droht Abplatzen → Abminderung auf $0{,}7$ entfällt ($\\alpha_1 = 1{,}0$).'
+    },
+    {
+      id: 'hev-4',
+      district: 'd2',
+      title: 'Maßgebendes Betondeckungsmaß $c_d$ (Abb. 6-20)',
+      prompt: 'Für einen geraden Zugstab (untere Lage) liegen vor: Betondeckung nach unten $c = 35\\text{ mm}$, seitlich $c_1 = 45\\text{ mm}$ und lichter Stababstand $a = 50\\text{ mm}$. Wie groß ist $c_d$ nach EC2 Abb. 6-20?',
+      options: [
+        '$c_d = 45\\text{ mm}$ aus dem Randabstand zur seitlichen Schalung',
+        '$c_d = 35\\text{ mm}$ aus der maßgebenden unteren Betondeckung',
+        '$c_d = 25\\text{ mm}$ wegen des halben lichten Stababstandes $a/2$',
+        '$c_d = 50\\text{ mm}$ aus dem vollen lichten Abstand zwischen Stäben'
+      ],
+      answerIdx: 2,
+      formula: '$c_d = \\min\\left\\{\\frac{a}{2};\\; c_1;\\; c\\right\\} = \\min\\{25;\\; 45;\\; 35\\} = 25\\text{ mm}$',
+      skriptRef: 'MB II Abb. 6-20 (S. 170)',
+      hint: 'Bei geraden Stäben gehen alle drei möglichen Spalt-Ebenen ($a/2$, $c_1$, $c$) in das Minimum ein.',
+      explanation: 'Nach Abb. 6-20 gilt für gerade Stäbe $c_d = \\min\\{a/2;\\; c_1;\\; c\\}$. Da $a/2 = 25\\text{ mm}$ am kleinsten ist, bestimmt der horizontale Spaltriss zwischen den Stäben $c_d$.'
+    },
+    {
+      id: 'hev-5',
+      district: 'd3',
+      title: 'Verankerungsbeginn: Direktes vs. indirektes Auflager',
+      prompt: 'Worin unterscheiden sich direktes und indirektes Endauflager bei der rechnerischen Verankerungslänge $l_{bd}$ nach EC2?',
+      options: [
+        'Am indirekten Auflager entfällt die rechnerische $25\\,\\%$-Mindestfeldbewehrung im Endbereich komplett',
+        'Direkt: ab Vorderkante mit $\\alpha_5 = \\frac{2}{3}$; Indirekt: ab Achse mit $\\alpha_5 = 1{,}0$',
+        'Am direkten Auflager muss $l_{bd}$ grundsätzlich erst hinter dem hinteren Auflagerrand beginnen',
+        'Indirekte Auflager erlauben im Anschlussknoten das Abbiegen von Druckstäben nach oben hin'
+      ],
+      answerIdx: 1,
+      formula: '$\\text{Direkt: } \\alpha_5 = \\frac{2}{3}\\text{ ab Vorderkante; Indirekt: } \\alpha_5 = 1{,}0\\text{ ab Achse}$',
+      skriptRef: 'MB II Kap. 6.7.3 & 6.7.5 (S. 166, 169)',
+      hint: 'Achte auf die Querdruck-Wirkung der Lagerpressung im Vergleich zu einem quer verlaufenden Unterzug.',
+      explanation: 'Direkter Querdruck von unten stützt die Verankerung ab Vorderkante ($\\alpha_5 = 2/3$); beim indirekten Auflager fehlt dieser günstige Querdruck und die Einleitung beginnt erst ab Bauteilachse.'
+    },
+    {
+      id: 'hev-6',
+      district: 'd4',
+      title: 'Querbewehrung im Versuchsbalken ($\\varnothing\\,12/300$)',
+      prompt: 'Im Versuchsbalken der Lernkarte ($1\\,\\varnothing\\,16$ gestoßen, $l_0 = 800\\text{ mm}$) liegen Bügel $\\varnothing\\,12/300\\text{ mm}$. Welche Aussage zur Querbewehrung im Stoß trifft nach Norm zu?',
+      options: [
+        'Bügelquerschnitt reicht aus, doch $s = 300\\text{ mm}$ überschreitet das Maß $150\\text{ mm}$',
+        'Im Bereich konstanten Moments ($V = 0$) braucht ein Stoß keinerlei Bügel',
+        'Bei nur einem gestoßenen $\\varnothing\\,16$ bleiben Bügelabstände bis $s \\le 400\\text{ mm}$ normgerecht',
+        'Die $2\\,\\varnothing\\,8$ oberen Montagestäbe zählen voll als Stoß-Querbewehrung'
+      ],
+      answerIdx: 0,
+      formula: '$\\varnothing \\ge 16\\text{ mm } \\&\\; \\text{Anteil} \\ge 25\\,\\% \\Rightarrow \\Sigma A_{st} \\ge A_s,\\; \\text{äußere Drittel},\\; s \\le 150\\text{ mm}$',
+      skriptRef: 'Lernkarte MB II (S. 3) & MB II Kap. 6.8.1 (S. 171)',
+      hint: 'Prüfe die drei Bedingungen für Stoß-Querbewehrung bei $\\varnothing \\ge 16\\text{ mm}$: Fläche, Lage in Dritteln und Stababstand $s$.',
+      explanation: 'Ein zweischnittiger Bügel $\\varnothing\\,12$ liefert $226\\text{ mm}^2 > A_s(\\varnothing\\,16) = 201\\text{ mm}^2$, scheitert aber am Konstruktionsdetail: Bei $\\varnothing \\ge 16\\text{ mm}$ verlangt EC2 Querbewehrung in den äußeren Stoßdritteln mit $s \\le 150\\text{ mm}$.'
+    },
+    {
+      id: 'hev-7',
+      district: 'd4',
+      title: 'Beiwert $\\alpha_6$ für Platte $\\varnothing\\,8/150$ (100 % gestoßen)',
+      prompt: 'In einer Deckenplatte ($c_1 = 40\\text{ mm}$) werden Stäbe $\\varnothing\\,8\\text{ mm}$ im Abstand $150\\text{ mm}$ zu $100\\,\\%$ im selben Schnitt gestoßen. Welcher Beiwert $\\alpha_6$ gilt nach Tab. 6-10?',
+      options: [
+        '$\\alpha_6 = 1{,}4$, weil mehr als $33\\,\\%$ der Zugstäbe im selben Schnitt gestoßen werden',
+        '$\\alpha_6 = 2{,}0$, weil bei $100\\,\\%$-Stößen in Platten grundsätzlich der Maximalwert greift',
+        '$\\alpha_6 = 1{,}0$, da $\\varnothing < 16\\text{ mm}$, $a \\ge 8\\,\\varnothing$ und $c_1 \\ge 4\\,\\varnothing$ gelten',
+        '$\\alpha_6 = 1{,}2$, weil dünne Plattenstäbe pauschal als versetzte Stöße behandelt werden dürfen'
+      ],
+      answerIdx: 2,
+      formula: '$a = 150 - 2\\cdot 8 = 134\\text{ mm} \\ge 8\\,\\varnothing = 64\\text{ mm};\\; c_1 = 40 \\ge 32\\text{ mm} \\Rightarrow \\text{Fußnote a) } \\alpha_6 = 1{,}0$',
+      skriptRef: 'Lernkarte MB II (S. 3) & MB II Tab. 6-10 (S. 170)',
+      hint: 'Rechne den lichten Abstand $a$ zwischen zwei Stößen sowie $8\\,\\varnothing$ und $4\\,\\varnothing$ aus und lies die Fußnote a) zu Tab. 6-10.',
+      explanation: 'Trotz $100\\,\\%$-Stoßanteil liegt ein lichter Stoßabstand von $a = 134\\text{ mm} \\ge 8\\,\\varnothing$ ($64\\text{ mm}$) und $c_1 \\ge 4\\,\\varnothing$ ($32\\text{ mm}$) vor. Damit greift Fußnote a) in Tab. 6-10: $\\alpha_6 = 1{,}0$.'
+    },
+    {
+      id: 'hev-8',
+      district: 'd4',
+      title: 'Physikalischer Grund für $\\alpha_6 = 2{,}0$ vs. $1{,}0$',
+      prompt: 'Warum springt $\\alpha_6$ bei $\\varnothing \\ge 16\\text{ mm}$ und $> 33\\,\\%$ Zugstoßanteil auf $2{,}0$, während ein reiner Druckstoß immer bei $\\alpha_6 = 1{,}0$ bleibt?',
+      options: [
+        'Weil Zugstäbe im Betonstahlwerk grundsätzlich eine geringere Streckgrenze besitzen',
+        'Weil bei Druckstößen in Stützen automatisch Schraubmuffen vorausgesetzt werden dürfen',
+        'Weil die Verbundfestigkeit $f_{bd}$ bei Druckbelastung pauschal dreimal höher angesetzt wird',
+        'Weil Zugstöße Spaltzug im gerissenen Beton bündeln; Druck wirkt über Stirndruck'
+      ],
+      answerIdx: 3,
+      formula: '$\\text{Zugstoß: } \\Sigma\\text{Spaltzug im Rissbereich } (\\alpha_6 \\le 2{,}0) \\;|\\; \\text{Druckstoß: Spitzendruck } (\\alpha_6 = 1{,}0)$',
+      skriptRef: 'Lernkarte MB II (S. 3) & MB II Tab. 6-10 (S. 170)',
+      hint: 'Vergleiche den Risszustand des umgebenden Betons und die Kraftübertragung an der Stabstirnfläche.',
+      explanation: 'Im Zugstoß überlagern sich die Spaltzugkeile dicht benachbarter Stöße im bereits biegegerissenen Beton. Unter Druck fehlen Biegezugrisse und die Stabstirn überträgt direkt Druck in den Beton.'
+    },
+    {
+      id: 'hev-9',
+      district: 'd4',
+      title: 'Rolle der $2\\,\\varnothing\\,8$ im Versuchsbalken',
+      prompt: 'Im Versuchsbalken der Lernkarte liegen unten $2\\,\\varnothing\\,8$ durchlaufend und in der Mitte $1\\,\\varnothing\\,16$ gestoßen. Wie sind die $2\\,\\varnothing\\,8$ zu bewerten?',
+      options: [
+        'Sie sind die alleinige statische Hauptzugbewehrung und machen den $\\varnothing\\,16$ überflüssig',
+        'Konstruktive Montagestäbe für den Korb, erhöhen aber $A_s$ rechnerisch um rund $50\\,\\%$',
+        'Sie dienen als reine Druckbewehrung zur Vermeidung von Knicken in der Zugzone',
+        'Sie ersetzen die geforderte Stoß-Querbewehrung der Bügel in den äußeren Dritteln'
+      ],
+      answerIdx: 1,
+      formula: '$A_{s,\\varnothing 16} = 201\\text{ mm}^2,\\quad A_{s,2\\varnothing 8} = 101\\text{ mm}^2 \\;(\\approx +50\\,\\%\\text{ Zugquerschnitt!})$',
+      skriptRef: 'Lernkarte MB II (S. 1–2) & MB II Kap. 6.8 (S. 170)',
+      hint: 'Vergleiche die Querschnittsflächen $A_s$ von $2\\,\\varnothing\\,8$ und $1\\,\\varnothing\\,16$ sowie ihre Aufgabe für die Bügelecken.',
+      explanation: 'Die $2\\,\\varnothing\\,8$ fixieren konstruktiv die Bügelecken als Montagestäbe. Im Versuch tragen sie jedoch rund $101\\text{ mm}^2$ ($\\approx 50\\,\\%$ von $\\varnothing\\,16$) mit und entlasten den gestoßenen Stab ungewollt.'
+    },
+    {
+      id: 'hev-10',
+      district: 'd5',
+      title: 'Schweißen vs. Warmbiegen an Baustellen-Stählen',
+      prompt: 'Ein Eisenflechter möchte einen gebogenen B500B-Stab ($\\varnothing\\,25$) auf der Baustelle mit dem Brenner über $500\\,^\\circ\\text{C}$ erwärmen und nachrichten. Was folgt nach EC2?',
+      options: [
+        'Zulässig bis $800\\,^\\circ\\text{C}$, sofern mit Wasser abgekühlt wird',
+        'Zulässig, allerdings verdoppelt sich die nötige Verankerungslänge $l_{bd}$',
+        'Unzulässig, weil Erwärmung entfestigt ($f_{yk}$ sinkt auf bis zu $250\\text{ N/mm}^2$ ab)',
+        'Erlaubt bei geringen Stahlausnutzungen $A_{s,\\mathrm{erf}} / A_{s,\\mathrm{vorh}} \\le 0{,}50$ am Endauflager'
+      ],
+      answerIdx: 2,
+      formula: '$\\text{Erwärmung } \\ge 500\\,^\\circ\\text{C} \\Rightarrow \\text{Verlust der Kaltverfestigung } (f_{yk} \\to 250\\text{ N/mm}^2)$',
+      skriptRef: 'MB II Kap. 6.5 (S. 161)',
+      hint: 'Denke an die Herstellung kaltverformter bzw. wärmebehandelter B500B-Stähle und die Temperaturgrenze im Skript.',
+      explanation: 'Bei Erwärmung ab $500\\,^\\circ\\text{C}$ verliert B500B seine Gefügestruktur bzw. Verfestigung – die Streckgrenze kann auf $\\approx 250\\text{ N/mm}^2$ abfallen, weshalb Warmbiegen unzulässig ist.'
+    }
+  ];
+
+  // =========================================================================
+  // STUFE 1 VERTIEFUNG (Kraftfluss, Herleitung & Norm-Reflexion, 15 Aufgaben)
+  // =========================================================================
+  var TASKS_STAGE1_HARD = {
+    d1: [
+      {
+        id: 'h1-d1-1',
+        title: 'Gleichgewicht & Wahl „viele dünne“ vs. „wenige dicke“ Stäbe',
+        prompt: 'Aus dem Gleichgewicht am verankerten Stab folgt $l_{b,\\mathrm{rqd}} = \\frac{\\varnothing}{4} \\cdot \\frac{\\sigma_{sd}}{f_{bd}}$. Was folgt daraus bei gleicher Stahlfläche $A_s$ für die Bewehrungswahl?',
+        options: [
+          'Wenige dicke Stäbe verankern deutlich kürzer als viele dünne Stäbe gleicher Stahlfläche',
+          'Die Verankerungslänge hängt ausschließlich von $f_{bd}$ ab und ist vom Stabdurchmesser unabhängig',
+          'Viele dünne Stäbe verankern kürzer (größeres Verhältnis $u/A_s = 4/\\varnothing$)',
+          'Dicke Stäbe ab $\\varnothing\\,25\\text{ mm}$ übertragen die gesamte Zugkraft über Stirndruck statt Verbund'
+        ],
+        answerIdx: 2,
+        formula: '$\\pi\\varnothing \\cdot l_{b,\\mathrm{rqd}} \\cdot f_{bd} = \\frac{\\pi\\varnothing^2}{4}\\sigma_{sd} \\Rightarrow l_{b,\\mathrm{rqd}} = \\frac{\\varnothing}{4}\\frac{\\sigma_{sd}}{f_{bd}}$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Gl. 6.14 (S. 165)',
+        hint: 'Setze die Stabzugkraft $A_s \\cdot \\sigma_{sd}$ mit der Mantelfläche $u \\cdot l_{b,\\mathrm{rqd}} \\cdot f_{bd}$ gleich und löse nach $l_{b,\\mathrm{rqd}}$ auf.',
+        explanation: 'Dünnere Stäbe besitzen pro Querschnittsfläche deutlich mehr Verbundmantel ($4/\\varnothing$) und bauen ihre Zugkraft entsprechend auf kürzerer Länge ab – bei sehr vielen dünnen Stäben sinkt jedoch der lichte Abstand.'
+      },
+      {
+        id: 'h1-d1-2',
+        title: 'Fertigteil-Wand liegend betoniert (Einbau vs. Betonierlage)',
+        prompt: 'Eine $450\\text{ mm}$ dicke Stahlbetonwand wird im Fertigteilwerk LIEGEND betoniert und später stehend eingebaut. Welcher Verbund gilt für die Bewehrungslage $400\\text{ mm}$ über dem Schalungsboden?',
+        options: [
+          'Mäßiger Verbund ($\\eta_1 = 0{,}7$) infolge Wasserblutens beim liegenden Betonieren',
+          'Guter Verbund ($\\eta_1 = 1{,}0$), weil die Wand im fertigen Bauwerk vertikal aufgestellt wird',
+          'Guter Verbund ($\\eta_1 = 1{,}0$), da Fertigteilwände grundsätzlich unabhängig von der Lage mit $\\eta_1 = 1{,}0$ rechnen',
+          'Mäßiger Verbund gilt nach Abb. 6-16 erst ab einer Gesamthöhe über $600\\text{ mm}$ im Endzustand'
+        ],
+        answerIdx: 0,
+        formula: '$\\text{Lage BEIM BETONIEREN entscheidet: } 300 < h = 450 \\le 600\\text{ mm},\\; y = 400 > 300\\text{ mm} \\Rightarrow \\eta_1 = 0{,}7$',
+        skriptRef: 'Lernkarte MB II (S. 2) & MB II Abb. 6-16 (S. 168)',
+        hint: 'Überlege, in welchem Prozess (Herstellung oder Endzustand) sich Setzungslunker unter den Rippen bilden.',
+        explanation: 'Maßgebend ist immer die Lage beim Betonieren (nicht im fertigen Bauwerk): Unter horizontal liegenden Stäben im oberen Bereich der $450\\text{ mm}$-Schicht sammelt sich Setzungs-/Blutwasser → $\\eta_1 = 0{,}7$.'
+      },
+      {
+        id: 'h1-d1-3',
+        title: 'Realistischer Verlauf von $\\sigma_s(x)$ und $\\tau_b(x)$',
+        prompt: 'Wie verlaufen Stahlspannung $\\sigma_s(x)$ und Verbundspannung $\\tau_b(x)$ entlang eines gezogenen Verankerungsstabes im ungerissenen Übergang qualitativ?',
+        options: [
+          '$\\tau_b$ ist direkt am freien Stabende maximal und am Einleitungsbeginn null',
+          '$\\sigma_s$ steigt über die gesamte Verankerungslänge bis zum freien Ende linear an',
+          'Sowohl $\\sigma_s$ als auch $\\tau_b$ bleiben über die volle Länge $l_{bd}$ konstant groß',
+          '$\\tau_b$ erreicht am Einleitungsbeginn ihr Maximum; EC2 mittelt auf $f_{bd}$'
+        ],
+        answerIdx: 3,
+        formula: '$\\frac{\\mathrm{d}\\sigma_s}{\\mathrm{d}x} = \\frac{4}{\\varnothing}\\,\\tau_b(x) \\;\\longrightarrow\\; \\text{EC2-Idealisation: } \\tau_b \\equiv f_{bd} = \\text{const.}$',
+        skriptRef: 'Lernkarte MB II (S. 2) & MB I Kap. 3.3.2 (S. 45–46)',
+        hint: 'Am Beginn der Verankerung ist der Schlupf zwischen Stahl und Beton am größten; die Ableitung von $\\sigma_s(x)$ liefert $\\tau_b(x)$.',
+        explanation: 'Wegen des größten Schlupfes am Anfang der Verankerungsstrecke entsteht dort die höchste Verbundspannung $\\tau_b$, bevor sich beide abbauen. EC2 idealisiert dies plastisch auf konstantes $f_{bd}$.'
+      }
+    ],
+    d2: [
+      {
+        id: 'h1-d2-1',
+        title: 'Basis-EC2 ($\\alpha_2, \\alpha_3$) vs. NA(DE)',
+        prompt: 'Im Basis-EC2 mindern $\\alpha_2$ (Betondeckung) und $\\alpha_3$ (nicht angeschweißte Querbewehrung) $l_{bd}$ ab, während der deutsche NA(DE) beide zu $1{,}0$ setzt. Was ist der Hauptgrund?',
+        options: [
+          'In Deutschland treten wegen enger Bügel keine Spaltzugkräfte im Beton auf',
+          'Streuungen der tatsächlichen Betondeckung auf der Baustelle und einfachere Tabellen',
+          'Weil der deutsche NA(DE) für $f_{yd}$ immer den doppelten Sicherheitsbeiwert ansetzt',
+          'Weil $\\alpha_2$ und $\\alpha_3$ in anderen Ländern ausschließlich für Spannbeton gelten'
+        ],
+        answerIdx: 1,
+        formula: '$\\text{NA(DE): } \\alpha_2 = 1{,}0,\\; \\alpha_3 = 1{,}0 \\;|\\; \\text{Basis-EC2: } \\alpha_2,\\alpha_3 \\in [0{,}7; 1{,}0]$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Kap. 6.7.3 (S. 166)',
+        hint: 'Denke an Ausführungsgenauigkeiten (Abstandhalter) und die Übersichtlichkeit von Bemessungstafeln (Tab. 6-9).',
+        explanation: 'Ausführungstoleranzen der Betondeckung können eine berechnete Abminderung schnell aufzehren; zudem erspart $\\alpha_2 = \\alpha_3 = 1{,}0$ Fallunterscheidungen in Bemessungstafeln.'
+      },
+      {
+        id: 'h1-d2-2',
+        title: 'Geometrie-Ableitung am Versuchsbalken (Lernkarte)',
+        prompt: 'Der Versuchsbalken ($b = 200\\text{ mm}$, $h = 300\\text{ mm}$) hat $c_{\\mathrm{nom}} = 20\\text{ mm}$ auf den Bügel $\\varnothing\\,12$ (Bügelaußenmaß $160\\times 260\\text{ mm}$) und unten mittig $1\\,\\varnothing\\,16$. Wie groß sind untere Deckung $c_{\\mathrm{unten}}$ und Nutzhöhe $d$?',
+        options: [
+          '$c_{\\mathrm{unten}} = 32\\text{ mm}$ bis Unterkante $\\varnothing\\,16$ und $d = 260\\text{ mm}$',
+          '$c_{\\mathrm{unten}} = 20\\text{ mm}$ bis Unterkante $\\varnothing\\,16$ und $d = 272\\text{ mm}$',
+          '$c_{\\mathrm{unten}} = 40\\text{ mm}$ bis Unterkante $\\varnothing\\,16$ und $d = 252\\text{ mm}$',
+          '$c_{\\mathrm{unten}} = 32\\text{ mm}$ bis Unterkante $\\varnothing\\,16$ und $d = 280\\text{ mm}$'
+        ],
+        answerIdx: 0,
+        formula: '$c_{\\mathrm{unten}} = c_{\\mathrm{nom}} + \\varnothing_{\\text{Bü}} = 20 + 12 = 32\\text{ mm};\\quad d = 300 - 32 - \\frac{16}{2} = 260\\text{ mm}$',
+        skriptRef: 'Lernkarte MB II (S. 1–2) & MB II Kap. 6.7 (S. 165)',
+        hint: 'Addiere zur Bügeldeckung den Bügeldurchmesser und ziehe zusätzlich den halben Längsstab $\\varnothing\\,16/2$ von $h$ ab.',
+        explanation: 'Auf den Bügel liegen $20\\text{ mm}$, der Bügelschenkel misst $12\\text{ mm}$ ($\\Rightarrow c_{\\mathrm{unten}} = 32\\text{ mm}$). Bis zur Stabachse von $\\varnothing\\,16$ fehlen weitere $8\\text{ mm}$, also $d = 300 - 40 = 260\\text{ mm}$.'
+      },
+      {
+        id: 'h1-d2-3',
+        title: 'Normabweichungen am Versuchsbalken kritisch bewerten',
+        prompt: 'Der Versuchsbalken unterschreitet nach Norm Endverankerung, Bügelabstand und Stoß-Querbewehrung. Welche Abweichung ist fürs Stoßversagen gewollt, und welche gefährdet die Versuchsaussage?',
+        options: [
+          'Gewollt ist ein Auflagerbruch am Ende; gefährlich wäre nur das Biegeversagen im Stoßbereich',
+          'Alle normativen Abweichungen sind rein rechnerisch ohne jede Auswirkung auf den Balkenversuch',
+          'Gewollt ist weniger Stoß-Querbewehrung; kritisch wäre ein vorzeitiger Auflagerbruch',
+          'Gewollt ist das vorzeitige Fließen der oberen $2\\,\\varnothing\\,8$; der Stoß unten bleibt unkritisch'
+        ],
+        answerIdx: 2,
+        formula: '$\\text{Versuchsziel: Stoßversagen beobachten} \\;\\bot\\; \\text{Aussage gefährdet durch Auflager-/Schubbruch}$',
+        skriptRef: 'Lernkarte MB II (S. 3–4) & MB II Kap. 6.7.5 (S. 169)',
+        hint: 'Welcher Versagensmechanismus soll im Vierpunkt-Biegeversuch untersucht werden, und welches Vorzeitversagen würde ihn verdecken?',
+        explanation: 'Da der Stoß untersucht werden soll, ist der große Bügelabstand im Bereich $V=0$ bewusst gewählt. Eine zu kurze Endverankerung am Auflager würde hingegen den Balken vor Erreichen der Stoßtragfähigkeit zum Versagen bringen.'
+      }
+    ],
+    d3: [
+      {
+        id: 'h1-d3-1',
+        title: 'Stoßlage im Versuchsbalken & erster Biegeriss',
+        prompt: 'Der Versuchsbalken wird durch zwei symmetrische Einzellasten im Drittelspunkt ($a = 1{,}0\\text{ m}$) belastet; der $800\\text{-mm}$-Stoß liegt mittig dazwischen. Wo entstehen Querkraft $V$, Moment $M$ und der erste Biegeriss?',
+        options: [
+          'Im Stoß wirkt maximale Querkraft $V_{\\max}$; der erste Biegeriss entsteht am Endauflager',
+          'Im Stoß gilt $M = 0$ und $V = V_{\\max}$; der erste Riss liegt in der Stoßmitte',
+          'Beide Einzellasten wirken außerhalb der Stützweite; Risse treten ausschließlich über den Bügeln auf',
+          'Im Stoß ist $M = M_{\\max}$ konstant und $V = 0$; erster Riss meist am Stoßende'
+        ],
+        answerIdx: 3,
+        formula: '$\\text{Konstantmomentenbereich: } V = 0,\\; M = F\\cdot a;\\quad \\text{Steifigkeitssprung am Stoßende}$',
+        skriptRef: 'Lernkarte MB II (S. 1, 3) & MB II Kap. 6.6 (S. 163)',
+        hint: 'Zeichne gedanklich $M$- und $V$-Linie unter zwei gleichen Einzellasten und achte auf den Wechsel von $2\\,A_s$ (Stoß) auf $1\\,A_s$.',
+        explanation: 'Zwischen den beiden gleichen Lasten ist das Biegemoment konstant maximal und die Querkraft null. An den Stoßenden fällt die Bewehrung abrupt auf $1\\,\\varnothing\\,16$ ab → dort entsteht typischerweise der erste Biegeriss.'
+      },
+      {
+        id: 'h1-d3-2',
+        title: 'Einfluss geneigter Bügel ($\\alpha < 90^\\circ$) auf $a_l$',
+        prompt: 'Wie verändert sich das Versatzmaß $a_l = 0{,}5\\,z\\,(\\cot\\theta - \\cot\\alpha)$ eines Balkens mit $\\cot\\theta = 1{,}5$, wenn statt vertikaler Bügel ($90^\\circ$) um $\\alpha = 60^\\circ$ geneigte Bügel eingesetzt werden?',
+        options: [
+          '$a_l$ wächst von $0{,}75\\,z$ auf über $1{,}04\\,z$ (Addition von $\\cot 60^\\circ$)',
+          '$a_l$ sinkt von $0{,}75\\,z$ auf ca. $0{,}46\\,z$, da geneigte Bügel Zugkraft umlenken',
+          '$a_l$ bleibt konstant bei $0{,}75\\,z$, weil für das Versatzmaß allein der Druckstrebenwinkel $\\theta$ zählt',
+          '$a_l$ wird durch die Bügelneigung gleich $d$ wie bei schubbewehrungsfreien Platten'
+        ],
+        answerIdx: 1,
+        formula: '$\\cot 60^\\circ \\approx 0{,}577 \\Rightarrow a_l = 0{,}5\\,z\\,(1{,}5 - 0{,}577) \\approx 0{,}46\\,z$',
+        skriptRef: 'MB II Kap. 6.6.1, Gl. 6.8 (S. 164)',
+        hint: 'Berechne $\\cot 60^\\circ = 1/\\tan 60^\\circ$ und setze ihn in Gl. (6.8) ein.',
+        explanation: 'Geneigte Bügel ($\\cot\\alpha > 0$) tragen einen Teil der horizontalen Gleichgewichtskomponente ab und verringern dadurch den horizontalen Versatz $a_l$ zwischen $M/z$ und $F_s$.'
+      },
+      {
+        id: 'h1-d3-3',
+        title: 'Warum $F_{sd} \\ge 0{,}5\\,V_{Ed}$ am Endauflager?',
+        prompt: 'Bei sehr steiler Druckstrebe ($\\cot\\theta = 1{,}0$) und geneigten Bügeln ergäbe $V_{Ed}\\cdot\\frac{a_l}{z}$ weniger als $0{,}5\\,V_{Ed}$. Warum fordert EC2 trotzdem mindestens $F_{sd} \\ge 0{,}5\\,V_{Ed}$?',
+        options: [
+          'Wegen Streuung der Rissneigung und direkter Abstützung am Auflagerknoten',
+          'Weil am gelenkigen Endauflager immer das volle Feldmoment $M_{\\max}/z$ verankert werden muss',
+          'Weil sonst der Beton im Auflagerknoten selbst unter reinem Druck sofort auf Zug zerreißt',
+          'Weil in Deutschland nach NA(D) grundsätzlich nur vertikale Bügel ($\\cot\\alpha = 0$) erlaubt sind'
+        ],
+        answerIdx: 0,
+        formula: '$F_{sd} = V_{Ed} \\cdot \\frac{a_l}{z} + N_{Ed} \\ge \\frac{V_{Ed}}{2}\\text{ (EC2 Gl. 9.3DE)}$',
+        skriptRef: 'MB II Kap. 6.6.1, Gl. 6.9 (S. 164)',
+        hint: 'Überlege, was passiert, wenn sich die letzte Druckstrebe flacher als angesetzt direkt auf das Auflager abstützt.',
+        explanation: 'Selbst wenn das gewählte Fachwerkmodell rechnerisch weniger ergibt, erzwingt die sichere Knotenausbildung am Endauflager gegen unerwartet flache Druckstreben eine Mindestzugkraft von $0{,}5\\,V_{Ed}$.'
+      }
+    ],
+    d4: [
+      {
+        id: 'h1-d4-1',
+        title: 'Kraftfluss im Übergreifungsstoß ($l_0 \\neq 2\\,l_{b,\\mathrm{rqd}}$)',
+        prompt: 'Warum ist ein Übergreifungsstoß NICHT als „zwei Verankerungen hintereinander“ ($l_0 = 2\\,l_{b,\\mathrm{rqd}}$) zu verstehen, und wie verhalten sich die Stabkräfte im Stoß?',
+        options: [
+          'Die Zugkraft fließt nacheinander erst in den Beton und dann in den Folgestab',
+          'In der Stoßmitte wird die Summe null; an beiden Enden ist sie $2\\,F_s$',
+          'Beide Stäbe übertragen parallel über schräge Druckstreben ($F_{s1}+F_{s2}=F_s$)',
+          'Die Verbundspannung ist ausschließlich in der Stoßmitte maximal und an beiden Stoßenden genau null'
+        ],
+        answerIdx: 2,
+        formula: '$F_{s1}(x) + F_{s2}(x) = F_s = \\text{const.},\\quad \\tau_b(x)\\text{ an den Stoßenden max.}$',
+        skriptRef: 'Lernkarte MB II (S. 2–3) & MB II Kap. 6.8 (S. 170)',
+        hint: 'Freischnitt an beliebiger Stelle $x$ im Stoß: Gleichgewicht in Längsrichtung liefert sofort die Summe der Stahlkräfte.',
+        explanation: 'Im Übergreifungsstoß verlaufen Ab- und Aufbau der Spannungen gleichzeitig über schräge Betondruckstreben. Das Längsgleichgewicht fordert an jedem Schnitt $F_{s1}(x)+F_{s2}(x)=F_s$.'
+      },
+      {
+        id: 'h1-d4-2',
+        title: 'Bügelbedarf trotz $V = 0$ & Spaltriss-Geometrie',
+        prompt: 'Im Konstantmomentenbereich gilt $V = 0$. Warum braucht der Stoß dort trotzdem Bügel, und welche Bügelschenkel kreuzen den horizontalen bzw. vertikalen Spaltriss?',
+        options: [
+          'Nur zur Korb-Montage; Spaltrisse kreuzen den Stab ausschließlich unter $45^\\circ$ zur Balkenlängsachse',
+          'Nur bei Druckstößen nötig; die untere Betondeckung nimmt den Querzug auf',
+          'Wegen Schwindspannungen; der obere Schenkel schneidet beide Risse direkt',
+          'Druckstreben erzeugen Querzug: vertikale Schenkel kreuzen Horizontal-, untere den Vertikalriss'
+        ],
+        answerIdx: 3,
+        formula: '$\\text{Druckstreben zwischen Stäben} \\Rightarrow \\text{Spaltzug} \\Rightarrow \\text{Bügelschenkel senkrecht zum Riss}$',
+        skriptRef: 'Lernkarte MB II (S. 2–3) & MB II Kap. 6.8.1 (S. 171)',
+        hint: 'Skizziere die Kraftumlenkung zwischen zwei nebeneinander liegenden Stäben im Querschnitt und prüfe, wo sich ein Riss öffnet.',
+        explanation: 'Unabhängig von $V$ erzeugen die schrägen Druckstreben im Stoß Querzugkräfte. Liegen Stäbe nebeneinander, kreuzt der untere Bügelschenkel den vertikalen Riss nach unten und die vertikalen Schenkel mögliche seitliche Spaltrisse.'
+      },
+      {
+        id: 'h1-d4-3',
+        title: 'Lage der Querbewehrung in den äußeren Stoßdritteln',
+        prompt: 'Warum fordert EC2 bei $\\varnothing \\ge 16\\text{ mm}$, dass die Stoß-Querbewehrung speziell in den ÄUSSEREN DRITTELN der Übergreifungslänge mit $s \\le 150\\text{ mm}$ liegt?',
+        options: [
+          'Weil der umschließende Beton in der Stoßmitte im Versuch stets vollständig ungerissen bleibt',
+          'Weil Spannungsgradient $\\mathrm{d}\\sigma_s/\\mathrm{d}x$ und Spaltkräfte an den Enden maximal sind',
+          'Weil das äußere Biegemoment über den gesamten Stoß ausschließlich an beiden äußeren Enden angreift',
+          'Weil in der Stoßmitte bereits die konstruktiven Montagestäbe sämtlichen Spaltzug übernehmen können'
+        ],
+        answerIdx: 1,
+        formula: '$\\tau_b(x) \\propto \\frac{\\mathrm{d}\\sigma_s}{\\mathrm{d}x}\\text{ an den Stoßenden max.} \\Rightarrow \\text{Bügel in äußeren Dritteln}$',
+        skriptRef: 'Lernkarte MB II (S. 2–3) & MB II Kap. 6.8.1 (S. 171)',
+        hint: 'Verbinde die Verbunden-Spannungsverteilung $\\tau_b(x)$ über $l_0$ aus Schritt 2 mit der lokalen Größe des Spaltzugs.',
+        explanation: 'Da die Stahlspannung am jeweiligen Stabende steil ansteigt, konzentrieren sich Verbund- und Spaltzugspannungen auf die äußeren Stoßdrittel – genau dort muss die Querbewehrung den Riss vernähen.'
+      }
+    ],
+    d5: [
+      {
+        id: 'h1-d5-1',
+        title: 'Hoch ausgenutzter 2-Ebenen-Mattenstoß ($\\ge 80\\,\\%$)',
+        prompt: 'Welche Zusatzmaßnahme schreibt EC2 vor, wenn ein Zwei-Ebenen-Mattenstoß in der Hauptbewehrung zu mindestens $80\\,\\%$ der Streckgrenze ausgenutzt wird?',
+        options: [
+          'Kleinstes $d$ ansetzen und $\\sigma_s$ im Rissbreitennachweis um $+25\\,\\%$ erhöhen',
+          'Die Übergreifungslänge $l_0$ darf pauschal um $\\alpha_7 = 0{,}5$ gekürzt werden',
+          'Auf die Querbewehrung nach Tab. 6-11 darf ab $80\\,\\%$ komplett verzichtet werden',
+          'Es müssen mindestens drei Mattenlagen in derselben Ebene direkt übereinander angeordnet werden'
+        ],
+        answerIdx: 0,
+        formula: '$\\text{Ausnutzung } \\ge 80\\,\\% \\Rightarrow d_{\\min}\\text{ ansetzen } \\&\\; \\sigma_{s,\\text{Riss}} = 1{,}25\\cdot\\sigma_s$',
+        skriptRef: 'MB II Kap. 6.1.2.2 (S. 153) & Kap. 6.8.6 (S. 172)',
+        hint: 'Schau in die Regeln zum Zwei-Ebenen-Mattenstoß auf S. 153 und S. 172 des Skripts.',
+        explanation: 'Bei hoher Ausnutzung ($\\ge 80\\,\\%$) fallen geringerer Hebelarm der zurückliegenden Ebene und konzentrierte Rissbildung an der Stoßkante ins Gewicht: kleinstes $d$ ansetzen und $+25\\,\\%$ Stahlspannung im Rissbreitennachweis!'
+      },
+      {
+        id: 'h1-d5-2',
+        title: 'Abstand einer Schweißung vom Biegebereich',
+        prompt: 'Ab welchem Mindestabstand $a$ vom Beginn einer Krümmung darf an Betonstahl B500B ohne verschärften Biegerollendurchmesser ($100\\,\\varnothing$ / $500\\,\\varnothing$) geschweißt werden?',
+        options: [
+          'Bereits ab $a \\ge 1{,}0\\,\\varnothing$ auf der Innenseite',
+          'Ab $a \\ge 2{,}0\\,\\varnothing$, sofern C30/37 vorliegt',
+          'Mindestens $a \\ge 4\\,\\varnothing$ vom Beginn der Biegung entfernt',
+          'Schweißen an gebogenen Stäben erfordert immer $a \\ge 20\\,\\varnothing$'
+        ],
+        answerIdx: 2,
+        formula: '$a \\ge 4\\,\\varnothing\\text{ (sonst } D \\ge 100\\,\\varnothing\\text{ außen bzw. } 500\\,\\varnothing\\text{ innen)}$',
+        skriptRef: 'MB II Kap. 6.5 (S. 161) & Kap. 6.8.4 (S. 174)',
+        hint: 'Vergleiche den Grenzwert in der Skizze zum Schweißen im Biegebereich auf Skript S. 161.',
+        explanation: 'Innerhalb von $a < 4\\,\\varnothing$ um eine Biegung überlagern sich Kaltverformungs-Eigenspannungen und Wärmeeinflusszone extrem ungünstig (Sonderbiegerollen bis $500\\,\\varnothing$).'
+      },
+      {
+        id: 'h1-d5-3',
+        title: 'Verbund- und Deckungsregeln bei Stabbündeln',
+        prompt: 'Warum verlangt EC2 für ein Stabbündel ($\\varnothing_n = \\varnothing\\sqrt{n_b}$) erhöhte Betondeckung $c_{\\mathrm{nom}} > \\varnothing_n$ und nur gerade Einzelstab-Verankerungen?',
+        options: [
+          'Weil Bündelstäbe grundsätzlich glatt gewalzt sind und gar keine Querrippen besitzen',
+          'Weil sich der Vergleichsdurchmesser bei Bündeln mathematisch um den Faktor $\\sqrt{n_b}$ halbiert',
+          'Weil Stabbündel nach Norm ausschließlich in vorgespannten Fertigteil-Hohlplatten erlaubt sind',
+          'Weil im Zwickel Beton fehlt und starke Spaltwirkung rund um $\\varnothing_n$ entsteht'
+        ],
+        answerIdx: 3,
+        formula: '$\\varnothing_n = \\varnothing\\cdot\\sqrt{n_b} \\le 55\\text{ mm};\\quad c_{\\mathrm{nom}} > \\varnothing_n;\\quad \\eta_2(\\varnothing_n)\\text{ beachten!}$',
+        skriptRef: 'MB II Kap. 6.9.2, Gl. 6.26 (S. 183)',
+        hint: 'Vergleiche Umfang von $n_b$ Einzelstäben mit einem umhüllenden Kreis $\\varnothing_n$ sowie das Verhalten beim Biegen eines Bündels.',
+        explanation: 'Im Berührungszwickel umfließt Beton die Stäbe schlechter und ein gebogenes Bündel würde massiv absprengen. Daher gilt $\\varnothing_n$ als Ersatzstab inkl. $c_{\\mathrm{nom}} > \\varnothing_n$ und nur gestaffelte gerade Verankerung.'
+      }
+    ]
+  };
+
+  // =========================================================================
+  // STUFE 2 VERTIEFUNG (15 INTERAKTIVE 64-BIT CANVAS-CHALLENGES)
+  // =========================================================================
+  var CHALLENGES_STAGE2_HARD = {
+    d1: [
+      {
+        id: 'h2-d1-1',
+        difficulty: 'vertiefung',
+        title: 'Brücken-Unterzug mit Großstab ($h = 800\\text{ mm}$, $\\varnothing\\,40$)',
+        concrete: 'C35/45',
+        fck: 35,
+        dia: 40,
+        hMm: 800,
+        barDistFromBottomMm: 420,
+        angleDeg: 0,
+        isSlipform: false,
+        hideZoneGuide: true,
+        fbdTol: 0.08,
+        prompt: 'In einem $h = 800\\text{ mm}$ hohen Brücken-Unterzug (C35/45) liegt ein großer horizontaler Zugstab $\\varnothing\\,40\\text{ mm}$ bei $y = 420\\text{ mm}$ über Unterkante (keine Grenzlinien eingeblendet). Bestimme Verbundzone und $f_{bd}$ inkl. $\\eta_2$!',
+        hint: 'Prüfe zuerst den Abstand zur Betonieroberfläche nach Abb. 6-16 ($h > 600\\text{ mm}$) und wende Gl. (3.39) für $\\varnothing > 32\\text{ mm}$ an: $f_{bd} = 0{,}315\\cdot\\eta_1\\cdot\\eta_2\\cdot f_{ck}^{2/3}$.',
+        skriptRef: 'MB II Abb. 6-16 d) & Gl. 6.20 (S. 168); MB I Gl. 3.39 (S. 45)'
+      },
+      {
+        id: 'h2-d1-2',
+        difficulty: 'vertiefung',
+        title: 'Elbtower-Kern im Gleitbauverfahren ($h = 500\\text{ mm}$)',
+        concrete: 'C40/50',
+        fck: 40,
+        dia: 16,
+        hMm: 500,
+        barDistFromBottomMm: 80,
+        angleDeg: 0,
+        isSlipform: true,
+        hideZoneGuide: true,
+        fbdTol: 0.08,
+        prompt: 'Der Wandabschnitt ($h = 500\\text{ mm}$, C40/50) wird im GLEITSCHALUNGSVERFAHREN betoniert; der Stab $\\varnothing\\,16$ liegt nur $80\\text{ mm}$ über dem Schalungsfuß. Bestimme den maßgebenden Verbund und $f_{bd}$!',
+        hint: 'Achte auf die Bauart (Gleitschalung) in Skript Kap. 6.7.4–6.7.5 (S. 168): Sie überschreibt die reine Höhenregel!',
+        skriptRef: 'MB II Kap. 6.7.4–6.7.5 (S. 168) & MB I Tab. 3.5 (S. 45)'
+      },
+      {
+        id: 'h2-d1-3',
+        difficulty: 'vertiefung',
+        title: 'Schrägstab im hohen Wandkopf ($h = 900\\text{ mm}$, $\\alpha = 60^\\circ$)',
+        concrete: 'C20/25',
+        fck: 20,
+        dia: 16,
+        hMm: 900,
+        barDistFromBottomMm: 780,
+        angleDeg: 60,
+        isSlipform: false,
+        hideZoneGuide: true,
+        fbdTol: 0.08,
+        prompt: 'In einer $h = 900\\text{ mm}$ hohen Wand (C20/25) liegt eine Schrägbewehrung $\\varnothing\\,16$ nur $120\\text{ mm}$ unter Oberkante, jedoch unter einem Winkel $\\alpha = 60^\\circ$ zur Horizontalen geneigt. Wähle Zone & $f_{bd}$!',
+        hint: 'Prüfe Abb. 6-16 a) auf Skript S. 168 für Stabneigungen $45^\\circ \\le \\alpha \\le 90^\\circ$ und berechne $f_{bd} = 0{,}315\\cdot\\eta_1\\cdot 20^{2/3}$.',
+        skriptRef: 'MB II Abb. 6-16 a) (S. 168) & MB I Tab. 3.5 (S. 45)'
+      }
+    ],
+    d2: [
+      {
+        id: 'h2-d2-1',
+        difficulty: 'vertiefung',
+        title: 'Randdeckung-Falle am Endauflager ($c_d = 45\\text{ mm} < 3\\,\\varnothing$)',
+        concrete: 'C25/30',
+        fck: 25,
+        dia: 20,
+        isTension: true,
+        isGoodBond: true,
+        cdMm: 45,
+        bendDiaFactor: 7,
+        requiredForm: 'hook90',
+        allowAnyBentTension: true,
+        isDirectSupport: true,
+        asRatio: 1.0,
+        prompt: 'Zugstab $\\varnothing\\,20$ (C25/30, guter Verbund, direkte Auflagerung) wird mit Winkelhaken verankert, besitzt aber nur $c_d = 45\\text{ mm}$ Betondeckung! Prüfe die $\\alpha_1$-Bedingung, aktiviere direkte Lagerung und stelle $l_{bd}$ ein!',
+        hint: 'Prüfe die Bedingung $c_d \\ge 3\\,\\varnothing$ für $\\alpha_1 = 0{,}7$ in der Tabelle auf S. 166 – welche Faktoren bleiben in $l_{bd} = \\alpha_1\\cdot\\alpha_5\\cdot l_{b,\\mathrm{rqd}}$ übrig?',
+        skriptRef: 'MB II Kap. 6.7.3 & Tab. 6-9 (S. 166, 169)'
+      },
+      {
+        id: 'h2-d2-2',
+        difficulty: 'vertiefung',
+        title: 'Versuchsbalken-Endverankerung (Lernkarte: geringe Ausnutzung)',
+        concrete: 'C30/37',
+        fck: 30,
+        dia: 16,
+        isTension: true,
+        isGoodBond: true,
+        cdMm: 32,
+        bendDiaFactor: 4,
+        requiredForm: 'straight',
+        allowAnyBentTension: false,
+        isDirectSupport: true,
+        asRatio: 0.15,
+        prompt: 'Endverankerung wie im Versuchsbalken: Gerader Zugstab $\\varnothing\\,16$ (C30/37, guter Verbund), direkte Auflagerung, jedoch nur $15\\,\\%$ Ausnutzung ($A_{s,\\mathrm{erf}}/A_{s,\\mathrm{vorh}} = 0{,}15$). Bestimme die maßgebende Länge $l_{bd}$!',
+        hint: 'Berechne sowohl den abgeminderten Ausdruck mit $0{,}15$ als auch $l_{b,\\min} = \\max\\{0{,}3\\cdot l_{b,\\mathrm{rqd}};\\; 10\\,\\varnothing\\}$ nach Gl. (6.16) (immer mit unreduziertem $l_{b,\\mathrm{rqd}}$!).',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Gl. 6.15–6.16 (S. 165)'
+      },
+      {
+        id: 'h2-d2-3',
+        difficulty: 'vertiefung',
+        title: 'Druckstab im mäßigen Verbund & $45\\,\\%$ Ausnutzung',
+        concrete: 'C25/30',
+        fck: 25,
+        dia: 20,
+        isTension: false,
+        isGoodBond: false,
+        cdMm: 80,
+        bendDiaFactor: 7,
+        requiredForm: 'straight',
+        allowAnyBentTension: false,
+        isDirectSupport: false,
+        asRatio: 0.45,
+        maxLenMm: 1450,
+        prompt: 'DRUCKSTAB $\\varnothing\\,20$ (C25/30) im MÄSSIGEN Verbund ($\\eta_1 = 0{,}7$) mit Ausnutzungsgrad $A_{s,\\mathrm{erf}}/A_{s,\\mathrm{vorh}} = 0{,}45$. Wähle die zulässige Form und stelle $l_{bd}$ korrekt ein!',
+        hint: 'Lies Tab. 6-9 für mäßigen Verbund ab, prüfe das Hakenverbot für Druckstäbe und vergleiche $0{,}45\\cdot l_{b,\\mathrm{rqd}}$ mit $l_{b,\\min} = \\max\\{0{,}6\\cdot l_{b,\\mathrm{rqd}};\\; 10\\,\\varnothing\\}$ (Gl. 6.17).',
+        skriptRef: 'MB II Kap. 6.7.2–6.7.3 & Tab. 6-9 (S. 165–169)'
+      }
+    ],
+    d3: [
+      {
+        id: 'h2-d3-1',
+        difficulty: 'vertiefung',
+        title: 'Balken mit geneigten Bügeln ($\\cot\\alpha = 0{,}6$) & Zugkraft $N_{Ed}$',
+        isSlab: false,
+        zMm: 500,
+        dMm: 555,
+        cotTheta: 2.0,
+        cotAlpha: 0.6,
+        vEdKn: 200,
+        nEdKn: 50,
+        totalFieldBars: 4,
+        requiredSharePct: 25,
+        prompt: 'Unterzug ($z = 500\\text{ mm}$, $\\cot\\theta = 2{,}0$) mit GENEIGTEN BÜGELN ($\\cot\\alpha = 0{,}6$), Querkraft $V_{Ed} = 200\\text{ kN}$ UND Zugnormalkraft $N_{Ed} = +50\\text{ kN}$! Berechne $a_l$, führe mind. $25\\,\\%$ der Bewehrung durch und bestimme $F_{sd}$!',
+        hint: 'Verwende Gl. (6.8) $a_l = 0{,}5\\,z\\,(\\cot\\theta - \\cot\\alpha)$ und Gl. (6.9) $F_{sd} = V_{Ed}\\cdot\\frac{a_l}{z} + N_{Ed} \\ge 0{,}5\\,V_{Ed}$.',
+        skriptRef: 'MB II Kap. 6.6.1, Gl. 6.8–6.9 (S. 164)'
+      },
+      {
+        id: 'h2-d3-2',
+        difficulty: 'vertiefung',
+        title: 'Auflageranteil nach Zugkraft ($4$ Stäbe à $100\\text{ kN}$, $0{,}5\\,V_{Ed}$)',
+        isSlab: false,
+        zMm: 600,
+        dMm: 667,
+        cotTheta: 1.6,
+        cotAlpha: 0.8,
+        vEdKn: 360,
+        nEdKn: 0,
+        totalFieldBars: 4,
+        requiredSharePct: 50,
+        prompt: 'Träger mit geneigten Bügeln ($z = 600\\text{ mm}$, $\\cot\\theta = 1{,}6$, $\\cot\\alpha = 0{,}8$, $V_{Ed} = 360\\text{ kN}$, $N_{Ed} = 0$). Die 4 unteren Feldstäbe tragen je $100\\text{ kN}$ Zugkraft. Bestimme $a_l$, die maßgebende Auflagerkraft $F_{sd}$ und wie viel Prozent der 4 Stäbe dafür bis ins Auflager durchlaufen müssen!',
+        hint: 'Prüfe bei $F_{sd}$ unbedingt die Untergrenze $0{,}5\\,V_{Ed}$! Berechne dann, wie viele der $100\\text{-kN}$-Stäbe diese Kraft aufnehmen können ($\\ge 25\\,\\%$-Regel allein genügt nicht!).',
+        skriptRef: 'MB II Kap. 6.6.1, Gl. 6.8–6.9 & Kap. 6.7.5 (S. 164, 169)'
+      },
+      {
+        id: 'h2-d3-3',
+        difficulty: 'vertiefung',
+        title: 'Plattenstreifen mit Zugnormalkraft ($N_{Ed} = +45\\text{ kN}$)',
+        isSlab: true,
+        zMm: 288,
+        dMm: 320,
+        cotTheta: 1.0,
+        cotAlpha: 0,
+        vEdKn: 160,
+        nEdKn: 45,
+        totalFieldBars: 4,
+        requiredSharePct: 25,
+        prompt: 'Schubbewehrungsfreier Plattenstreifen ($d = 320\\text{ mm}$, $z = 288\\text{ mm}$, $V_{Ed} = 160\\text{ kN}$) unter Zwang-Zugnormalkraft $N_{Ed} = +45\\text{ kN}$. Stelle $a_l$ für Platten ein, sichere den Auflageranteil und berechne $F_{sd}$!',
+        hint: 'Bei Platten ist $a_l = d$ (Gl. 6.8); danach in Gl. (6.9) zusätzlich $+N_{Ed}$ addieren.',
+        skriptRef: 'MB II Kap. 6.6.1, Gl. 6.8–6.9 (S. 164)'
+      }
+    ],
+    d4: [
+      {
+        id: 'h2-d4-1',
+        difficulty: 'vertiefung',
+        title: 'Lernkarten-Versuchsbalken: Zugstoß ($\\varnothing\\,16$, C30/37, 100 %)',
+        concrete: 'C30/37',
+        fck: 30,
+        dia: 16,
+        isTension: true,
+        isGoodBond: true,
+        barCount: 4,
+        largeSpacing: true,
+        requireStaggered: false,
+        requireUnstaggered: true,
+        expectedShare: 100,
+        prompt: 'Versuchsbalken-Stoß nach Lernkarte: Alle statischen Zugstäbe $\\varnothing\\,16$ (C30/37, guter Verbund) liegen UNVERSETZT im selben Schnitt ($100\\,\\% > 33\\,\\%$), erfüllen aber $a \\ge 8\\,\\varnothing$ und $c_1 = 84\\text{ mm} \\ge 4\\,\\varnothing$. Bestimme $\\alpha_6$ (Fußnote b), $l_0$ und die nötige Querbewehrung!',
+        hint: 'Behalte die unversetzte $100\\,\\%$-Anordnung bei, prüfe Tab. 6-10 Fußnote b) für große Abstände und kontrolliere die Querbewehrungsbedingung ($\\varnothing \\ge 16\\text{ mm}$ bzw. Stoßanteil $\\ge 25\\,\\%$).',
+        skriptRef: 'Lernkarte MB II (S. 1–3) & MB II Tab. 6-10 (S. 170–171)'
+      },
+      {
+        id: 'h2-d4-2',
+        difficulty: 'vertiefung',
+        title: 'Mäßiger Verbund & Stababstandszuschlag ($e = 110\\text{ mm}$)',
+        concrete: 'C35/45',
+        fck: 35,
+        dia: 20,
+        isTension: true,
+        isGoodBond: false,
+        barCount: 4,
+        largeSpacing: false,
+        clearGapMm: 110,
+        prompt: 'Oberer Zugstoß $\\varnothing\\,20$ in C35/45 bei MÄSSIGEM Verbund (enger Abstand zwischen Nachbarstößen), bei dem die Stoßpartner selbst einen lichten Abstand von $e = 110\\text{ mm} > 4\\,\\varnothing$ aufweisen! Optimiere versetzt ($\\le 33\\,\\%$), wähle $\\alpha_6$, berechne $l_0$ inkl. Abstandszuschlag und schalte die Querbewehrung ein!',
+        hint: 'Bestimme $l_{b,\\mathrm{rqd}}$ für C35/45 mäßigen Verbund aus Tab. 6-9, multipliziere mit $\\alpha_6$ (Tab. 6-10) und addiere den Mehrabstand $\\Delta l_0 = e - 4\\,\\varnothing$ (Kap. 6.8.5, S. 182).',
+        skriptRef: 'MB II Tab. 6-9/6-10 & Kap. 6.8.5 (S. 169–171, 182)'
+      },
+      {
+        id: 'h2-d4-3',
+        difficulty: 'vertiefung',
+        title: 'Stützen-Druckstoß im mäßigen Verbund ($80\\,\\%$ Ausnutzung)',
+        concrete: 'C25/30',
+        fck: 25,
+        dia: 20,
+        isTension: false,
+        isGoodBond: false,
+        barCount: 4,
+        largeSpacing: false,
+        asRatio: 0.80,
+        prompt: 'Fertigteil-Stütze im MÄSSIGEN Verbund (C25/30, $\\varnothing\\,20$, DRUCKSTOSS, $100\\,\\%$ am Fuß gestoßen) bei $A_{s,\\mathrm{erf}}/A_{s,\\mathrm{vorh}} = 0{,}80$. Bestimme $\\alpha_6$, $l_0$ (Prüfung gegen $l_{0,\\min}$) und alle nach Abb. 6-22 b) nötigen Querstäbe!',
+        hint: 'Wähle $\\alpha_6$ für Druck aus Tab. 6-10, multipliziere $l_{b,\\mathrm{rqd}}$ (C25/30, mäßig) mit $0{,}80$, prüfe $l_{0,\\min}$ und aktiviere beide Druckstoß-Querbewehrungen nach Abb. 6-22 b).',
+        skriptRef: 'MB II Tab. 6-10 & Abb. 6-22 b) (S. 170–171)'
+      }
+    ],
+    d5: [
+      {
+        id: 'h2-d5-1',
+        difficulty: 'vertiefung',
+        title: 'Zug-Stabbündel im Unterzug ($4 \\times \\varnothing\\,25\\text{ mm}$)',
+        subtype: 'bundle',
+        concrete: 'C35/45',
+        fck: 35,
+        dia: 25,
+        nb: 4,
+        isVerticalCompressionOrSplice: false,
+        proposedCoverMm: 45,
+        proposedBent: false,
+        neutralDiaN: 35.0,
+        expectedFix: 'ok',
+        fixOptions: [
+          { value: 'keep4', label: 'Mit 4 × Ø 25 mm belassen und nur cₙₒₘ auf 51 mm erhöhen' },
+          { value: 'ok', label: 'Auf max. 3 Stäbe je Bündel reduzieren + gerade Einzelstab-Verankerung + cₙₒₘ > Øₙ' },
+          { value: 'hook4', label: 'Bündel mit gemeinsamen 15 Ø-Haken verankern' }
+        ],
+        prompt: 'Planprüfung am waagerechten Zug-Unterzug: Geplant ist ein Bündel aus $4 \\times \\varnothing\\,25\\text{ mm}$ mit $c_{\\mathrm{nom}} = 45\\text{ mm}$. Berechne den Ersatzdurchmesser $\\varnothing_n = \\varnothing \\cdot \\sqrt{n_b}$ und wähle die normgerechte Korrektur nach Kap. 6.9.2!',
+        hint: 'Prüfe Gl. (6.26) und die zulässige Bündelzahl $n_b$ direkt darunter (Unterschied waagerechter Zugunterzug vs. lotrechte Druckstütze) sowie $c_{\\mathrm{nom}} > \\varnothing_n$.',
+        skriptRef: 'MB II Kap. 6.9.2, Gl. 6.26 (S. 183)'
+      },
+      {
+        id: 'h2-d5-2',
+        difficulty: 'vertiefung',
+        title: 'Mattenstoß im mäßigen Verbund ($\\varnothing\\,12$, $a_{s,\\mathrm{vorh}} = 11{,}2$)',
+        subtype: 'mesh',
+        concrete: 'C30/37',
+        fck: 30,
+        dia: 12,
+        isGoodBond: false,
+        asVorhCm2m: 11.2,
+        sqMm: 150,
+        hideLbRqd: true,
+        prompt: 'Zwei-Ebenen-Stoß einer Lagermatte $\\varnothing\\,12\\text{ mm}$ (C30/37, MÄSSIGER Verbund, $a_{s,\\mathrm{vorh}} = 11{,}2\\text{ cm}^2/\\text{m}$, $s_q = 150\\text{ mm}$). Berechne $\\alpha_7$, schlage $l_{b,\\mathrm{rqd}}$ in Tab. 6-9 nach, stelle $l_0$ ein und wähle den Querstoß nach Tab. 6-11!',
+        hint: 'Berechne $\\alpha_7 = 0{,}4 + a_{s,\\mathrm{vorh}}/8$ (Obergrenze $2{,}0$), entnimm $l_{b,\\mathrm{rqd}}$ (C30/37, $\\varnothing\\,12$, mäßig) aus dem Taschenbuch (T) und prüfe Tab. 6-11 für $\\varnothing\\,12$.',
+        skriptRef: 'MB II Kap. 6.8.6, Gl. 6.24–6.25 & Tab. 6-11 (S. 169, 182–183)'
+      },
+      {
+        id: 'h2-d5-3',
+        difficulty: 'vertiefung',
+        title: 'Hoch ausgenutzter Mattenstoß in 3 Ebenen ($\\ge 80\\,\\%$)',
+        subtype: 'coupler',
+        concrete: 'C30/37',
+        fck: 30,
+        dia: 10,
+        questionLabel: 'Auf der Deckenbaustelle überlagern sich 3 Matten-Stoßebenen bei $\\ge 80\\,\\%$ Ausnutzung. Was ist zwingend?',
+        choices: [
+          { value: 'three_ok', label: '3 Stoßebenen belassen und nur l₀ um 10 % vergrößern' },
+          { value: 'two_planes', label: 'Max. 2 Stoßebenen einhalten, kleinstes d ansetzen & +25 % σₛ im Rissnachweis' },
+          { value: 'weld_mesh', label: 'Alle Mattenkreuzungen auf der Baustelle zusätzlich verschweißen' }
+        ],
+        correctChoice: 'two_planes',
+        visualLabelGood: '2 Ebenen, d_min & +25% σ_s',
+        visualLabelBad: '3 Ebenen (≥ 80 % Ausn.!)',
+        visualSub: 'Lagermatte Ø 10 · Ausnutzung ≥ 80 %',
+        damageLabel: 'HEBELARM-VERLUST & RISSBILDUNG!',
+        okFeedback: 'Normgerecht! Maximal 2 Stoßebenen zulässig; bei Ausnutzung $\\ge 80\\,\\%$ sind die minimale statische Nutzhöhe $d$ und $+25\\,\\%$ Stahlspannung im Rissbreitennachweis anzusetzen (S. 153, 172).',
+        errFeedback: 'Regelverstoß! Mehr als 2 Stoßebenen reduzieren den Hebelarm $z$ stark und sind unzulässig; bei $\\ge 80\\,\\%$ Ausnutzung greifen zwingend $d_{\\min}$ und $+25\\,\\%\\;\\sigma_s$ (Kap. 6.1.2.2 & 6.8.6).',
+        prompt: 'Bauleitung am HafenCity-Dock: Eine Lagermatte ($\\ge 80\\,\\%$ Ausnutzung) liegt im Stoßknoten versehentlich in 3 Stoßebenen übereinander. Welche normgerechte Vorgabe rettet den Nachweis?',
+        hint: 'Prüfe die konstruktiven Grenzen für Mattenstöße und hohe Ausnutzung ($\\ge 80\\,\\%$) in Skript Kap. 6.1.2.2 (S. 153) & 6.8.6 (S. 172).',
+        skriptRef: 'MB II Kap. 6.1.2.2 (S. 153) & Kap. 6.8.6 (S. 172)'
+      }
+    ]
+  };
+
+  // =========================================================================
+  // STUFE 3 VERTIEFUNG (MEHRSTUFEN- & RÜCKWÄRTSRECHNUNGEN, 15 AUFGABEN)
+  // =========================================================================
+  var TASKS_STAGE3_HARD = {
+    d1: [
+      {
+        id: 'h3-d1-1',
+        type: 'numeric',
+        unit: 'N/mm²',
+        title: 'Kombiniertes $\\eta_1 \\cdot \\eta_2$ (C30/37, $\\varnothing\\,40\\text{ mm}$)',
+        prompt: 'Ein großer Stab $\\varnothing\\,40\\text{ mm}$ liegt in einem $h = 550\\text{ mm}$ hohen Balken (C30/37) bei $y = 440\\text{ mm}$ über Unterkante. Berechne $f_{bd}\\;[\\text{N/mm}^2]$ auf 2 Nachkommastellen!',
+        expected: 1.96,
+        tolPct: 2.0,
+        formula: '$\\eta_1 = 0{,}7\\; (y > 300),\\; \\eta_2 = \\frac{132-40}{100} = 0{,}92 \\Rightarrow f_{bd} = 0{,}7 \\cdot 0{,}92 \\cdot 3{,}041 = 1{,}96\\text{ N/mm}^2$',
+        skriptRef: 'MB II Abb. 6-16 c) & Gl. 6.20 (S. 168); MB I Gl. 3.39 (S. 45)',
+        hint: 'Prüfe zuerst den Verbundbereich für $300 < h \\le 600\\text{ mm}$ und berücksichtige dann auch $\\eta_2$ für $\\varnothing > 32\\text{ mm}$.',
+        explanation: 'Da $440\\text{ mm} > 300\\text{ mm}$ (bei $h = 550\\text{ mm}$), gilt $\\eta_1 = 0{,}7$; wegen $\\varnothing = 40 > 32\\text{ mm}$ zusätzlich $\\eta_2 = 0{,}92$. Damit sinkt $f_{bd}$ von $3{,}04$ auf $1{,}96\\text{ N/mm}^2$.'
+      },
+      {
+        id: 'h3-d1-2',
+        type: 'numeric',
+        unit: 'mm',
+        title: 'Versuchsprognose mit Mittelwert $f_{bm}$ (Lernkarte S. 3)',
+        prompt: 'Für die Versuchsprognose am Versuchsbalken (C30/37, $f_{ctm} = 2{,}90\\text{ N/mm}^2$, guter Verbund, ohne $\\gamma_C$) gilt $f_{bm} = 2{,}25 \\cdot f_{ctm}$. Berechne den mittleren Grundwert $l_{b,\\mathrm{rqd},m}\\;[\\text{mm}]$ für $\\varnothing\\,16\\text{ mm}$ bei Erreichen von $f_{yk} = 500\\text{ N/mm}^2$!',
+        expected: 307,
+        tolPct: 2.5,
+        formula: '$f_{bm} = 2{,}25 \\cdot 2{,}90 = 6{,}525\\text{ N/mm}^2 \\Rightarrow l_{b,\\mathrm{rqd},m} = \\frac{16 \\cdot 500}{4 \\cdot 6{,}525} = 307\\text{ mm}$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Gl. 6.14 (S. 165)',
+        hint: 'Setze $f_{bm} = 2{,}25 \\cdot f_{ctm}$ statt $f_{bd}$ und $\\sigma_s = f_{yk} = 500\\text{ N/mm}^2$ in die Grundwertformel $l_{b,\\mathrm{rqd}} = \\frac{\\varnothing\\cdot\\sigma_s}{4\\cdot f_{bm}}$ ein.',
+        explanation: 'Mit Mittelwerten verdoppelt sich die Verbundfestigkeit ($6{,}525$ vs. $3{,}04\\text{ N/mm}^2$), sodass rechnerisch bereits $307\\text{ mm}$ ($1{,}4\\cdot 307 = 429\\text{ mm}$) für Fließen genügen – als Bemessung jedoch unzulässig!'
+      },
+      {
+        id: 'h3-d1-3',
+        type: 'choice',
+        title: 'Einfluss der Betonfestigkeit auf $l_{b,\\mathrm{rqd}}/\\varnothing$',
+        prompt: 'Wie verändert sich die bezogene Verankerungslänge $l_{b,\\mathrm{rqd}}/\\varnothing$ nach Tab. 6-8 näherungsweise, wenn statt C20/25 die doppelt so druckfeste Klasse C40/50 gewählt wird?',
+        options: [
+          'Sie halbiert sich exakt um $50\\,\\%$, weil $f_{bd}$ linear mit $f_{ck}$ wächst',
+          'Sie bleibt unverändert, weil die Verbundspannung nur vom Stabdurchmesser abhängt',
+          'Sie sinkt um ca. $37\\,\\%$ (Faktor $2^{-2/3} \\approx 0{,}63$, von $47\\,\\varnothing$ auf $30\\,\\varnothing$)',
+          'Sie sinkt lediglich um ca. $12\\,\\%$ entsprechend der Wurzel der Druckfestigkeit'
+        ],
+        answerIdx: 2,
+        formula: '$f_{bd} \\propto f_{ck}^{2/3} \\Rightarrow l_{b,\\mathrm{rqd}} \\propto f_{ck}^{-2/3};\\quad 2^{-2/3} \\approx 0{,}63\\; (-37\\,\\%)$',
+        skriptRef: 'Lernkarte MB II (S. 2) & MB II Tab. 6-8 / Gl. 6.20 (S. 168–169)',
+        hint: 'Betrachte den Exponenten von $f_{ck}$ in Gl. (6.20) oder vergleiche die Werte von C20/25 und C40/50 in Tab. 6-8.',
+        explanation: 'Weil $f_{bd}$ mit $f_{ck}^{2/3}$ wächst, sinkt $l_{b,\\mathrm{rqd}}$ bei Verdopplung von $f_{ck}$ nur im Verhältnis $2^{-2/3} \\approx 0{,}63$ (Tab. 6-8: von $47\\,\\varnothing$ auf $30\\,\\varnothing$ bei gutem Verbund).'
+      }
+    ],
+    d2: [
+      {
+        id: 'h3-d2-1',
+        type: 'numeric',
+        unit: 'mm',
+        title: 'Basis-EC2 $\\alpha_2$-Vergleich am Versuchsbalken (Lernkarte S. 3)',
+        prompt: 'Für den geraden, gestoßenen $\\varnothing\\,16$ im Versuchsbalken (C30/37, guter Verbund, $l_{b,\\mathrm{rqd}} = 572\\text{ mm}$) beträgt die untere Betondeckung $c_d = 32\\text{ mm}$. Nach Basis-EC2 gilt $\\alpha_2 = 1 - 0{,}15\\cdot\\frac{c_d - \\varnothing}{\\varnothing} \\in [0{,}7;\\,1{,}0]$. Welche Verankerungslänge $l_{bd,\\text{Basis}} = \\alpha_2\\cdot l_{b,\\mathrm{rqd}}\\;[\\text{mm}]$ ergäbe der Basis-EC2?',
+        expected: 486,
+        tolPct: 2.0,
+        formula: '$\\alpha_2 = 1 - 0{,}15 \\cdot \\frac{32 - 16}{16} = 0{,}85 \\Rightarrow l_{bd,\\text{Basis}} = 0{,}85 \\cdot 572 = 486\\text{ mm}$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Kap. 6.7.3 (S. 166)',
+        hint: 'Setze $c_d = 32\\text{ mm}$ und $\\varnothing = 16\\text{ mm}$ in die angegebene $\\alpha_2$-Formel ein und multipliziere mit $l_{b,\\mathrm{rqd}}$.',
+        explanation: 'Der Basis-EC2 würde mit $\\alpha_2 = 0{,}85$ eine $15\\,\\%$ kürzere Länge ($486\\text{ mm}$ bzw. $l_0 = 680\\text{ mm}$) erlauben – der NA(DE) verzichtet wegen möglicher Ausführungsstreuung der Deckung auf diesen Vorteil.'
+      },
+      {
+        id: 'h3-d2-2',
+        type: 'numeric',
+        unit: 'mm',
+        title: 'Versuchsbalken-Endverankerung $l_{bd,\\mathrm{dir}}$ (Lernkarte S. 3)',
+        prompt: 'Am direkten Endauflager des Versuchsbalkens ($1\\,\\varnothing\\,16$, C30/37, guter Verbund, $l_{b,\\mathrm{rqd}} = 572\\text{ mm}$, gerade) wirkt die Zugkraft $F_{Ed} = 13{,}0\\text{ kN}$ bei voller Stabtragkraft $F_{s,\\max} = 87{,}4\\text{ kN}$ ($\\alpha_1 = 1{,}0$, $\\alpha_5 = \\frac{2}{3}$). Berechne $l_{bd,\\mathrm{dir}}\\;[\\text{mm}]$!',
+        expected: 172,
+        tolPct: 2.5,
+        formula: '$l_{bd,\\text{red}} = \\frac{2}{3}\\cdot 572\\cdot\\frac{13{,}0}{87{,}4} = 57\\text{ mm} < l_{b,\\min} = \\max\\{0{,}3\\cdot 572;\\; 160\\} = 172\\text{ mm}$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Gl. 6.15–6.16 (S. 165)',
+        hint: 'Berechne sowohl den abgeminderten Ausdruck mit $\\alpha_5 \\cdot (F_{Ed}/F_{s,\\max})$ als auch beide Terme der Mindestverankerungslänge $l_{b,\\min}$!',
+        explanation: 'Obwohl die reine Zugkraft rechnerisch nur $57\\text{ mm}$ erfordern würde, wird der Term $0{,}3 \\cdot l_{b,\\mathrm{rqd}} = 172\\text{ mm}$ in $l_{b,\\min}$ maßgebend (noch vor $10\\,\\varnothing = 160\\text{ mm}$).'
+      },
+      {
+        id: 'h3-d2-3',
+        type: 'numeric',
+        unit: 'mm',
+        title: 'Basis-EC2 Querbewehrungsbeiwert $\\alpha_3$ (Balken)',
+        prompt: 'Für eine Vergleichsrechnung nach Basis-EC2 ($\\alpha_3 = 1 - K\\cdot\\lambda \\in [0{,}7;\\,1{,}0]$ mit $K = 0{,}10$ für Balken, $\\Sigma A_{st,\\min} = 0{,}25\\,A_s$) wird ein gerader Zugstab $\\varnothing\\,20\\text{ mm}$ ($A_s = 3{,}14\\text{ cm}^2$, C30/37 guter Verbund: $l_{b,\\mathrm{rqd}} = 715\\text{ mm}$, $\\alpha_1 = \\alpha_5 = 1{,}0$, volle Ausnutzung) durch Bügel $\\Sigma A_{st} = 7{,}07\\text{ cm}^2$ umschlossen. Berechne $l_{bd}\\;[\\text{mm}]$!',
+        expected: 572,
+        tolPct: 2.0,
+        formula: '$\\lambda = \\frac{7{,}07 - 0{,}25\\cdot 3{,}14}{3{,}14} = 2{,}00 \\Rightarrow \\alpha_3 = 1 - 0{,}10\\cdot 2{,}00 = 0{,}80 \\Rightarrow l_{bd} = 0{,}80\\cdot 715 = 572\\text{ mm}$',
+        skriptRef: 'MB II Kap. 6.7.3 (S. 166–167)',
+        hint: 'Berechne zuerst $\\Sigma A_{st,\\min} = 0{,}25\\,A_s$, dann $\\lambda = (\\Sigma A_{st} - \\Sigma A_{st,\\min})/A_s$ (im Taschenbuch Tab. Verbund & $\\alpha$-Beiwerte) und schließlich $\\alpha_3 \\cdot l_{b,\\mathrm{rqd}}$.',
+        explanation: 'Mit $\\lambda = 2{,}0$ sinkt $\\alpha_3$ auf $0{,}80$, sodass sich nach Basis-EC2 $l_{bd} = 0{,}80\\cdot 715 = 572\\text{ mm}$ ergibt (im NA(D) bleibt $\\alpha_3 = 1{,}0$).'
+      }
+    ],
+    d3: [
+      {
+        id: 'h3-d3-1',
+        type: 'numeric',
+        unit: 'kN',
+        title: 'Versuchsbalken: $M_{Rd} \\to V_{Ed} \\to F_{Ed}$ (Lernkarte S. 3)',
+        prompt: 'Der Versuchsbalken erreicht bei Vierpunkt-Biegung (Lastabstand $a = 1{,}00\\text{ m}$ vom Auflager) eine Biegetragfähigkeit von $M_{Rd} = 21{,}6\\text{ kNm}$ ($z = 247\\text{ mm}$, vertikale Bügel $\\alpha = 90^\\circ$, $\\cot\\theta = 1{,}2$, $N_{Ed} = 0$). Berechne die am Endauflager zu verankernde Zugkraft $F_{Ed}\\;[\\text{kN}]$ auf 1 Nachkommastelle!',
+        expected: 13.0,
+        tolPct: 3.0,
+        formula: '$V_{Ed} = \\frac{M_{Rd}}{a} = 21{,}6\\text{ kN};\\quad a_l = 0{,}5\\,z\\,\\cot\\theta = 0{,}6\\,z \\Rightarrow F_{Ed} = 21{,}6\\cdot 0{,}6 = 13{,}0\\text{ kN}$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Gl. 6.8–6.9 (S. 164)',
+        hint: 'Bestimme zuerst $V_{Ed} = M_{Rd}/a$ aus dem Vierpunkt-Biegeversuch, ermittle $a_l = 0{,}5\\,z\\,\\cot\\theta$ und prüfe $F_{Ed} = V_{Ed}\\cdot\\frac{a_l}{z} \\ge 0{,}5\\,V_{Ed}$.',
+        explanation: 'Aus $M_{Rd}/a$ folgt $V_{Ed} = 21{,}6\\text{ kN}$. Mit $\\cot\\theta = 1{,}2$ gilt $a_l/z = 0{,}6 > 0{,}5$, sodass $F_{Ed} = 0{,}6\\cdot 21{,}6 = 13{,}0\\text{ kN}$ maßgebend wird.'
+      },
+      {
+        id: 'h3-d3-2',
+        type: 'numeric',
+        unit: 'kN',
+        title: 'Endauflager-Zugkraft mit geneigten Bügeln & $N_{Ed}$',
+        prompt: 'Ein Balken ($z = 500\\text{ mm}$) hat geneigte Bügel ($\\cot\\alpha = 0{,}50$), eine Druckstrebenneigung $\\cot\\theta = 2{,}0$, $V_{Ed} = 220\\text{ kN}$ und eine Zugnormalkraft $N_{Ed} = +45\\text{ kN}$. Berechne $F_{sd}\\;[\\text{kN}]$!',
+        expected: 210,
+        tolPct: 2.0,
+        formula: '$a_l = 0{,}5\\cdot 500\\cdot(2{,}0 - 0{,}5) = 375\\text{ mm};\\quad F_{sd} = 220\\cdot\\frac{375}{500} + 45 = 165 + 45 = 210\\text{ kN}$',
+        skriptRef: 'MB II Kap. 6.6.1, Gl. 6.8–6.9 (S. 164)',
+        hint: 'Setze beide Neigungen in Gl. (6.8) für $a_l$ ein, addiere in Gl. (6.9) $N_{Ed}$ und prüfe gegen $0{,}5\\,V_{Ed}$.',
+        explanation: 'Durch $\\cot\\alpha = 0{,}5$ verkürzt sich $a_l$ auf $375\\text{ mm}$ ($165\\text{ kN}$ Fachwerkanteil); zusammen mit der Zugnormalkraft $N_{Ed} = +45\\text{ kN}$ ergeben sich $210\\text{ kN}$ ($> 110\\text{ kN}$).'
+      },
+      {
+        id: 'h3-d3-3',
+        type: 'choice',
+        title: 'Erforderliche Auflagerplattenbreite am Versuchsbalken',
+        prompt: 'Am Versuchsbalken steht der Stab hinter der Auflagerachse noch $100\\text{ mm}$ über ($l_{bd,\\mathrm{dir}} = 172\\text{ mm}$ ab Auflagervorderkante bei mittiger Linienlagerung). Wie breit muss die Auflagerplatte $t$ mindestens sein?',
+        options: [
+          'Mindestens $t \\ge 144\\text{ mm}$, damit ab Vorderkante $\\ge 172\\text{ mm}$ verbleiben',
+          'Mindestens $t \\ge 72\\text{ mm}$, da die Verankerung erst hinter der Auflagerachse zählt',
+          'Mindestens $t \\ge 344\\text{ mm}$ entsprechend der doppelten Verankerungslänge $2\\,l_{bd}$',
+          'Die Breite $t$ ist beliebig, da ein Linienlager rechnerisch die Breite null besitzt'
+        ],
+        answerIdx: 0,
+        formula: '$\\frac{t}{2} + 100\\text{ mm} \\ge l_{bd,\\mathrm{dir}} = 172\\text{ mm} \\Rightarrow t \\ge 2\\cdot(172 - 100) = 144\\text{ mm}$',
+        skriptRef: 'Lernkarte MB II (S. 1, 3) & MB II Kap. 6.7.5 (S. 169)',
+        hint: 'Beachte, dass der Balken auf jeder Seite um $t/2$ vor der Auflagerachse beginnt und der Stab ab dieser Vorderkante $l_{bd,\\mathrm{dir}}$ braucht.',
+        explanation: 'Bei mittiger Lagerung steht von der Auflagervorderkante bis zum Stabende die Länge $t/2 + 100\\text{ mm}$ zur Verfügung. Für $172\\text{ mm}$ muss $t/2 \\ge 72\\text{ mm}$, also $t \\ge 144\\text{ mm}$ betragen.'
+      }
+    ],
+    d4: [
+      {
+        id: 'h3-d4-1',
+        type: 'numeric',
+        unit: 'N/mm²',
+        title: 'Rückwärtsrechnung: Übertragbare Stahlspannung $\\sigma_{sd}$',
+        prompt: 'Drei Zugstäbe $\\varnothing\\,16\\text{ mm}$ (C30/37, guter Verbund: $f_{bd} = 3{,}041\\text{ N/mm}^2$) werden im selben Schnitt ($100\\,\\% > 33\\,\\%$) bei engem Abstand ($\\alpha_6 = 2{,}0$, $\\alpha_1 = \\alpha_5 = 1{,}0$) mit nur $l_{0,\\mathrm{vorh}} = 800\\text{ mm}$ gestoßen. Welche Stahlspannung $\\sigma_{sd}\\;[\\text{N/mm}^2]$ überträgt der Stoß nach Norm?',
+        expected: 304,
+        tolPct: 2.5,
+        formula: '$l_{0,\\mathrm{vorh}} = \\alpha_6\\cdot\\frac{\\varnothing\\cdot\\sigma_{sd}}{4\\cdot f_{bd}} \\Rightarrow \\sigma_{sd} = \\frac{800}{2{,}0}\\cdot\\frac{4\\cdot 3{,}041}{16} = 304\\text{ N/mm}^2$',
+        skriptRef: 'Lernkarte MB II (S. 2) & MB II Gl. 6.21 / Tab. 6-10 (S. 170)',
+        hint: 'Stelle $l_0 = \\alpha_6 \\cdot l_{b,\\mathrm{rqd}}(\\sigma_{sd})$ nach der unbekannten Stahlspannung $\\sigma_{sd}$ um (bei $l_{0,\\mathrm{vorh}} = 800\\text{ mm}$).',
+        explanation: 'Während bei $1\\,\\varnothing\\,16$ mit großem Randabstand ($\\alpha_6 = 1{,}4$) exakt $434{,}5\\text{ N/mm}^2 \\approx f_{yd}$ erreicht werden ($800\\text{ mm}$ ist kein Zufall!), sinkt die übertragbare Spannung bei engem $3\\,\\varnothing\\,16$-Stoß ($\\alpha_6 = 2{,}0$) auf $304\\text{ N/mm}^2$.'
+      },
+      {
+        id: 'h3-d4-2',
+        type: 'numeric',
+        unit: 'mm',
+        title: 'Mehrstufiger Zugstoß (Mäßiger Verbund + Ausnutzung + $e > 4\\,\\varnothing$)',
+        prompt: 'Zugstoß $\\varnothing\\,20\\text{ mm}$ in C30/37 bei MÄSSIGEM Verbund ($l_{b,\\mathrm{rqd}} = 1021\\text{ mm}$), versetzt angeordnet ($\\le 33\\,\\%$), enger Nachbarabstand, Ausnutzungsgrad $\\frac{A_{s,\\mathrm{erf}}}{A_{s,\\mathrm{vorh}}} = 0{,}85$ und ein lichter Abstand der Stoßstäbe von $e = 130\\text{ mm}$. Berechne $l_0\\;[\\text{mm}]$!',
+        expected: 1265,
+        tolPct: 2.0,
+        formula: '$\\alpha_6 = 1{,}4;\\; \\Delta l_0 = 130 - 4\\cdot 20 = 50\\text{ mm} \\Rightarrow l_0 = 1{,}4\\cdot 1021\\cdot 0{,}85 + 50 = 1265\\text{ mm}$',
+        skriptRef: 'MB II Tab. 6-9/6-10 & Kap. 6.8.5 (S. 169–170, 182)',
+        hint: 'Bestimme $\\alpha_6$ aus Tab. 6-10, multipliziere mit $l_{b,\\mathrm{rqd}}$ (mäßig!) und $0{,}85$, prüfe $l_{0,\\min}$ und addiere schließlich den Stababstandszuschlag $e - 4\\,\\varnothing$.',
+        explanation: 'Auf die abgeminderte Übergreifungslänge $1{,}4\\cdot 1021\\cdot 0{,}85 = 1215\\text{ mm}$ ($> l_{0,\\min} = 429\\text{ mm}$) wird der Mehrabstand $130 - 80 = +50\\text{ mm}$ aufgeschlagen → $1265\\text{ mm}$.'
+      },
+      {
+        id: 'h3-d4-3',
+        type: 'choice',
+        title: '4-Fälle-Vergleich für $\\alpha_6$ (Lernkarte Schritt 5)',
+        prompt: 'Bestimme die Beiwertfolge $\\alpha_6$ (Tab. 6-10) für drei Fälle in einem $200\\text{ mm}$ breiten Balken ($c_1 = 32\\text{ mm}$): (A) Versuchsbalken $1\\,\\varnothing\\,16$ mittig ($c_1 = 84\\text{ mm}$); (B) $3\\,\\varnothing\\,16$ unten im selben Schnitt ($a = 44\\text{ mm}$); (C) $3\\,\\varnothing\\,16$ um $\\ge 1{,}3\\,l_0$ versetzt ($\\le 33\\,\\%$)!',
+        options: [
+          '(A) $2{,}0$ · (B) $2{,}0$ · (C) $1{,}0$',
+          '(A) $1{,}4$ · (B) $2{,}0$ · (C) $1{,}4$',
+          '(A) $1{,}0$ · (B) $1{,}4$ · (C) $1{,}2$',
+          '(A) $1{,}4$ · (B) $1{,}4$ · (C) $1{,}0$'
+        ],
+        answerIdx: 1,
+        formula: '$(\\text{A})\\; a \\ge 8\\,\\varnothing \\land c_1 \\ge 4\\,\\varnothing \\Rightarrow 1{,}4;\\quad (\\text{B})\\; \\text{eng, } >33\\,\\% \\Rightarrow 2{,}0;\\quad (\\text{C})\\; \\text{eng, } \\le 33\\,\\% \\Rightarrow 1{,}4$',
+        skriptRef: 'Lernkarte MB II (S. 3) & MB II Tab. 6-10 (S. 170)',
+        hint: 'Prüfe für jeden Fall zuerst den Stoßanteil je Prüffenster ($\\pm 0{,}65\\,l_0$), dann $\\varnothing \\ge 16\\text{ mm}$ und schließlich die Fußnotenbedingungen $a \\ge 8\\,\\varnothing$ und $c_1 \\ge 4\\,\\varnothing$.',
+        explanation: 'Fall A erfüllt $c_1 = 84 \\ge 64\\text{ mm}$ und besitzt keinen Nachbarstoß ($\\Rightarrow$ Fußnote b: $1{,}4$). Fall B hat $a = 44 < 128\\text{ mm}$ ($2{,}0$); durch Längsversatz $\\ge 1{,}3\\,l_0$ sinkt in Fall C der Anteil auf $33\\,\\%$ ($\\Rightarrow 1{,}4$).'
+      }
+    ],
+    d5: [
+      {
+        id: 'h3-d5-1',
+        type: 'numeric',
+        unit: 'mm',
+        title: '2-Ebenen-Mattenstoß im mäßigen Verbund ($\\varnothing\\,12$)',
+        prompt: 'Zwei-Ebenen-Mattenstoß $\\varnothing\\,12\\text{ mm}$ in C25/30 bei MÄSSIGEM Verbund ($l_{b,\\mathrm{rqd}} = 692\\text{ mm}$) mit $a_{s,\\mathrm{vorh}} = 9{,}6\\text{ cm}^2/\\text{m}$ und $s_q = 150\\text{ mm}$. Berechne $l_0\\;[\\text{mm}]$!',
+        expected: 1107,
+        tolPct: 2.0,
+        formula: '$\\alpha_7 = 0{,}4 + \\frac{9{,}6}{8} = 1{,}60;\\quad l_0 = 1{,}60 \\cdot 692 = 1107\\text{ mm} \\ge l_{0,\\min}$',
+        skriptRef: 'MB II Kap. 6.8.6, Gl. 6.24–6.25 & Tab. 6-9 (S. 169, 182)',
+        hint: 'Ermittle $\\alpha_7 = 0{,}4 + a_{s,\\mathrm{vorh}}/8$ und wende den Wert für mäßigen Verbund an.',
+        explanation: 'Mit $\\alpha_7 = 1{,}60$ und dem erhöhten Grundwert $l_{b,\\mathrm{rqd}} = 692\\text{ mm}$ im mäßigen Verbund ergibt sich $l_0 = 1107\\text{ mm}$.'
+      },
+      {
+        id: 'h3-d5-2',
+        type: 'numeric',
+        unit: 'N/mm²',
+        title: 'Verbundfestigkeit eines Stabbündels ($\\varnothing_n > 32\\text{ mm}$)',
+        prompt: 'Ein Zug-Stabbündel besteht aus $3 \\times \\varnothing\\,25\\text{ mm}$ in C35/45 bei GUTEM Verbund ($\\eta_1 = 1{,}0$). Berechne unter Verwendung von $\\varnothing_n = \\varnothing\\sqrt{n_b}$ und $\\eta_2(\\varnothing_n)$ die maßgebende Verbundfestigkeit $f_{bd}\\;[\\text{N/mm}^2]$ auf 2 Nachkommastellen!',
+        expected: 2.99,
+        tolPct: 2.5,
+        formula: '$\\varnothing_n = 25\\sqrt{3} = 43{,}30\\text{ mm};\\; \\eta_2 = \\frac{132 - 43{,}30}{100} = 0{,}887 \\Rightarrow f_{bd} = 0{,}887\\cdot 3{,}371 = 2{,}99\\text{ N/mm}^2$',
+        skriptRef: 'MB II Kap. 6.9.2, Gl. 6.26 (S. 183) & MB I Gl. 3.39 (S. 45)',
+        hint: 'Bestimme zuerst den Vergleichsdurchmesser $\\varnothing_n$ ($> 32\\text{ mm}$!) und setze ihn in den Abminderungsfaktor $\\eta_2 = \\frac{132 - \\varnothing_n}{100}$ ein.',
+        explanation: 'Obwohl der Einzelstab nur $\\varnothing\\,25\\text{ mm}$ misst, überschreitet der Vergleichsdurchmesser $\\varnothing_n = 43{,}3\\text{ mm}$ die Grenze $32\\text{ mm}$, sodass $\\eta_2 = 0{,}887$ anzusetzen ist.'
+      },
+      {
+        id: 'h3-d5-3',
+        type: 'numeric',
+        unit: 'mm',
+        title: 'Mindestübergreifung Mattenstoß ($s_q$-Grenzwert)',
+        prompt: 'Zwei-Ebenen-Stoß einer leichten Matte $\\varnothing\\,6\\text{ mm}$ in C45/55 bei gutem Verbund ($l_{b,\\mathrm{rqd}} = 164\\text{ mm}$) mit $a_{s,\\mathrm{vorh}} = 3{,}2\\text{ cm}^2/\\text{m}$ und Querstababstand $s_q = 250\\text{ mm}$. Wie groß ist $l_0\\;[\\text{mm}]$?',
+        expected: 250,
+        tolPct: 2.0,
+        formula: '$\\alpha_7 = \\max\\{1{,}0;\\; 0{,}4 + 0{,}4\\} = 1{,}0;\\; l_0 = \\max\\{164;\\; 0{,}3\\cdot 164;\\; s_q=250;\\; 200\\} = 250\\text{ mm}$',
+        skriptRef: 'MB II Kap. 6.8.6, Gl. 6.23–6.25 (S. 172, 182)',
+        hint: 'Prüfe die Untergrenze von $\\alpha_7 \\in (1{,}0;\\, 2{,}0)$ und alle Terme der Mindestübergreifungslänge $l_{0,\\min} = \\max\\{0{,}3\\alpha_7 l_{b,\\mathrm{rqd}};\\; s_q;\\; 200\\text{ mm}\\}$!',
+        explanation: 'Für $a_{s,\\mathrm{vorh}} = 3{,}2$ wird die Untergrenze $\\alpha_7 = 1{,}0$ maßgebend ($164\\text{ mm}$). Wegen des großen Querstababstands $s_q = 250\\text{ mm}$ bestimmt $l_{0,\\min} = s_q = 250\\text{ mm}$ den Stoß!'
+      }
+    ]
+  };
+
+  function getTaskPools(difficulty) {
+    if (difficulty === 'vertiefung') {
+      return {
+        difficulty: 'vertiefung',
+        ec2Events: EC2_EVENTS_HARD,
+        stage1: TASKS_STAGE1_HARD,
+        stage2: CHALLENGES_STAGE2_HARD,
+        stage3: TASKS_STAGE3_HARD
+      };
+    }
+    return {
+      difficulty: 'basis',
+      ec2Events: EC2_EVENTS,
+      stage1: TASKS_STAGE1,
+      stage2: CHALLENGES_STAGE2,
+      stage3: TASKS_STAGE3
+    };
+  }
+
+  // =========================================================================
   // EC2-TASCHENBUCH DATEN (Tabellen exakt nach Skript S. 45, 164-174, 182-183)
   // =========================================================================
   var EC2_HANDBOOK_DATA = {
@@ -3170,11 +4212,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     DISTRICTS: DISTRICTS,
     BOARD_TILES: BOARD_TILES,
     TOOLS: TOOLS,
+    DIFFICULTIES: DIFFICULTIES,
     TUHH_EVENTS: TUHH_EVENTS,
     EC2_EVENTS: EC2_EVENTS,
+    EC2_EVENTS_HARD: EC2_EVENTS_HARD,
     TASKS_STAGE1: TASKS_STAGE1,
+    TASKS_STAGE1_HARD: TASKS_STAGE1_HARD,
     CHALLENGES_STAGE2: CHALLENGES_STAGE2,
+    CHALLENGES_STAGE2_HARD: CHALLENGES_STAGE2_HARD,
     TASKS_STAGE3: TASKS_STAGE3,
+    TASKS_STAGE3_HARD: TASKS_STAGE3_HARD,
+    getTaskPools: getTaskPools,
     EC2_HANDBOOK_DATA: EC2_HANDBOOK_DATA,
     DEBRIEFING_CUBE: DEBRIEFING_CUBE,
     DEBRIEFING_PROMPTS: DEBRIEFING_PROMPTS
@@ -8232,14 +9280,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     var controls = api.controls;
     var drawMath = api.drawMath;
 
+    var dia = scenario.dia || 16;
     var expectedBond = EC2.classifyBondZone({
       hMm: scenario.hMm,
       distFromBottomMm: scenario.barDistFromBottomMm,
       angleDeg: scenario.angleDeg,
       isSlipform: scenario.isSlipform
     });
-    var expectedFbd = EC2.calcFbd(scenario.fck, expectedBond.good, 16);
+    var expectedFbd = EC2.calcFbd(scenario.fck, expectedBond.good, dia);
 
+    var submitted = false;
     var state = {
       selectedZone: null,
       fbdVal: 2.80
@@ -8254,8 +9304,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         '</div>' +
       '</div>' +
       '<div class="ctrl-group">' +
-        '<label>2. Bemessungswert ' + rt('$f_{bd}$') + ' einstellen (' + scenario.concrete + '): <strong id="ch-fbd-val" class="mono">2,80 N/mm²</strong></label>' +
-        '<input type="range" id="ch-fbd-range" min="1.50" max="4.50" step="0.01" value="2.80" />' +
+        '<label>2. Bemessungswert ' + rt('$f_{bd}$') + ' einstellen (' + scenario.concrete + ', ' + rt('$\\varnothing\\,' + dia + '$') + '): <strong id="ch-fbd-val" class="mono">2,80 N/mm²</strong></label>' +
+        '<input type="range" id="ch-fbd-range" min="1.20" max="4.50" step="0.01" value="2.80" />' +
       '</div>';
 
     var zBtns = controls.querySelectorAll('[data-zone]');
@@ -8284,7 +9334,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var secTop = 34;
       var secH = 182;
       var h = scenario.hMm;
-      if (h <= 300) {
+      var showZones = !scenario.hideZoneGuide || submitted || !!api.opts.spickzettelActive;
+      if (!showZones) {
+        setZone(cy < secTop + secH / 2 ? 'moderate' : 'good');
+      } else if (h <= 300) {
         setZone('good');
       } else {
         var modHeightPx = h > 600 ? (300 / h) * secH : ((h - 300) / h) * secH;
@@ -8296,6 +9349,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var w = canvas.width;
       var h = canvas.height;
       var damageMode = api.isDamage();
+      var showZones = !scenario.hideZoneGuide || submitted || !!api.opts.spickzettelActive;
       api.drawBackdrop(ctx, w, h, 444);
 
       var secX = 166;
@@ -8308,37 +9362,52 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
       api.drawConcreteBlock(ctx, secX, secY, secW, secH);
 
-      if (modPx > 0) {
-        ctx.fillStyle = state.selectedZone === 'moderate' ? 'rgba(245, 158, 11, 0.34)' : 'rgba(245, 158, 11, 0.14)';
-        ctx.fillRect(secX + 1, secY + 1, secW - 2, modPx - 1);
-      }
-      ctx.fillStyle = state.selectedZone === 'good' ? 'rgba(46, 196, 182, 0.32)' : 'rgba(46, 196, 182, 0.14)';
-      ctx.fillRect(secX + 1, secY + modPx, secW - 2, secH - modPx - 1);
+      if (showZones) {
+        if (modPx > 0) {
+          ctx.fillStyle = state.selectedZone === 'moderate' ? 'rgba(245, 158, 11, 0.34)' : 'rgba(245, 158, 11, 0.14)';
+          ctx.fillRect(secX + 1, secY + 1, secW - 2, modPx - 1);
+        }
+        ctx.fillStyle = state.selectedZone === 'good' ? 'rgba(46, 196, 182, 0.32)' : 'rgba(46, 196, 182, 0.14)';
+        ctx.fillRect(secX + 1, secY + modPx, secW - 2, secH - modPx - 1);
 
-      if (modPx > 0) {
-        ctx.strokeStyle = '#F59E0B';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(secX, secY + modPx);
-        ctx.lineTo(secX + secW, secY + modPx);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        if (modPx > 0) {
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(secX, secY + modPx);
+          ctx.lineTo(secX + secW, secY + modPx);
+          ctx.stroke();
+          ctx.setLineDash([]);
 
-        // Maßlinie für die 300-mm-Grenzlinie (mäßiger/guter Verbund)
-        if (scenario.hMm > 600) {
-          api.drawDimLine(ctx, secX - 24, secY, secX - 24, secY + modPx, '300 mm', {
-            color: '#F59E0B', align: 'right', labelDx: -8, labelDy: 4
-          });
+          // Maßlinie für die 300-mm-Grenzlinie (mäßiger/guter Verbund)
+          if (scenario.hMm > 600) {
+            api.drawDimLine(ctx, secX - 24, secY, secX - 24, secY + modPx, '300 mm', {
+              color: '#F59E0B', align: 'right', labelDx: -8, labelDy: 4
+            });
+          } else {
+            api.drawDimLine(ctx, secX - 24, secY + modPx, secX - 24, secY + secH, '300 mm', {
+              color: '#2EC4B6', align: 'right', labelDx: -8, labelDy: 4
+            });
+          }
         } else {
-          api.drawDimLine(ctx, secX - 24, secY + modPx, secX - 24, secY + secH, '300 mm', {
+          api.drawDimLine(ctx, secX - 24, secY, secX - 24, secY + secH, 'h≤300', {
             color: '#2EC4B6', align: 'right', labelDx: -8, labelDy: 4
           });
         }
-      } else {
-        api.drawDimLine(ctx, secX - 24, secY, secX - 24, secY + secH, 'h≤300', {
-          color: '#2EC4B6', align: 'right', labelDx: -8, labelDy: 4
-        });
+      } else if (state.selectedZone) {
+        ctx.fillStyle = state.selectedZone === 'moderate' ? 'rgba(245, 158, 11, 0.18)' : 'rgba(46, 196, 182, 0.18)';
+        ctx.fillRect(secX + 2, secY + 2, secW - 4, secH - 4);
+      }
+
+      // Gleitschalungs-Schienen visualisieren
+      if (scenario.isSlipform) {
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(secX - 6, secY + 10, 5, secH - 20);
+        ctx.fillRect(secX + secW + 1, secY + 10, 5, secH - 20);
+        ctx.font = 'bold 10px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('GLEITSCHALUNG ↑', secX + secW / 2, secY - 10);
       }
 
       // Gesamthöhen-Maßlinie rechts vom Querschnitt
@@ -8346,24 +9415,34 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         color: '#94A3B8', align: 'left', labelDx: 6, labelDy: 4
       });
 
-      // Bewehrungsstab im Querschnitt (gerippter Kreis mit Glanzpunkt)
+      // Bewehrungsstab im Querschnitt (gerader Punkt oder geneigter Schrägstab)
       var barY = secY + secH - scenario.barDistFromBottomMm * mmToPx;
       var barX = secX + secW / 2;
       var slipOff = damageMode ? Math.sin(tick * 0.35) * 4 : 0;
 
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(barX + slipOff, barY, 11, 0, Math.PI * 2);
-      ctx.fillStyle = '#090E17';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(barX + slipOff, barY, 9, 0, Math.PI * 2);
-      ctx.fillStyle = '#E05252';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(barX + slipOff - 3, barY - 3, 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#FCA5A5';
-      ctx.fill();
+      if (scenario.angleDeg && scenario.angleDeg >= 45) {
+        var rad = -(scenario.angleDeg * Math.PI) / 180;
+        var halfL = 34;
+        var dx = Math.cos(rad) * halfL;
+        var dy = Math.sin(rad) * halfL;
+        api.drawRibbedBar(ctx, barX + slipOff - dx, barY - dy, barX + slipOff + dx, barY + dy, {
+          color: '#34D399', highlight: '#A7F3D0', thickness: 7
+        });
+      } else {
+        ctx.beginPath();
+        ctx.arc(barX + slipOff, barY, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#090E17';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(barX + slipOff, barY, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#E05252';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(barX + slipOff - 3, barY - 3, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#FCA5A5';
+        ctx.fill();
+      }
       ctx.restore();
 
       if (damageMode) {
@@ -8392,19 +9471,32 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillStyle = '#CBD5E1';
       var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 442, 54, 130);
-      ctx.fillText('Höhe h = ' + scenario.hMm + ' mm', 442, 76, 130);
-      ctx.fillText('Stab y = ' + scenario.barDistFromBottomMm + ' mm', 442, 98, 130);
-      if (modTopMm > 0) {
+      ctx.fillText('Beton: ' + scenario.concrete, 442, 46, 130);
+      ctx.fillText('Höhe h = ' + scenario.hMm + ' mm', 442, 66, 130);
+      ctx.fillText('Stab y = ' + scenario.barDistFromBottomMm + ' mm', 442, 86, 130);
+      ctx.fillText('Stab Ø = ' + dia + ' mm', 442, 106, 130);
+      if (scenario.isSlipform) {
         ctx.fillStyle = '#F59E0B';
-        ctx.fillText('oben ' + modTopMm + ' mm (mäßig)', 442, 130, 130);
+        ctx.fillText('Gleitschalung!', 442, 126, 130);
+      } else if (scenario.angleDeg && scenario.angleDeg >= 45) {
+        ctx.fillStyle = '#34D399';
+        ctx.fillText('Neigung α = ' + scenario.angleDeg + '°', 442, 126, 130);
       }
-      ctx.fillStyle = '#2EC4B6';
-      ctx.fillText('unten ' + (scenario.hMm - modTopMm) + ' mm (gut)', 442, 152, 130);
+      if (showZones) {
+        if (modTopMm > 0) {
+          ctx.fillStyle = '#F59E0B';
+          ctx.fillText('oben ' + modTopMm + ' mm (mäßig)', 442, 152, 130);
+        }
+        ctx.fillStyle = '#2EC4B6';
+        ctx.fillText('unten ' + (scenario.hMm - modTopMm) + ' mm (gut)', 442, 172, 130);
+      } else {
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('Zone selbst prüfen!', 442, 152, 130);
+      }
 
       if (api.opts.spickzettelActive) {
         ctx.fillStyle = '#FACC15';
-        drawMath(ctx, 'Ziel f_bd ≈ ' + expectedFbd.toFixed(2), 442, 192, infoFont);
+        drawMath(ctx, 'Ziel f_bd ≈ ' + expectedFbd.toFixed(2), 442, 202, infoFont);
       }
     }
 
@@ -8412,8 +9504,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       if (!state.selectedZone) {
         return { ok: false, incomplete: true, feedback: 'Bitte wähle zuerst die Verbundzone (gut oder mäßig)!' };
       }
+      submitted = true;
       var zoneOk = (state.selectedZone === 'good') === expectedBond.good;
-      var fbdOk = Math.abs(state.fbdVal - expectedFbd) <= 0.14;
+      var fbdOk = Math.abs(state.fbdVal - expectedFbd) <= (scenario.fbdTol || 0.14);
       if (zoneOk && fbdOk) {
         return {
           ok: true,
@@ -8456,6 +9549,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       asRatio: scenario.asRatio
     });
 
+    var maxLen = scenario.maxLenMm || 1150;
+
     // Neutrale Startwerte (nicht die Lösung!)
     var state = {
       form: 'straight',
@@ -8478,7 +9573,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         '<label>2. Länge ' + rt('$l_{bd}$') + ': <strong id="ch-lbd-val" class="mono">450 mm</strong></label>' +
       '</div>' +
       '<div class="ctrl-group">' +
-        '<input type="range" id="ch-lbd-range" min="120" max="1150" step="5" value="450" />' +
+        '<input type="range" id="ch-lbd-range" min="120" max="' + maxLen + '" step="5" value="450" />' +
       '</div>';
 
     var fBtns = controls.querySelectorAll('[data-form]');
@@ -8535,7 +9630,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       var barY = 142;
-      var pxLen = Math.round((state.lengthMm / 1150) * 184);
+      var pxLen = Math.round((state.lengthMm / maxLen) * 184);
       var startX = 46;
       var anchorStart = 228;
       var endX = Math.min(406, anchorStart + pxLen);
@@ -8571,13 +9666,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillStyle = '#CBD5E1';
       var infoFont = 'bold 12px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 434, 58);
-      ctx.fillText('Stab: Ø ' + scenario.dia + ' mm', 434, 78);
-      ctx.fillText(scenario.isTension ? 'Beanspr.: ZUG' : 'Beanspr.: DRUCK', 434, 98);
-      drawMath(ctx, 'c_d = ' + scenario.cdMm + ' mm', 434, 118, infoFont);
-      ctx.fillText('Verbund: ' + (scenario.isGoodBond ? 'gut' : 'mäßig'), 434, 138);
+      ctx.fillText('Beton: ' + scenario.concrete, 434, 48);
+      ctx.fillText('Stab: Ø ' + scenario.dia + ' mm', 434, 68);
+      ctx.fillText(scenario.isTension ? 'Beanspr.: ZUG' : 'Beanspr.: DRUCK', 434, 88);
+      drawMath(ctx, 'c_d = ' + scenario.cdMm + ' mm', 434, 108, infoFont);
+      ctx.fillText('Verbund: ' + (scenario.isGoodBond ? 'gut' : 'mäßig'), 434, 128);
+      if (scenario.asRatio !== undefined && scenario.asRatio < 1) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('Ausnutzung: ' + Math.round(scenario.asRatio * 100) + ' %', 434, 148);
+      }
       ctx.fillStyle = '#FACC15';
-      drawMath(ctx, 'l_bd = ' + state.lengthMm + ' mm', 434, 168, infoFont);
+      drawMath(ctx, 'l_bd = ' + state.lengthMm + ' mm', 434, 170, infoFont);
       ctx.fillStyle = '#34D399';
       ctx.font = 'bold 10px Consolas, monospace';
       ctx.fillText('≤108% Soll: +20k € Bonus', 434, 214, 140);
@@ -8609,9 +9708,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         api.triggerDamage();
         return { ok: false, feedback: 'Hier ist die Schlaufenverankerung ($\\alpha_1 = 0{,}5$ bei $D \\ge 15\\,\\varnothing$, $c_d > 3\\,\\varnothing$) gefordert!' };
       }
+      if (scenario.requiredForm === 'straight' && scenario.isTension && state.form !== 'straight') {
+        api.triggerDamage();
+        return { ok: false, feedback: 'Hier ist eine gerade Verankerung gefordert (wie am Versuchsbalken der Lernkarte)!' };
+      }
       if (scenario.allowAnyBentTension && state.form === 'straight') {
         api.triggerDamage();
-        return { ok: false, feedback: 'Gerade Verankerung passt hier nicht platzsparend – wähle Winkelhaken, Haken oder Schlaufe ($\\alpha_1 = 0{,}7$)!' };
+        return { ok: false, feedback: 'Gerade Verankerung passt hier nicht platzsparend – wähle Winkelhaken, Haken oder Schlaufe!' };
       }
       if (scenario.isDirectSupport && !state.directSupport) {
         api.triggerDamage();
@@ -8622,10 +9725,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         return { ok: false, feedback: 'Hier liegt KEINE direkte Auflagerung vor – $\\alpha_5 = \\frac{2}{3}$ wäre unsicher/unzulässig!' };
       }
 
-      var minAllowed = Math.max(targetRes.lbMin, targetRes.lbd * 0.93);
-      var maxAllowed = targetRes.lbd * 1.28;
+      var isVertiefung = scenario.difficulty === 'vertiefung';
+      var minAllowed = Math.max(targetRes.lbMin, targetRes.lbd * (isVertiefung ? 0.95 : 0.93));
+      var maxAllowed = targetRes.lbd * (isVertiefung ? 1.18 : 1.28);
       if (state.lengthMm < minAllowed) {
         api.triggerDamage();
+        if (scenario.isTension && (state.form === 'hook90' || state.form === 'hook150' || state.form === 'loop') && scenario.cdMm < 3 * scenario.dia) {
+          return {
+            ok: false,
+            feedback: 'Zu kurz! Weil $c_d = ' + scenario.cdMm + '\\text{ mm} < 3\\,\\varnothing = ' + (3 * scenario.dia) + '\\text{ mm}$, entfällt die Haken-Abminderung ($\\alpha_1 = 1{,}0$ statt $0{,}7$)! Erforderlich: $l_{bd} = ' + Math.round(targetRes.lbd) + '\\text{ mm}$.'
+          };
+        }
         return {
           ok: false,
           feedback: 'Zu kurz! Mit $' + state.lengthMm + '\\text{ mm}$ versagt der Verbund. Erforderlich: $l_{bd} = ' + Math.round(targetRes.lbd) + '\\text{ mm}$ ($l_{b,\\min} = ' + Math.round(targetRes.lbMin) + '\\text{ mm}$).'
@@ -8738,9 +9848,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
       ctx.stroke();
 
+      var reqShare = scenario.requiredSharePct || 25;
+
       // Gerippte Längsbewehrung bis Auflager
-      var barCol = state.supportSharePct >= 25 ? '#FACC15' : '#EF4444';
-      var barHi = state.supportSharePct >= 25 ? '#FEF08A' : '#FCA5A5';
+      var barCol = state.supportSharePct >= reqShare ? '#FACC15' : '#EF4444';
+      var barHi = state.supportSharePct >= reqShare ? '#FEF08A' : '#FCA5A5';
       if (state.supportSharePct > 0) {
         api.drawRibbedBar(ctx, 42, 92, 390, 92, { color: barCol, highlight: barHi, thickness: 5 });
       } else {
@@ -8802,13 +9914,22 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#CBD5E1';
-      var infoFont = 'bold 12px Consolas, monospace';
+      var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText(scenario.isSlab ? 'Bauteil: PLATTE' : 'Bauteil: BALKEN', 415, 48);
-      ctx.fillText('z = ' + scenario.zMm + ' mm', 415, 70);
-      ctx.fillText('d = ' + scenario.dMm + ' mm', 415, 90);
-      ctx.fillText('cot θ = ' + scenario.cotTheta.toFixed(1), 415, 110);
-      drawMath(ctx, 'V_Ed = ' + scenario.vEdKn + ' kN', 415, 130, infoFont);
+      ctx.fillText(scenario.isSlab ? 'Bauteil: PLATTE' : 'Bauteil: BALKEN', 415, 38, 158);
+      ctx.fillText('z = ' + scenario.zMm + ' · d = ' + scenario.dMm + ' mm', 415, 56, 158);
+      ctx.fillText('cot θ = ' + scenario.cotTheta.toFixed(1) + (scenario.cotAlpha ? (' · cot α = ' + scenario.cotAlpha.toFixed(1)) : ''), 415, 74, 158);
+      drawMath(ctx, 'V_Ed = ' + scenario.vEdKn + ' kN', 415, 92, infoFont);
+      var nextY = 110;
+      if (scenario.nEdKn) {
+        ctx.fillStyle = '#F59E0B';
+        drawMath(ctx, 'N_Ed = +' + scenario.nEdKn + ' kN (Zug)', 415, nextY, infoFont);
+        nextY += 18;
+      }
+      if (reqShare > 25) {
+        ctx.fillStyle = '#34D399';
+        ctx.fillText('100 kN/Stab · ≥' + reqShare + '%', 415, nextY, 158);
+      }
       ctx.fillStyle = '#38BDF8';
       drawMath(ctx, '— M_Ed / z', 415, 160, infoFont);
       ctx.fillStyle = '#FACC15';
@@ -8820,19 +9941,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     function evaluate() {
+      var reqShare = scenario.requiredSharePct || 25;
       var alOk = Math.abs(state.alMm - targetShift.alMm) <= Math.max(25, targetShift.alMm * 0.06);
-      var shareOk = state.supportSharePct >= 25;
+      var shareOk = state.supportSharePct >= reqShare;
       var fsdOk = Math.abs(state.fsdKn - targetShift.fsdKn) <= Math.max(6, targetShift.fsdKn * 0.04);
       if (alOk && shareOk && fsdOk) {
         return {
           ok: true,
-          feedback: 'Saubere Zugkraftdeckung! $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$, $F_{sd} = ' + api.round1(targetShift.fsdKn) + '\\text{ kN}$ ($\\ge 0{,}5 \\cdot V_{Ed} = ' + api.round1(targetShift.fsdMinKn) + '\\text{ kN}$) und $\\ge 25\\,\\%$ zum Auflager.'
+          feedback: 'Saubere Zugkraftdeckung! $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$, $F_{sd} = ' + api.round1(targetShift.fsdKn) + '\\text{ kN}$ ($\\ge 0{,}5 \\cdot V_{Ed} = ' + api.round1(targetShift.fsdMinKn) + '\\text{ kN}$) und $\\ge ' + reqShare + '\\,\\%$ zum Auflager.'
         };
       }
       api.triggerDamage();
       var reasons = [];
       if (!alOk) reasons.push('Versatzmaß $a_l = ' + Math.round(targetShift.alMm) + '\\text{ mm}$');
-      if (!shareOk) reasons.push('mind. $25\\,\\%$ der Feldbewehrung bis Auflager führen');
+      if (!shareOk) reasons.push('mind. $' + reqShare + '\\,\\%$ der Feldbewehrung bis Auflager führen');
       if (!fsdOk) reasons.push('$F_{sd} = ' + api.round1(targetShift.fsdKn) + '\\text{ kN}$');
       return {
         ok: false,
@@ -8857,14 +9979,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     var controls = api.controls;
     var drawMath = api.drawMath;
 
-    var expectedShare = scenario.isTension ? 25 : 100;
+    var expectedShare = scenario.expectedShare !== undefined ? scenario.expectedShare : (scenario.isTension ? 25 : 100);
     var targetL0Res = EC2.calcL0({
       dia: scenario.dia,
       fck: scenario.fck,
       isGoodBond: scenario.isGoodBond,
       isTension: scenario.isTension,
       spliceSharePct: expectedShare,
-      largeSpacing: scenario.largeSpacing
+      largeSpacing: scenario.largeSpacing,
+      asRatio: scenario.asRatio,
+      clearGapMm: scenario.clearGapMm
     });
 
     // NEUTRALE Startwerte (nicht vorausgefüllt: unversetzt 100%, alpha6=1.0, l0=650mm)
@@ -8933,6 +10057,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var lapPx = Math.round((state.l0Mm / 1650) * 140);
       var firstLapStart = 0;
       var firstLapEnd = 0;
+      var pairOffset = (scenario.clearGapMm && scenario.clearGapMm > 4 * scenario.dia) ? 14 : 8;
 
       for (var b = 0; b < 4; b++) {
         var by = 60 + b * 39;
@@ -8942,7 +10067,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         if (b === 0) { firstLapStart = lapStart; firstLapEnd = lapEnd; }
 
         api.drawRibbedBar(ctx, 36, by, lapEnd, by, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 5 });
-        api.drawRibbedBar(ctx, lapStart, by + 8, 392, by + 8, { color: '#FACC15', highlight: '#FEF08A', thickness: 5 });
+        api.drawRibbedBar(ctx, lapStart, by + pairOffset, 392, by + pairOffset, { color: '#FACC15', highlight: '#FEF08A', thickness: 5 });
 
         if (state.transverseSteel) {
           ctx.strokeStyle = '#34D399';
@@ -8950,7 +10075,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           for (var qx = lapStart + 6; qx <= lapEnd - 4; qx += 18) {
             ctx.beginPath();
             ctx.moveTo(qx, by - 7);
-            ctx.lineTo(qx, by + 15);
+            ctx.lineTo(qx, by + pairOffset + 7);
             ctx.stroke();
           }
         }
@@ -8959,9 +10084,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(lapStart - 12, by - 7);
-          ctx.lineTo(lapStart - 12, by + 15);
+          ctx.lineTo(lapStart - 12, by + pairOffset + 7);
           ctx.moveTo(lapEnd + 12, by - 7);
-          ctx.lineTo(lapEnd + 12, by + 15);
+          ctx.lineTo(lapEnd + 12, by + pairOffset + 7);
           ctx.stroke();
         }
       }
@@ -8983,18 +10108,29 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       ctx.fillStyle = '#CBD5E1';
       var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 418, 48, 154);
-      ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 418, 70, 154);
-      drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abst. a < 8 Ø', 418, 92, infoFont);
+      ctx.fillText('Beton: ' + scenario.concrete, 418, 42, 154);
+      ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 418, 62, 154);
+      ctx.fillText('Verbund: ' + (scenario.isGoodBond === false ? 'mäßig' : 'gut'), 418, 82, 154);
+      drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abst. a < 8 Ø', 418, 102, infoFont);
+      var nextY = 122;
+      if (scenario.clearGapMm && scenario.clearGapMm > 4 * scenario.dia) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('Abst. e = ' + scenario.clearGapMm + ' mm (>4Ø)', 418, nextY, 154);
+        nextY += 18;
+      } else if (scenario.asRatio !== undefined && scenario.asRatio < 1) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('Ausnutzung: ' + Math.round(scenario.asRatio * 100) + ' %', 418, nextY, 154);
+        nextY += 18;
+      }
       ctx.fillStyle = '#FACC15';
-      drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 418, 124, infoFont);
+      drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 418, Math.max(134, nextY + 4), infoFont);
       ctx.fillStyle = '#34D399';
       ctx.font = 'bold 10px Consolas, monospace';
-      ctx.fillText('≤108% Soll: +20k € Bonus', 418, 198, 152);
+      ctx.fillText('≤108% Soll: +20k € Bonus', 418, 206, 152);
       if (api.opts.spickzettelActive) {
         ctx.fillStyle = '#34D399';
         ctx.font = infoFont;
-        drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 418, 152, infoFont);
+        drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 418, 168, infoFont);
       }
     }
 
@@ -9006,11 +10142,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         isGoodBond: scenario.isGoodBond,
         isTension: scenario.isTension,
         spliceSharePct: chosenShare,
-        largeSpacing: scenario.largeSpacing
+        largeSpacing: scenario.largeSpacing,
+        asRatio: scenario.asRatio,
+        clearGapMm: scenario.clearGapMm
       });
-      if (scenario.isTension && !state.staggered) {
+      var requireStaggered = scenario.requireStaggered !== undefined ? scenario.requireStaggered : scenario.isTension;
+      if (requireStaggered && !state.staggered) {
         api.triggerDamage();
         return { ok: false, feedback: 'Für optimierte Übergreifung bitte versetzte Anordnung ($\\le 33\\,\\%$ gestoßen) wählen – das reduziert $\\alpha_6$ deutlich!' };
+      }
+      if (scenario.requireUnstaggered && state.staggered) {
+        api.triggerDamage();
+        return { ok: false, feedback: 'In diesem Szenario (Versuchsbalken) liegen $100\\,\\%$ der Stäbe unversetzt im selben Schnitt – prüfe Fußnote b) in Tab. 6-10!' };
       }
       if (Math.abs(state.alpha6 - userRes.alpha6) > 0.05) {
         api.triggerDamage();
@@ -9056,21 +10199,28 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     // SUBTYPE 1: Stabbündel
     if (scenario.subtype === 'bundle') {
-      var bRes = EC2.calcBundleDia(scenario.dia, scenario.nb, false);
-      // NEUTRALER Startwert (28.0 statt 34.6!)
-      var bState = { diaN: 28.0, fixChoice: '' };
+      var isVertComp = !!scenario.isVerticalCompressionOrSplice;
+      var bRes = EC2.calcBundleDia(scenario.dia, scenario.nb, isVertComp);
+      var neutralDiaN = scenario.neutralDiaN !== undefined ? scenario.neutralDiaN : 28.0;
+      var bState = { diaN: neutralDiaN, fixChoice: '' };
+      var expectedFix = scenario.expectedFix || 'ok';
+      var fixOptions = scenario.fixOptions || [
+        { value: 'hook', label: 'Gemeinsamer 15 Ø-Haken + cₙₒₘ = 28 mm lassen' },
+        { value: 'ok', label: 'Gerade Einzelstab-Verankerung + Betondeckung cₙₒₘ > 35 mm' },
+        { value: 'weld', label: 'Bündelenden komplett verschweißen' }
+      ];
 
       controls.innerHTML =
         '<div class="ctrl-group row-split">' +
           '<div><label>1. Vergleichsdurchmesser ' + rt('$\\varnothing_n = \\varnothing \\cdot \\sqrt{n_b}$') + ' [mm]:</label>' +
-            '<input type="number" id="ch-dian-inp" step="0.1" value="28.0" />' +
+            '<input type="number" id="ch-dian-inp" step="0.1" value="' + neutralDiaN.toFixed(1) + '" />' +
           '</div>' +
           '<div><label>2. Normgerechte Korrektur wählen:</label>' +
             '<select id="ch-bundle-fix">' +
               '<option value="">-- Bitte wählen --</option>' +
-              '<option value="hook">Gemeinsamer 15 Ø-Haken + cₙₒₘ = 28 mm lassen</option>' +
-              '<option value="ok">Gerade Einzelstab-Verankerung + Betondeckung cₙₒₘ &gt; 35 mm</option>' +
-              '<option value="weld">Bündelenden komplett verschweißen</option>' +
+              fixOptions.map(function (o) {
+                return '<option value="' + o.value + '">' + o.label + '</option>';
+              }).join('') +
             '</select>' +
           '</div>' +
         '</div>';
@@ -9089,15 +10239,27 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           api.drawBackdrop(ctx, w, h, 398);
           api.drawConcreteBlock(ctx, 36, 30, 344, 188);
 
-          // Kreisförmiges 3er-Stabbündel + gestrichelter Vergleichskreis Ø_n
+          // 2er-, 3er- oder 4er-Stabbündel + gestrichelter Vergleichskreis Ø_n
           var cx = 132;
           var cy = 132;
-          var r = 15;
-          var bars = [
-            [cx - r, cy + r * 0.62],
-            [cx + r, cy + r * 0.62],
-            [cx, cy - r * 1.1]
-          ];
+          var r = scenario.nb >= 4 ? 13 : 15;
+          var bars;
+          if (scenario.nb >= 4) {
+            bars = [
+              [cx - r, cy - r],
+              [cx + r, cy - r],
+              [cx - r, cy + r],
+              [cx + r, cy + r]
+            ];
+          } else if (scenario.nb === 2) {
+            bars = [[cx - r, cy], [cx + r, cy]];
+          } else {
+            bars = [
+              [cx - r, cy + r * 0.62],
+              [cx + r, cy + r * 0.62],
+              [cx, cy - r * 1.1]
+            ];
+          }
           for (var i = 0; i < bars.length; i++) {
             var bx = bars[i][0];
             var by = bars[i][1];
@@ -9122,7 +10284,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
-          ctx.arc(cx, cy + 2, eqR + 5, 0, Math.PI * 2);
+          ctx.arc(cx, cy + (scenario.nb >= 4 ? 0 : 2), eqR + 5, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.restore();
@@ -9131,24 +10293,32 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             color: '#38BDF8', labelDy: -7
           });
 
-          // Rechts im Querschnitt: Plan-Fehler Haken vs. korrigierte Gerade
-          if (bState.fixChoice === 'ok') {
+          // Rechts im Querschnitt: Plan-Fehler vs. korrigierte Gerade
+          if (bState.fixChoice === expectedFix) {
             api.drawRibbedBar(ctx, 220, 140, 356, 140, { color: '#34D399', highlight: '#A7F3D0', thickness: 7 });
             api.drawRibbedBar(ctx, 220, 152, 332, 152, { color: '#34D399', highlight: '#A7F3D0', thickness: 7 });
-          } else {
+          } else if (scenario.proposedBent) {
             api.drawRibbedBar(ctx, 220, 145, 338, 145, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
             api.drawRibbedBar(ctx, 338, 145, 338, 92, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
+          } else {
+            api.drawRibbedBar(ctx, 220, 134, 344, 134, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
+            api.drawRibbedBar(ctx, 220, 146, 344, 146, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
+            api.drawRibbedBar(ctx, 220, 158, 344, 158, { color: '#EF4444', highlight: '#FCA5A5', thickness: 7 });
           }
 
           ctx.textAlign = 'left';
-          ctx.fillStyle = bState.fixChoice === 'ok' ? '#34D399' : '#EF4444';
+          ctx.fillStyle = bState.fixChoice === expectedFix ? '#34D399' : '#EF4444';
           var fBold = 'bold 11px Consolas, monospace';
-          drawMath(ctx, bState.fixChoice === 'ok' ? 'KORRIGIERT: Gerade Einzelstäbe, c_nom > 35 mm' : 'PLAN-FEHLER: c_nom = 28 mm & Winkelhaken!', 52, 52, fBold);
+          var minCov = Math.ceil(bRes.diaN) + 1;
+          var maxNbAllowed = isVertComp ? 4 : 3;
+          var goodTxt = 'KORRIGIERT: max. ' + maxNbAllowed + ' Stäbe, gerade, c_nom > ' + Math.round(bRes.diaN) + ' mm';
+          var badTxt = 'PLAN-FEHLER: ' + scenario.nb + '×Ø' + scenario.dia + ', c_nom=' + scenario.proposedCoverMm + ' mm' + (scenario.proposedBent ? ' & Haken!' : '!');
+          drawMath(ctx, bState.fixChoice === expectedFix ? goodTxt : badTxt, 48, 52, fBold);
 
           if (damageMode) {
             api.drawCrackEffect(ctx, [[316, 86], [334, 118], [352, 154], [364, 188]], tick);
             ctx.fillStyle = '#EF4444';
-            ctx.fillText('BETONDECKUNG ABGESPRENGT!', 195, 206);
+            ctx.fillText('NORMVERSTOSS IM BÜNDEL!', 195, 206);
           }
 
           ctx.fillStyle = '#CBD5E1';
@@ -9159,26 +10329,36 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           drawMath(ctx, 'Eingabe: Ø_n = ' + api.round1(bState.diaN) + ' mm', 398, 112, infoFont);
           if (api.opts.spickzettelActive) {
             ctx.fillStyle = '#34D399';
-            drawMath(ctx, 'Ziel: Ø_n = ' + api.round1(bRes.diaN) + ' mm', 398, 142, infoFont);
+            drawMath(ctx, 'Ziel: Ø_n = ' + api.round1(bRes.diaN) + ' mm, c>' + (minCov - 1), 398, 142, infoFont);
           }
         },
         evaluate: function () {
           var diaOk = Math.abs(bState.diaN - bRes.diaN) <= 1.0;
-          var fixOk = bState.fixChoice === 'ok';
+          var fixOk = bState.fixChoice === expectedFix;
+          var diaNStr = api.round1(bRes.diaN).toFixed(1).replace('.', ',');
+          var maxNbAllowed = isVertComp ? 4 : 3;
           if (diaOk && fixOk) {
-            return { ok: true, feedback: 'Richtig! $\\varnothing_n = 20 \\cdot \\sqrt{3} = 34{,}6\\text{ mm}$ ($\\le 55\\text{ mm}$), $c_{\\mathrm{nom}} > \\varnothing_n$ und nur gerade Einzelstab-Verankerung (Skript S. 183).' };
+            return {
+              ok: true,
+              feedback: scenario.okFeedback || ('Richtig! $\\varnothing_n = ' + scenario.dia + ' \\cdot \\sqrt{' + scenario.nb + '} = ' + diaNStr + '\\text{ mm}$ ($\\le 55\\text{ mm}$), $c_{\\mathrm{nom}} > \\varnothing_n$, höchstens $n_b \\le ' + maxNbAllowed + '$ Stäbe und nur gerade Einzelstab-Verankerung (Skript S. 183).')
+            };
           }
           api.triggerDamage();
-          return { ok: false, feedback: 'Fehler! $\\varnothing_n = ' + api.round1(bRes.diaN) + '\\text{ mm} \\Rightarrow$ es sind nur gerade Einzelstab-Verankerungen zulässig und $c_{\\mathrm{nom}} > 35\\text{ mm}$ nötig (S. 183).' };
+          return {
+            ok: false,
+            feedback: scenario.errFeedback || ('Fehler! $\\varnothing_n = ' + diaNStr + '\\text{ mm} \\Rightarrow$ nur gerade Einzelstäbe, $c_{\\mathrm{nom}} > ' + Math.round(bRes.diaN) + '\\text{ mm}$ und maximal $n_b \\le ' + maxNbAllowed + '$ Stäbe je Bündel zulässig (S. 183).')
+          };
         }
       };
     }
 
     // SUBTYPE 2: 2-Ebenen-Mattenstoß
     if (scenario.subtype === 'mesh') {
-      var mRes = EC2.calcMeshL0(scenario.asVorhCm2m, scenario.sqMm, scenario.dia, scenario.fck, true);
+      var isGoodBond = scenario.isGoodBond !== false;
+      var mRes = EC2.calcMeshL0(scenario.asVorhCm2m, scenario.sqMm, scenario.dia, scenario.fck, isGoodBond);
       var transMin = EC2.getMeshTransverseMinLap(scenario.dia);
-      // NEUTRALE Startwerte (alpha7 = 1.0, l0Mm = 320 statt Ziel 1.20 / 484!)
+      var maxML0 = Math.max(850, Math.ceil((mRes.l0 * 1.35) / 50) * 50);
+      // NEUTRALE Startwerte (alpha7 = 1.0, l0Mm = 320 statt Ziel!)
       var mState = { alpha7: 1.0, l0Mm: 320, transRule: '' };
 
       controls.innerHTML =
@@ -9198,7 +10378,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         '</div>' +
         '<div class="ctrl-group">' +
           '<label>3. Längs-Übergreifung ' + rt('$l_0$') + ': <strong id="ch-ml0-val" class="mono">320 mm</strong></label>' +
-          '<input type="range" id="ch-ml0-range" min="200" max="850" step="5" value="320" />' +
+          '<input type="range" id="ch-ml0-range" min="200" max="' + maxML0 + '" step="5" value="320" />' +
         '</div>';
 
       controls.querySelector('#ch-a7-inp').addEventListener('input', function () {
@@ -9221,7 +10401,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           api.drawBackdrop(ctx, w, h, 398);
           api.drawConcreteBlock(ctx, 28, 30, 355, 185, { fill: '#141D2F' });
 
-          var lapPx = Math.round((mState.l0Mm / 850) * 160);
+          var lapPx = Math.round((mState.l0Mm / maxML0) * 160);
           var midX = 205;
           var lapStart = Math.round(midX - lapPx / 2);
           var lapEnd = Math.round(midX + lapPx / 2);
@@ -9253,13 +10433,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           ctx.fillStyle = '#CBD5E1';
           var infoFont = 'bold 12px Consolas, monospace';
           ctx.font = infoFont;
-          ctx.fillText('2-Ebenen-Mattenstoß', 398, 56);
-          drawMath(ctx, 'a_s,vorh = ' + scenario.asVorhCm2m + ' cm²/m', 398, 78, infoFont);
-          ctx.fillText('Ø ' + scenario.dia + ' · ' + scenario.concrete, 398, 98);
-          drawMath(ctx, 'l_b,rqd = ' + Math.round(mRes.lbRqd) + ' mm', 398, 118, infoFont);
+          ctx.fillText('2-Ebenen-Mattenstoß', 398, 52);
+          drawMath(ctx, 'a_s,vorh = ' + scenario.asVorhCm2m + ' cm²/m', 398, 74, infoFont);
+          ctx.fillText('Ø ' + scenario.dia + ' · ' + scenario.concrete, 398, 94);
+          ctx.fillText('Verbund: ' + (isGoodBond ? 'gut' : 'mäßig'), 398, 114);
+          if (!scenario.hideLbRqd) {
+            drawMath(ctx, 'l_b,rqd = ' + Math.round(mRes.lbRqd) + ' mm', 398, 134, infoFont);
+          }
           if (api.opts.spickzettelActive) {
             ctx.fillStyle = '#34D399';
-            drawMath(ctx, 'α_7=' + api.round2(mRes.alpha7) + ', l_0≈' + Math.round(mRes.l0), 398, 148, infoFont);
+            drawMath(ctx, 'α_7=' + api.round2(mRes.alpha7) + ', l_0≈' + Math.round(mRes.l0), 398, 164, infoFont);
           }
         },
         evaluate: function () {
@@ -9275,15 +10458,23 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       };
     }
 
-    // SUBTYPE 3: Schweißen / Mechanische Kupplung
+    // SUBTYPE 3: Schweißen / Mechanische Kupplung / Matten-Sonderregeln
     var wState = { choice: '' };
+    var cChoices = scenario.choices || [
+      { value: 'weld_in', label: 'Schweißnaht auf die Krümmungs-Innenseite verlegen' },
+      { value: 'muffe', label: 'Schraubmuffe / Klemmanschluss (mit abZ) statt Schweißen in der Krümmung' },
+      { value: 'warm', label: 'Stab mit Brenner (> 500 °C) warm biegen und ohne Muffe stoßen' }
+    ];
+    var correctChoice = scenario.correctChoice || 'muffe';
+    var qLabel = scenario.questionLabel || ('Welche fachliche Entscheidung rettet den dynamisch belasteten Anschluss ' + rt('$\\varnothing\\,' + scenario.dia + '$') + '?');
+
     controls.innerHTML =
       '<div class="ctrl-group">' +
-        '<label>Welche fachliche Entscheidung rettet den dynamisch belasteten Anschluss ' + rt('$\\varnothing\\,28$') + '?</label>' +
+        '<label>' + rt(qLabel) + '</label>' +
         '<div class="seg-btns">' +
-          '<button type="button" class="seg-btn" data-c="weld_in">Schweißnaht auf die Krümmungs-Innenseite verlegen</button>' +
-          '<button type="button" class="seg-btn" data-c="muffe">Schraubmuffe / Klemmanschluss (mit abZ) statt Schweißen in der Krümmung</button>' +
-          '<button type="button" class="seg-btn" data-c="warm">Stab mit Brenner (&gt; 500 °C) warm biegen und ohne Muffe stoßen</button>' +
+          cChoices.map(function (c) {
+            return '<button type="button" class="seg-btn" data-c="' + c.value + '">' + c.label + '</button>';
+          }).join('') +
         '</div>' +
       '</div>';
 
@@ -9304,45 +10495,57 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         api.drawBackdrop(ctx, w, h, 400);
         api.drawConcreteBlock(ctx, 40, 34, 340, 180);
 
-        api.drawRibbedBar(ctx, 70, 90, 260, 90, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
-        ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.arc(260, 120, 30, -Math.PI / 2, 0); ctx.stroke();
-        api.drawRibbedBar(ctx, 290, 120, 290, 188, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
-
-        // Muffe oder fehlerhafte Schweißzone
-        if (wState.choice === 'muffe') {
-          ctx.fillStyle = '#065F46';
-          ctx.fillRect(156, 78, 44, 24);
-          ctx.strokeStyle = '#34D399';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(156, 78, 44, 24);
-          api.drawDimLine(ctx, 200, 62, 260, 62, 'a ≥ 4 Ø', { color: '#34D399', labelDy: -6 });
+        if (scenario.correctChoice === 'two_planes') {
+          // 2-Ebenen vs. unzulässiger 3-Ebenen-Mattenstoß
+          api.drawRibbedBar(ctx, 70, 148, 280, 148, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 6 });
+          api.drawRibbedBar(ctx, 140, 132, 345, 132, { color: '#FACC15', highlight: '#FEF08A', thickness: 6 });
+          if (wState.choice !== 'two_planes') {
+            api.drawRibbedBar(ctx, 170, 116, 330, 116, { color: '#EF4444', highlight: '#FCA5A5', thickness: 6 });
+          }
         } else {
-          ctx.fillStyle = '#EF4444';
-          ctx.fillRect(246, 78, 28, 22);
+          api.drawRibbedBar(ctx, 70, 90, 260, 90, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
+          ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(260, 120, 30, -Math.PI / 2, 0); ctx.stroke();
+          api.drawRibbedBar(ctx, 290, 120, 290, 188, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 7 });
+
+          // Muffe oder fehlerhafte Schweißzone
+          if (wState.choice === 'muffe') {
+            ctx.fillStyle = '#065F46';
+            ctx.fillRect(156, 78, 44, 24);
+            ctx.strokeStyle = '#34D399';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(156, 78, 44, 24);
+            api.drawDimLine(ctx, 200, 62, 260, 62, 'a ≥ 4 Ø', { color: '#34D399', labelDy: -6 });
+          } else {
+            ctx.fillStyle = '#EF4444';
+            ctx.fillRect(246, 78, 28, 22);
+          }
         }
 
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#CBD5E1'; ctx.font = 'bold 12px Consolas, monospace';
-        ctx.fillText(wState.choice === 'muffe' ? 'Schraubmuffe (abZ)' : 'Schweißung a < 4 Ø!', 400, 84);
+        ctx.fillStyle = '#CBD5E1';
+        var cFont = 'bold 11px Consolas, monospace';
+        var labelGood = scenario.visualLabelGood || 'Schraubmuffe (abZ)';
+        var labelBad = scenario.visualLabelBad || 'Schweißung a < 4 Ø!';
+        drawMath(ctx, wState.choice === correctChoice ? labelGood : labelBad, 398, 84, cFont);
         ctx.fillStyle = '#94A3B8'; ctx.font = '11px Consolas, monospace';
-        ctx.fillText('Dynamisch · Ø 28 mm', 400, 108);
+        ctx.fillText(scenario.visualSub || ('Dynamisch · Ø ' + scenario.dia + ' mm'), 398, 108, 174);
 
         if (damageMode) {
           api.drawCrackEffect(ctx, [[252, 74], [268, 108], [282, 136], [264, 174]], tick);
           ctx.fillStyle = '#EF4444'; ctx.font = 'bold 11px Consolas, monospace';
-          ctx.fillText('SPRÖDBRUCH IN WÄRMEZONE!', 95, 198);
+          ctx.fillText(scenario.damageLabel || 'SPRÖDBRUCH IN WÄRMEZONE!', 95, 198);
         }
       },
       evaluate: function () {
         if (!wState.choice) {
           return { ok: false, incomplete: true, feedback: 'Bitte wähle zuerst eine fachliche Maßnahme aus!' };
         }
-        if (wState.choice === 'muffe') {
-          return { ok: true, feedback: 'Korrekt! Schweißen im Biegebereich unter dynamischer Last ($D$ bis $500\\,\\varnothing$ / Versprödung) wird durch mechanische Kupplung (abZ) sauber vermieden (S. 161, 174–178).' };
+        if (wState.choice === correctChoice) {
+          return { ok: true, feedback: scenario.okFeedback || 'Korrekt! Schweißen im Biegebereich unter dynamischer Last ($D$ bis $500\\,\\varnothing$ / Versprödung) wird durch mechanische Kupplung (abZ) sauber vermieden (S. 161, 174–178).' };
         }
         api.triggerDamage();
-        return { ok: false, feedback: 'Unzulässig! Schweißen im Biegebereich (Innenseite sogar $D \\ge 500\\,\\varnothing$!) bzw. Warmbiegen $\\ge 500\\,^\\circ\\text{C}$ ($f_{yk}$ sinkt auf $250\\text{ N/mm}^2$) schwächt das Bauteil massiv.' };
+        return { ok: false, feedback: scenario.errFeedback || 'Unzulässig! Schweißen im Biegebereich (Innenseite sogar $D \\ge 500\\,\\varnothing$!) bzw. Warmbiegen $\\ge 500\\,^\\circ\\text{C}$ ($f_{yk}$ sinkt auf $250\\text{ N/mm}^2$) schwächt das Bauteil massiv.' };
       }
     };
   });
@@ -9421,6 +10624,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var mode = config.mode || 'hotseat'; // 'hotseat' | 'coop' | 'ai' | 'solo'
       var maxRounds = config.maxRounds || 8;
       var learningMode = !!config.learningMode;
+      var difficulty = config.difficulty === 'vertiefung' ? 'vertiefung' : 'basis';
+      var pools = CB.getTaskPools ? CB.getTaskPools(difficulty) : { ec2Events: CB.EC2_EVENTS, stage1: CB.TASKS_STAGE1, stage2: CB.CHALLENGES_STAGE2, stage3: CB.TASKS_STAGE3 };
       var aiLevel = config.aiLevel || 'bauleiter';
       var playersInput = config.players || [
         { name: 'Bau-Team A', isAI: false, colorIdx: 0 },
@@ -9469,12 +10674,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var modeLabel = mode === 'coop'
         ? 'Koop-Konsortium (Ziel: ' + (maxRounds <= 8 ? 4 : 6) + ' Großbaustellen ★ gemeinsam)'
         : (learningMode ? 'Lern-Modus (ohne Zeitdruck)' : 'Wettkampf-Modus');
+      var diffLabel = (CB.DIFFICULTIES && CB.DIFFICULTIES[difficulty]) ? CB.DIFFICULTIES[difficulty].shortLabel : difficulty;
 
       state = {
         mode: mode,
         maxRounds: maxRounds,
         round: 1,
         learningMode: learningMode,
+        difficulty: difficulty,
         aiLevel: aiLevel,
         players: players,
         currentPlayerIdx: 0,
@@ -9489,7 +10696,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         sites: sites,
         richtfestPot: 100000,
         tuhhDeck: shuffle(CB.TUHH_EVENTS),
-        ec2Deck: shuffle(CB.EC2_EVENTS),
+        ec2Deck: shuffle(pools.ec2Events),
         recentTaskIds: [],
         mistakesLog: [],
         logs: [],
@@ -9499,7 +10706,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         ceremony: null
       };
 
-      log('Baustart in Hamburg! ' + modeLabel + ', ' + maxRounds + ' Runden.', 'gold');
+      log('Baustart in Hamburg! ' + modeLabel + ' · ' + diffLabel + ', ' + maxRounds + ' Runden.', 'gold');
       emit('init');
       return state;
     }
@@ -9640,10 +10847,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     // Anti-Spoiler Aufgabenauswahl
     function pickTask(districtId, stage) {
+      var pools = CB.getTaskPools(state && state.difficulty);
       var pool;
-      if (stage === 1) pool = CB.TASKS_STAGE1[districtId];
-      else if (stage === 2) pool = CB.CHALLENGES_STAGE2[districtId];
-      else pool = CB.TASKS_STAGE3[districtId];
+      if (stage === 1) pool = pools.stage1[districtId];
+      else if (stage === 2) pool = pools.stage2[districtId];
+      else pool = pools.stage3[districtId];
 
       var fresh = pool.filter(function (t) {
         return state.recentTaskIds.indexOf(t.id) === -1;
@@ -9656,12 +10864,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     function pickRescueOrEc2Event(player, preferDistrict) {
+      var pools = CB.getTaskPools(state && state.difficulty);
       if (preferDistrict) {
-        var distPool = CB.EC2_EVENTS.filter(function (e) {
+        var distPool = pools.ec2Events.filter(function (e) {
           return e.district === preferDistrict && state.recentTaskIds.indexOf(e.id) === -1;
         });
         if (!distPool.length) {
-          distPool = (CB.TASKS_STAGE1[preferDistrict] || []).filter(function (t) {
+          distPool = (pools.stage1[preferDistrict] || []).filter(function (t) {
             return state.recentTaskIds.indexOf(t.id) === -1;
           });
         }
@@ -9677,7 +10886,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         if (rev && rev.options) return rev;
       }
       if (!state.ec2Deck.length) {
-        state.ec2Deck = shuffle(CB.EC2_EVENTS);
+        state.ec2Deck = shuffle(pools.ec2Events);
       }
       return state.ec2Deck.pop();
     }
@@ -9989,6 +11198,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       state.lastRoll = null;
       state.pendingSteps = 0;
       if (typeof state.builtThisTurn !== 'boolean') state.builtThisTurn = false;
+      if (!state.difficulty) state.difficulty = 'basis';
       var defChars = (root.SPRITES && root.SPRITES.DEFAULT_CHAR_ORDER) || ['fiete', 'klara', 'svenja', 'hinnerk', 'elena', 'moertel', 'bot', 'lukas'];
       for (var ri = 0; ri < state.players.length; ri++) {
         if (!state.players[ri].characterId) {
@@ -10069,6 +11279,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     return root.MATH_RENDER ? root.MATH_RENDER.renderRichText(str) : escapeHtml(str);
   }
 
+  function getActiveDifficulty(deps) {
+    var eng = deps && deps.getEngine ? deps.getEngine() : null;
+    var st = eng ? eng.getState() : null;
+    if (st && st.difficulty) return st.difficulty;
+    var el = typeof document !== 'undefined' ? document.querySelector('input[name="task-difficulty"]:checked') : null;
+    return el ? el.value : 'basis';
+  }
+
   function openQuickGuideModal(deps, opts) {
     opts = opts || {};
     var isStart = !!opts.isStartBriefing;
@@ -10077,7 +11295,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     var html =
       '<div class="guide-hero">' +
-        '<strong>🎯 Spielziel:</strong> Sichert Baustellen in den 5 Hamburger EC2-Stadtbezirken, baut sie über 3 Prüfungsstufen zur <b>Großbaustelle ★</b> aus und holt euch den <b>🏆 Goldenen Bauhelm</b> (Sofortsieg ab 3 Großbaustellen ★ · Koop: 4 ★ gemeinsam) sowie die <b>🦺 Goldene Warnweste</b> (≥ 55 % EC2-Quote).' +
+        '<strong>🎯 Spielziel:</strong> Sichert Baustellen in den 5 Hamburger EC2-Stadtbezirken, baut sie über 3 Prüfungsstufen (<b>Basis</b> oder <b>Vertiefung · Klausur &amp; Lernkarte</b>) zur <b>Großbaustelle ★</b> aus und holt euch <b>🏆 Goldenen Bauhelm</b> (3 ★ · Koop: 4 ★) sowie <b>🦺 Goldene Warnweste</b> (≥ 55 % EC2-Quote).' +
       '</div>' +
       '<div class="guide-grid">' +
         '<div class="guide-card guide-card-gold">' +
@@ -10170,13 +11388,23 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     deps.openOverlayDrawer(tile.name, html);
   }
 
-  function openTrainingMenu(deps) {
+  function openTrainingMenu(deps, selectedDiff) {
     var CB = root.CONTENT_BANK;
-    var html = '<p>Starte jede der 5 interaktiven 64-Bit-Bau-Challenges direkt zum Üben oder Vorführen im Seminar (ohne Würfeln):</p><div class="depot-grid">';
+    var activeDiff = selectedDiff === 'vertiefung' ? 'vertiefung' : (selectedDiff === 'basis' ? 'basis' : getActiveDifficulty(deps));
+    var pools = CB.getTaskPools ? CB.getTaskPools(activeDiff) : { stage2: CB.CHALLENGES_STAGE2 };
+    var diffMeta = (CB.DIFFICULTIES && CB.DIFFICULTIES[activeDiff]) || { label: activeDiff, desc: '' };
+
+    var html =
+      '<div class="tabs-bar" id="tr-diff-tabs">' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'basis' ? ' active' : '') + '" data-tr-diff="basis">📘 Basis (15)</button>' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'vertiefung' ? ' active' : '') + '" data-tr-diff="vertiefung">🔥 Vertiefung · Klausur &amp; Lernkarte (15)</button>' +
+      '</div>' +
+      '<p class="muted-small" style="margin-top:0"><b>' + escapeHtml(diffMeta.label) + ':</b> ' + escapeHtml(diffMeta.desc) + '</p>' +
+      '<div class="depot-grid">';
     var dKeys = ['d1', 'd2', 'd3', 'd4', 'd5'];
     dKeys.forEach(function (dk) {
       var d = CB.DISTRICTS[dk];
-      var scenarios = CB.CHALLENGES_STAGE2[dk];
+      var scenarios = pools.stage2[dk];
       html += '<div class="depot-card" style="border-top:3px solid ' + d.color + '">' +
         '<strong>' + rt(d.challengeName) + '</strong>' +
         '<div class="muted-small">' + rt(d.topic) + '</div>' +
@@ -10187,15 +11415,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         '</div></div>';
     });
     html += '</div><div class="btn-row" style="margin-top:12px"><button type="button" id="btn-train-close" class="btn btn-secondary">✕ Training schließen</button></div>';
-    var body = deps.openModal('🎯 Challenge-Training (Direktstart)', '<span class="pill pill-teal">5 Bau-Challenges</span>', html, true, true);
+    var badge = '<span class="pill ' + (activeDiff === 'vertiefung' ? 'pill-amber' : 'pill-teal') + '">' + escapeHtml(diffMeta.shortLabel || activeDiff) + ' · 5 Bau-Challenges</span>';
+    var body = deps.openModal('🎯 Challenge-Training (Direktstart)', badge, html, true, true);
     $('btn-train-close').addEventListener('click', deps.closeModal);
+
+    var dTabs = body.querySelectorAll('[data-tr-diff]');
+    for (var dt = 0; dt < dTabs.length; dt++) {
+      dTabs[dt].addEventListener('click', function () {
+        if (root.SOUND_FX) root.SOUND_FX.playClick();
+        openTrainingMenu(deps, this.getAttribute('data-tr-diff'));
+      });
+    }
+
     var btns = body.querySelectorAll('[data-tr-d]');
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener('click', function () {
         var dk = this.getAttribute('data-tr-d');
         var idx = parseInt(this.getAttribute('data-tr-i'), 10);
-        deps.presentStage2Challenge(dk, CB.CHALLENGES_STAGE2[dk][idx], null, null, function () {
-          openTrainingMenu(deps);
+        deps.presentStage2Challenge(dk, pools.stage2[dk][idx], null, null, function () {
+          openTrainingMenu(deps, activeDiff);
         }, true);
       });
     }
@@ -10284,41 +11522,68 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
   }
 
-  function openReviewModal(deps) {
+  function openReviewModal(deps, selectedDiff) {
     var CB = root.CONTENT_BANK;
     var hb = CB.EC2_HANDBOOK_DATA;
+    var activeDiff = selectedDiff || 'all';
     var allTasks = [];
-    ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(function (dk) {
-      var d = CB.DISTRICTS[dk];
-      CB.TASKS_STAGE1[dk].forEach(function (t) {
-        allTasks.push({ id: t.id, group: d.name + ' (St.1)', title: t.title, val: t.options[t.answerIdx], ref: t.skriptRef });
+
+    ['basis', 'vertiefung'].forEach(function (diffId) {
+      var pools = CB.getTaskPools ? CB.getTaskPools(diffId) : {
+        ec2Events: CB.EC2_EVENTS, stage1: CB.TASKS_STAGE1, stage2: CB.CHALLENGES_STAGE2, stage3: CB.TASKS_STAGE3
+      };
+      var diffLbl = diffId === 'vertiefung' ? 'Vertiefung' : 'Basis';
+      ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(function (dk) {
+        var d = CB.DISTRICTS[dk];
+        pools.stage1[dk].forEach(function (t) {
+          allTasks.push({ id: t.id, diff: diffId, diffLabel: diffLbl, group: d.name + ' (St.1)', title: t.title, val: t.options[t.answerIdx], ref: t.skriptRef });
+        });
+        pools.stage2[dk].forEach(function (t) {
+          allTasks.push({ id: t.id, diff: diffId, diffLabel: diffLbl, group: d.name + ' (St.2)', title: t.title, val: t.hint, ref: t.skriptRef });
+        });
+        pools.stage3[dk].forEach(function (t) {
+          var v = t.type === 'choice' ? t.options[t.answerIdx] : (t.expected + ' ' + t.unit);
+          allTasks.push({ id: t.id, diff: diffId, diffLabel: diffLbl, group: d.name + ' (St.3)', title: t.title, val: v, ref: t.skriptRef });
+        });
       });
-      CB.CHALLENGES_STAGE2[dk].forEach(function (t) {
-        allTasks.push({ id: t.id, group: d.name + ' (St.2)', title: t.title, val: t.hint, ref: t.skriptRef });
+      pools.ec2Events.forEach(function (e) {
+        allTasks.push({ id: e.id, diff: diffId, diffLabel: diffLbl, group: 'EC2-Check', title: e.title, val: e.options[e.answerIdx], ref: e.skriptRef });
       });
-      CB.TASKS_STAGE3[dk].forEach(function (t) {
-        var v = t.type === 'choice' ? t.options[t.answerIdx] : (t.expected + ' ' + t.unit);
-        allTasks.push({ id: t.id, group: d.name + ' (St.3)', title: t.title, val: v, ref: t.skriptRef });
-      });
-    });
-    CB.EC2_EVENTS.forEach(function (e) {
-      allTasks.push({ id: e.id, group: 'EC2-Check', title: e.title, val: e.options[e.answerIdx], ref: e.skriptRef });
     });
 
+    var basisCount = allTasks.filter(function (t) { return t.diff === 'basis'; }).length;
+    var vertCount = allTasks.filter(function (t) { return t.diff === 'vertiefung'; }).length;
+    var filteredTasks = activeDiff === 'all' ? allTasks : allTasks.filter(function (t) { return t.diff === activeDiff; });
+
     var html =
+      '<div class="tabs-bar" id="rv-diff-tabs">' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'all' ? ' active' : '') + '" data-rv-diff="all">📚 Alle (' + allTasks.length + ')</button>' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'basis' ? ' active' : '') + '" data-rv-diff="basis">📘 Basis (' + basisCount + ')</button>' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'vertiefung' ? ' active' : '') + '" data-rv-diff="vertiefung">🔥 Vertiefung (' + vertCount + ')</button>' +
+      '</div>' +
       '<p>Alle Formeln und Aufgaben sind direkt aus <code>CONTENT_BANK</code> geladen. Hake geprüfte Einträge ab und exportiere sie bei Bedarf für eure Prüfnotiz:</p>' +
       '<div class="btn-row" style="margin-bottom:10px"><button type="button" id="btn-copy-md" class="btn btn-sm btn-primary">📋 Checkliste als Markdown kopieren</button><span id="copy-status" class="muted-small"></span></div>' +
-      '<div class="tbl-scroll" style="max-height:54vh"><table class="ec2-tbl"><thead><tr><th>OK</th><th>Bereich</th><th>Aufgabe / Regel</th><th>Soll-Lösung / Formel</th><th>Skript</th></tr></thead><tbody>' +
+      '<div class="tbl-scroll" style="max-height:50vh"><table class="ec2-tbl" id="rv-table"><thead><tr><th>OK</th><th>Niveau</th><th>Bereich</th><th>Aufgabe / Regel</th><th>Soll-Lösung / Formel / Ansatz</th><th>Skript</th></tr></thead><tbody>' +
       hb.formulas.map(function (f, idx) {
         var fid = 'f-' + idx;
-        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + fid + '"' + (checkVerifiedState[fid] ? ' checked' : '') + '/></td><td>EC2-Formel</td><td>' + rt(f.name) + '</td><td><span class="formula-box">' + rt(f.eq) + '</span></td><td>' + rt(f.ref) + '</td></tr>';
+        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + fid + '"' + (checkVerifiedState[fid] ? ' checked' : '') + '/></td><td><span class="pill">Norm</span></td><td>EC2-Formel</td><td>' + rt(f.name) + '</td><td><span class="formula-box">' + rt(f.eq) + '</span></td><td>' + rt(f.ref) + '</td></tr>';
       }).join('') +
-      allTasks.map(function (t) {
-        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + t.id + '"' + (checkVerifiedState[t.id] ? ' checked' : '') + '/></td><td>' + escapeHtml(t.group) + '</td><td>' + rt(t.title) + '</td><td>' + rt(t.val) + '</td><td>' + rt(t.ref) + '</td></tr>';
+      filteredTasks.map(function (t) {
+        var pillCls = t.diff === 'vertiefung' ? 'pill-amber' : 'pill-teal';
+        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + t.id + '"' + (checkVerifiedState[t.id] ? ' checked' : '') + '/></td><td><span class="pill ' + pillCls + '">' + escapeHtml(t.diffLabel) + '</span></td><td>' + escapeHtml(t.group) + '</td><td>' + rt(t.title) + '</td><td>' + rt(t.val) + '</td><td>' + rt(t.ref) + '</td></tr>';
       }).join('') +
       '</tbody></table></div>';
 
     deps.openOverlayDrawer('🔍 Prüfmodus / Fachkontrolle (EC2 + NA(D))', html);
+
+    var rTabs = $('rv-diff-tabs') ? $('rv-diff-tabs').querySelectorAll('[data-rv-diff]') : [];
+    for (var rtIdx = 0; rtIdx < rTabs.length; rtIdx++) {
+      rTabs[rtIdx].addEventListener('click', function () {
+        if (root.SOUND_FX) root.SOUND_FX.playClick();
+        openReviewModal(deps, this.getAttribute('data-rv-diff'));
+      });
+    }
+
     var chks = $('drawer-body').querySelectorAll('.rv-chk');
     for (var i = 0; i < chks.length; i++) {
       chks[i].addEventListener('change', function () {
@@ -10326,17 +11591,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       });
     }
     $('btn-copy-md').addEventListener('click', function () {
-      var lines = ['# BETONOPOLY – Fachliche Prüfung', '', '| Status | Bereich | Titel | Referenz |', '| :---: | :--- | :--- | :--- |'];
-      allTasks.forEach(function (t) {
-        lines.push('| ' + (checkVerifiedState[t.id] ? '[x]' : '[ ]') + ' | ' + t.group + ' | ' + t.title + ' | ' + t.ref + ' |');
+      var lines = ['# BETONOPOLY – Fachliche Prüfung (' + activeDiff + ')', '', '| Status | Niveau | Bereich | Titel | Referenz |', '| :---: | :---: | :--- | :--- | :--- |'];
+      filteredTasks.forEach(function (t) {
+        lines.push('| ' + (checkVerifiedState[t.id] ? '[x]' : '[ ]') + ' | ' + t.diffLabel + ' | ' + t.group + ' | ' + t.title + ' | ' + t.ref + ' |');
       });
       var md = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(md).then(function () {
           $('copy-status').textContent = '✓ In Zwischenablage kopiert!';
-        }).catch(function () { $('copy-status').textContent = 'Export bereit (' + allTasks.length + ' Einträge).'; });
+        }).catch(function () { $('copy-status').textContent = 'Export bereit (' + filteredTasks.length + ' Einträge).'; });
       } else {
-        $('copy-status').textContent = 'Checkliste erzeugt (' + allTasks.length + ' Einträge).';
+        $('copy-status').textContent = 'Checkliste erzeugt (' + filteredTasks.length + ' Einträge).';
       }
     });
   }
@@ -10351,6 +11616,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     var engine = deps.getEngine();
     var st = engine.getState();
     var info = st.winnerInfo;
+    var diffId = st.difficulty || 'basis';
+    var diffMeta = (CB.DIFFICULTIES && CB.DIFFICULTIES[diffId]) || { label: 'Basis (Einstieg)', shortLabel: 'Basis', badgeClass: 'pill-teal' };
 
     var rankRows = info.rankings.map(function (r, idx) {
       var acc = r.player.stats.answered > 0 ? Math.round(r.accuracy * 100) + '%' : '—';
@@ -10440,7 +11707,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         '</div>' +
       '</div>';
 
-    deps.openModal('🏆 Siegerehrung & Bauabnahme-Bericht', '<span class="pill pill-gold">Spielende</span>', html, true, false);
+    var vicBadges = '<span class="pill ' + diffMeta.badgeClass + '">' + escapeHtml(diffMeta.shortLabel) + '</span> <span class="pill pill-gold">Spielende</span>';
+    deps.openModal('🏆 Siegerehrung & Bauabnahme-Bericht', vicBadges, html, true, false);
 
     function renderCubePrompt() {
       if (!cube[activeCubeIdx]) return;
@@ -10477,6 +11745,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           '# BETONOPOLY – Bauabnahme- & Lernbericht',
           '',
           '- **Modus:** ' + st.mode + ' (' + st.maxRounds + ' Runden)',
+          '- **Schwierigkeitsgrad:** ' + diffMeta.label,
           '- **Abschluss:** ' + info.reason,
           '',
           '## Rangliste',
@@ -10656,9 +11925,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       return;
     }
     var st = snap.state;
+    var diffLbl = (CB && CB.DIFFICULTIES && CB.DIFFICULTIES[st.difficulty]) ? CB.DIFFICULTIES[st.difficulty].shortLabel : 'Basis';
     var meta = $('resume-save-meta');
     if (meta) {
-      meta.textContent = ' Runde ' + st.round + '/' + st.maxRounds + ' · ' + st.players.map(function (p) { return p.name; }).join(', ');
+      meta.textContent = ' Runde ' + st.round + '/' + st.maxRounds + ' · ' + diffLbl + ' · ' + st.players.map(function (p) { return p.name; }).join(', ');
     }
     bar.classList.remove('hidden');
   }
@@ -11064,6 +12334,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var mode = document.querySelector('input[name="game-mode"]:checked').value;
       var maxRounds = parseInt(document.querySelector('input[name="round-limit"]:checked').value, 10);
       var learningMode = document.querySelector('input[name="didactic-mode"]:checked').value === 'learn';
+      var diffEl = document.querySelector('input[name="task-difficulty"]:checked');
+      var difficulty = diffEl ? diffEl.value : 'basis';
       var players = [];
       var aiLevel = $('ai-level').value;
 
@@ -11095,6 +12367,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         mode: mode,
         maxRounds: maxRounds,
         learningMode: learningMode,
+        difficulty: difficulty,
         aiLevel: aiLevel,
         players: players
       });
@@ -11272,8 +12545,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     $('hud-round').textContent = 'Runde ' + st.round + ' / ' + st.maxRounds;
     $('hud-mode-pill').textContent = st.mode === 'coop'
       ? '🤝 Koop-Modus'
-      : (st.learningMode ? 'Lern-Modus (Kein Timer)' : 'Wettkampf-Modus');
+      : (st.learningMode ? 'Lern-Modus' : 'Wettkampf-Modus');
     $('hud-mode-pill').className = 'pill ' + (st.mode === 'coop' ? 'pill-teal' : (st.learningMode ? 'pill-teal' : 'pill-amber'));
+
+    var diffPill = $('hud-diff-pill');
+    if (diffPill) {
+      var isVertiefung = st.difficulty === 'vertiefung';
+      diffPill.textContent = isVertiefung ? '🔥 Vertiefung' : '📘 Basis';
+      diffPill.className = 'pill ' + (isVertiefung ? 'pill-amber' : 'pill-teal');
+    }
 
     var coopPill = $('hud-coop-pill');
     if (coopPill) {
@@ -11835,7 +13115,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
       var nextLvl = site.level + 1;
       var canUp = player.budget >= tile.upgrade;
-      var stageLabel = nextLvl === 2 ? 'Stufe 2 · Interaktive 32-Bit-Challenge' : 'Stufe 3 · Bauabnahme ★';
+      var stageLabel = nextLvl === 2 ? 'Stufe 2 · Interaktive 64-Bit-Challenge' : 'Stufe 3 · Bauabnahme ★';
       openModal(tile.name + ' ausbauen', '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + stageLabel + '</span>',
         (isPartnerSite ? '<div class="coop-banner">🤝 <b>Partner-Baustelle:</b> Gemeinsam weiterbauen ohne Honorar!</div>' : '') +
         '<p>Ausbaukosten auf Stufe ' + nextLvl + ': <strong class="mono">' + FMT.formatEuro(tile.upgrade) + '</strong> · Dein Budget: <strong class="mono">' + FMT.formatEuro(player.budget) + '</strong></p>' +
@@ -12143,11 +13423,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
   }
 
+  function resolveTaskDifficulty(taskObj) {
+    var st = engine ? engine.getState() : null;
+    var diffId = (taskObj && taskObj.difficulty)
+      || (taskObj && taskObj.id && taskObj.id.charAt(0) === 'h' ? 'vertiefung' : null)
+      || (st && st.difficulty)
+      || 'basis';
+    if (diffId !== 'vertiefung') diffId = 'basis';
+    var meta = (CB && CB.DIFFICULTIES && CB.DIFFICULTIES[diffId]) || null;
+    var timers = (meta && meta.timers) || { mc: 45, challenge: 75, stage3: 75 };
+    return { id: diffId, meta: meta, timers: timers };
+  }
+
   function presentChoiceTask(task, player, tile, headerTitle, onComplete, taskOpts) {
     taskOpts = taskOpts || {};
     var st = engine ? engine.getState() : { learningMode: true };
+    var diffInfo = resolveTaskDifficulty(task);
     var dist = task.district && CB.DISTRICTS[task.district] ? CB.DISTRICTS[task.district] : null;
-    var badge = dist ? '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.name) + '</span>' : '<span class="pill pill-amber">EC2-Prüfung</span>';
+    var badge = (dist ? '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.name) + '</span>' : '<span class="pill pill-amber">EC2-Prüfung</span>') +
+      (diffInfo.id === 'vertiefung' ? ' <span class="pill pill-amber">Vertiefung</span>' : '');
 
     // Laufzeit-Fisher-Yates-Shuffle der Antwortoptionen (P0 Psychometrie-Fix!)
     var items = task.options.map(function (optText, origIdx) {
@@ -12251,13 +13545,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       });
     }
 
-    startModalTimer(45, function () { finishWith(-1, true); });
+    startModalTimer(diffInfo.timers.mc, function () { finishWith(-1, true); });
   }
 
   function presentStage2Challenge(districtId, scenario, player, tile, onComplete, isTraining) {
     var st = engine ? engine.getState() : { learningMode: true };
+    var diffInfo = resolveTaskDifficulty(scenario);
     var dist = CB.DISTRICTS[districtId];
-    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.challengeName) + '</span>';
+    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">' + escapeHtml(dist.challengeName) + '</span>' +
+      (diffInfo.id === 'vertiefung' ? ' <span class="pill pill-amber">Vertiefung</span>' : '');
 
     var html =
       '<div class="task-q-box">' +
@@ -12321,7 +13617,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     if (!isTraining) {
-      startModalTimer(75, function () {
+      startModalTimer(diffInfo.timers.challenge, function () {
         var fb = $('stage2-feedback');
         if (!fb || !fb.classList.contains('hidden')) return;
         SFX.playError();
@@ -12343,8 +13639,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     var st = engine.getState();
+    var diffInfo = resolveTaskDifficulty(task);
     var dist = CB.DISTRICTS[districtId];
-    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">Bauabnahme ★</span>';
+    var badge = '<span class="pill" style="background:' + dist.color + ';color:#090E17">Bauabnahme ★</span>' +
+      (diffInfo.id === 'vertiefung' ? ' <span class="pill pill-amber">Vertiefung</span>' : '');
 
     var html =
       '<div class="task-q-box">' +
@@ -12396,7 +13694,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       var fb = $('task-feedback-area');
       fb.className = 'feedback-box ' + (ok ? 'fb-ok' : 'fb-err');
       fb.innerHTML =
-        '<div class="fb-head">' + (ok ? '✓ Bauabnahme bestanden! (' + task.expected + ' ' + escapeHtml(task.unit) + ')' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Mängel bei der Abnahme! Sollwert: ' + task.expected + ' ' + escapeHtml(task.unit))) + '</div>' +
+        '<div class="fb-head">' + (ok ? '✓ Bauabnahme bestanden! (' + task.expected + ' ' + rt(task.unit) + ')' : (timedOut ? '⏱ Zeit abgelaufen!' : '✕ Mängel bei der Abnahme! Sollwert: ' + task.expected + ' ' + rt(task.unit))) + '</div>' +
         '<p>' + rt(task.explanation) + '</p>' +
         '<div class="fb-meta"><span class="formula-box">' + rt(task.formula) + '</span><span>' + rt(task.skriptRef) + '</span></div>' +
         auditHtml +
@@ -12423,12 +13721,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       spBtn.addEventListener('click', function () {
         engine.consumeTool(player, 'spickzettel');
         this.remove();
-        $('task-hint-area').innerHTML = rt('📄 Spickzettel: ' + task.hint + ' (Größenordnung: ' + Math.round(task.expected * 0.85) + '–' + Math.round(task.expected * 1.15) + ' ' + task.unit + ')');
+        var lo = Math.abs(task.expected) < 20 ? EC2.round2(task.expected * 0.85) : Math.round(task.expected * 0.85);
+        var hi = Math.abs(task.expected) < 20 ? EC2.round2(task.expected * 1.15) : Math.round(task.expected * 1.15);
+        $('task-hint-area').innerHTML = rt('📄 Spickzettel: ' + task.hint + ' (Größenordnung: ' + lo + '–' + hi + ' ' + task.unit + ')');
         $('task-hint-area').classList.remove('hidden');
       });
     }
 
-    startModalTimer(75, function () { submitNum(true); });
+    startModalTimer(diffInfo.timers.stage3, function () { submitNum(true); });
   }
 
   // =========================================================================

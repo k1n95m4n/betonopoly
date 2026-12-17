@@ -71,14 +71,21 @@
         </div>
 
         <div class="cfg-section">
-          <h3>2. Partie-Länge &amp; Didaktik-Modus</h3>
-          <div class="radio-list">
+          <h3>2. Partie-Länge, Schwierigkeit &amp; Didaktik</h3>
+          <div class="cfg-subhead">Partie-Länge</div>
+          <div class="radio-list radio-list-compact">
             <label class="radio-opt"><input type="radio" name="round-limit" value="8" checked /><span><b>Schnellpartie (8 Runden, ca. 10–15 Min.)</b><br/><span class="muted-small">Ideal fürs Seminar · 1× Ausbau vor jedem Wurf · Sofortsieg bei 3 ★ (Koop: 4 ★)</span></span></label>
             <label class="radio-opt"><input type="radio" name="round-limit" value="14" /><span><b>Standardpartie (14 Runden, ca. 20–30 Min.)</b><br/><span class="muted-small">Tiefer Ausbau ganzer Hamburger Stadtbezirke.</span></span></label>
           </div>
-          <div class="radio-list">
+          <div class="cfg-subhead">Aufgaben-Schwierigkeit</div>
+          <div class="radio-list radio-list-compact">
+            <label class="radio-opt"><input type="radio" name="task-difficulty" value="basis" checked /><span><b>Basis (Einstieg)</b><br/><span class="muted-small">Bewährte EC2-Grundlagen (Stufe 1–3 &amp; Checks) – ideal zum Einstieg.</span></span></label>
+            <label class="radio-opt"><input type="radio" name="task-difficulty" value="vertiefung" /><span><b>Vertiefung (Klausur &amp; Lernkarte)</b><br/><span class="muted-small">Mehrstufen-, Rückwärts- &amp; Kraftfluss-Aufgaben (Massivbau II).</span></span></label>
+          </div>
+          <div class="cfg-subhead">Didaktik &amp; Zeitdruck</div>
+          <div class="radio-list radio-list-compact">
             <label class="radio-opt"><input type="radio" name="didactic-mode" value="learn" checked /><span><b>Lern-Modus (Ohne Zeitdruck + Skript-Tipps)</b><br/><span class="muted-small">Entspanntes Verstehen mit jederzeit aufrufbaren Hinweisen.</span></span></label>
-            <label class="radio-opt"><input type="radio" name="didactic-mode" value="compete" /><span><b>Wettkampf-Modus (45–75 s Timer)</b><br/><span class="muted-small">Spannendes Prüfen unter Zeitdruck – Spickzettel bleibt erlaubt.</span></span></label>
+            <label class="radio-opt"><input type="radio" name="didactic-mode" value="compete" /><span><b>Wettkampf-Modus (45–120 s Timer)</b><br/><span class="muted-small">Prüfen unter Zeitdruck (Vertiefung: 60–120 s) – Spickzettel bleibt erlaubt.</span></span></label>
           </div>
         </div>
       </div>
@@ -145,6 +152,7 @@
         <span class="tb-brand">BETONOPOLY</span>
         <span id="hud-round" class="pill mono">Runde 1 / 8</span>
         <span id="hud-mode-pill" class="pill pill-teal">Lern-Modus</span>
+        <span id="hud-diff-pill" class="pill pill-teal">📘 Basis</span>
         <span id="hud-coop-pill" class="pill pill-gold hidden">🤝 0/4 ★</span>
       </div>
       <div class="tb-right">

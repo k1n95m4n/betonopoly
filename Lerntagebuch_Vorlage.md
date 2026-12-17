@@ -21,6 +21,16 @@
 * Integration von EC2-Taschenbuch (`T`), Mini-Rechner (`C`), Direkt-Übungsmodus und eingebautem Prüfmodus in einer komplett offline lauffähigen Einzel-HTML-Datei (`Betonopoly.html` / `index.html`).
 
 ## Phase 4: Automatisierte Prüfung & Visuelle Verifikation
-* Automatisierte Überprüfung aller Normtabellen und Aufgaben via `node tests/verify_ec2.mjs` (144/144 Tab.-6-9-Werte und 45 Aufgaben verifiziert).
-* Automatisierter Browser-Test mit Playwright/Chromium bei 1280×720 (Beamer) und 1440×900 über alle 3 Modi, alle 5 Challenges, Ereigniskarten-Rettung, Taschenbuch, Rechner, Prüfmodus und Siegerehrung ohne Konsolenfehler.
+* Automatisierte Überprüfung aller Normtabellen und Basis-Aufgaben via `node tests/verify_ec2.mjs` (144/144 Tab.-6-9-Werte und 55 Basis-Aufgaben verifiziert).
+* Automatisierter Browser-Test mit Playwright/Chromium bei 1280×720 (Beamer) und 390×844 (Mobil) über alle Modi, alle 5 Challenges, Ereigniskarten-Rettung, Taschenbuch, Rechner, Prüfmodus und Siegerehrung ohne Konsolenfehler.
 * Visuelle Nachbesserungen anhand der Screenshots (Positionierung der Zonentexte in der Verbund-Werkstatt, Figurenabstand auf Sonderfeldern, kompakte Tab.-6-9-Spaltenbreite, Podiums-Zentrierung).
+
+## Phase 5 & 6: 64-Bit-Upgrade, Siegerehrung & Charakterauswahl
+* Ausbau der Pixel-Engine auf 64-Bit-HD-Pixel-Art (`2×`-Brettbuffer, `32×44`-Spielfiguren, `32×28`-Hamburger Wahrzeichen, 2.5D-Augenwürfel, CAD-Texturen) sowie animierte Siegerehrung in der Brettmitte inkl. persönlicher Übergabe von *Goldenem Bauhelm* und *Goldener Warnweste*.
+* Erweiterung auf acht einzigartige, rein kosmetische Spielfiguren inkl. *Professor-Lukas* ($\sigma$-$\varepsilon$-Betondiagramm), HUD-Portraits und Rückwärts-kompatiblem Autosave (`localStorage`).
+
+## Phase 7: Schwierigkeitsstufen & Vertiefung (Klausur & Lernkarte MB II)
+* Einführung einer zweiten, bei Spielstart wählbaren Schwierigkeitsstufe (**📘 Basis (Einstieg)** als Vorauswahl vs. **🔥 Vertiefung (Klausur & Lernkarte)**) mit **55 komplett neuen Aufgaben** (gesamt **110 Aufgaben**) über alle vier Bereiche (*EC2-Checks*, *Stufe 1*, *Stufe 2*, *Stufe 3*).
+* Integration der *Massivbau-II*-Lernkarte (*Versuchsbalken* $b/h=200/300\text{ mm}$, $1\,\varnothing 16$, $l_0=800\text{ mm}$ mit $\alpha_6=1{,}4$, 4-Punkt-Biegung $M_{Rd}\to V_{Ed}\to F_{Ed}\to l_{bd,\mathrm{dir}}$), Basis-EC2-Vergleich ($\alpha_2$, $\alpha_3$), Versuchsprognose ($f_{bm} = 2{,}25\,\eta_1\eta_2\,f_{ctm}$) und Rückwärtsrechnung ($\sigma_{sd}$) über vier neue Helfer in `src/ec2_engine.js`.
+* Vertiefung der 5 Canvas-Challenges (ausblendbare 300-mm-Verbundgrenze bis Abgabe/Spickzettel, $\eta_2$ bei $\varnothing>32$, $c_d < 3\varnothing$-Falle, geneigte Bügel $\cot\alpha$ & $N_{Ed}$, $e > 4\varnothing$, $4\times\varnothing 25$-Zugbündel, 3-Ebenen-Mattenstoß), längere Wettkampf-Timer (**60 s** MC / **120 s** Stufe 2 & 3), HUD-Badge sowie Schwierigkeits-Umschalter in *Training*, *Prüfmodus* und Markdown-Export.
+* Volle Verifikation über `node tests/verify_ec2.mjs` (inkl. Psychometrie für *Basis*, *Vertiefung* & *Gesamt*) und `python3 tests/verify_browser.py` (Desktop 1280×720 & Mobil 390×844).

@@ -9,14 +9,16 @@
     var controls = api.controls;
     var drawMath = api.drawMath;
 
-    var expectedShare = scenario.isTension ? 25 : 100;
+    var expectedShare = scenario.expectedShare !== undefined ? scenario.expectedShare : (scenario.isTension ? 25 : 100);
     var targetL0Res = EC2.calcL0({
       dia: scenario.dia,
       fck: scenario.fck,
       isGoodBond: scenario.isGoodBond,
       isTension: scenario.isTension,
       spliceSharePct: expectedShare,
-      largeSpacing: scenario.largeSpacing
+      largeSpacing: scenario.largeSpacing,
+      asRatio: scenario.asRatio,
+      clearGapMm: scenario.clearGapMm
     });
 
     // NEUTRALE Startwerte (nicht vorausgefüllt: unversetzt 100%, alpha6=1.0, l0=650mm)
@@ -85,6 +87,7 @@
       var lapPx = Math.round((state.l0Mm / 1650) * 140);
       var firstLapStart = 0;
       var firstLapEnd = 0;
+      var pairOffset = (scenario.clearGapMm && scenario.clearGapMm > 4 * scenario.dia) ? 14 : 8;
 
       for (var b = 0; b < 4; b++) {
         var by = 60 + b * 39;
@@ -94,7 +97,7 @@
         if (b === 0) { firstLapStart = lapStart; firstLapEnd = lapEnd; }
 
         api.drawRibbedBar(ctx, 36, by, lapEnd, by, { color: '#38BDF8', highlight: '#BAE6FD', thickness: 5 });
-        api.drawRibbedBar(ctx, lapStart, by + 8, 392, by + 8, { color: '#FACC15', highlight: '#FEF08A', thickness: 5 });
+        api.drawRibbedBar(ctx, lapStart, by + pairOffset, 392, by + pairOffset, { color: '#FACC15', highlight: '#FEF08A', thickness: 5 });
 
         if (state.transverseSteel) {
           ctx.strokeStyle = '#34D399';
@@ -102,7 +105,7 @@
           for (var qx = lapStart + 6; qx <= lapEnd - 4; qx += 18) {
             ctx.beginPath();
             ctx.moveTo(qx, by - 7);
-            ctx.lineTo(qx, by + 15);
+            ctx.lineTo(qx, by + pairOffset + 7);
             ctx.stroke();
           }
         }
@@ -111,9 +114,9 @@
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(lapStart - 12, by - 7);
-          ctx.lineTo(lapStart - 12, by + 15);
+          ctx.lineTo(lapStart - 12, by + pairOffset + 7);
           ctx.moveTo(lapEnd + 12, by - 7);
-          ctx.lineTo(lapEnd + 12, by + 15);
+          ctx.lineTo(lapEnd + 12, by + pairOffset + 7);
           ctx.stroke();
         }
       }
@@ -135,18 +138,29 @@
       ctx.fillStyle = '#CBD5E1';
       var infoFont = 'bold 11px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 418, 48, 154);
-      ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 418, 70, 154);
-      drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abst. a < 8 Ø', 418, 92, infoFont);
+      ctx.fillText('Beton: ' + scenario.concrete, 418, 42, 154);
+      ctx.fillText('Ø ' + scenario.dia + ' mm · ' + (scenario.isTension ? 'ZUG' : 'DRUCK'), 418, 62, 154);
+      ctx.fillText('Verbund: ' + (scenario.isGoodBond === false ? 'mäßig' : 'gut'), 418, 82, 154);
+      drawMath(ctx, scenario.largeSpacing ? 'a ≥ 8 Ø & c_1 ≥ 4 Ø' : 'enger Abst. a < 8 Ø', 418, 102, infoFont);
+      var nextY = 122;
+      if (scenario.clearGapMm && scenario.clearGapMm > 4 * scenario.dia) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('Abst. e = ' + scenario.clearGapMm + ' mm (>4Ø)', 418, nextY, 154);
+        nextY += 18;
+      } else if (scenario.asRatio !== undefined && scenario.asRatio < 1) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('Ausnutzung: ' + Math.round(scenario.asRatio * 100) + ' %', 418, nextY, 154);
+        nextY += 18;
+      }
       ctx.fillStyle = '#FACC15';
-      drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 418, 124, infoFont);
+      drawMath(ctx, 'l_0 = ' + state.l0Mm + ' mm', 418, Math.max(134, nextY + 4), infoFont);
       ctx.fillStyle = '#34D399';
       ctx.font = 'bold 10px Consolas, monospace';
-      ctx.fillText('≤108% Soll: +20k € Bonus', 418, 198, 152);
+      ctx.fillText('≤108% Soll: +20k € Bonus', 418, 206, 152);
       if (api.opts.spickzettelActive) {
         ctx.fillStyle = '#34D399';
         ctx.font = infoFont;
-        drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 418, 152, infoFont);
+        drawMath(ctx, 'α_6=' + targetL0Res.alpha6.toFixed(1) + ', l_0≈' + Math.round(targetL0Res.l0), 418, 168, infoFont);
       }
     }
 
@@ -158,11 +172,18 @@
         isGoodBond: scenario.isGoodBond,
         isTension: scenario.isTension,
         spliceSharePct: chosenShare,
-        largeSpacing: scenario.largeSpacing
+        largeSpacing: scenario.largeSpacing,
+        asRatio: scenario.asRatio,
+        clearGapMm: scenario.clearGapMm
       });
-      if (scenario.isTension && !state.staggered) {
+      var requireStaggered = scenario.requireStaggered !== undefined ? scenario.requireStaggered : scenario.isTension;
+      if (requireStaggered && !state.staggered) {
         api.triggerDamage();
         return { ok: false, feedback: 'Für optimierte Übergreifung bitte versetzte Anordnung ($\\le 33\\,\\%$ gestoßen) wählen – das reduziert $\\alpha_6$ deutlich!' };
+      }
+      if (scenario.requireUnstaggered && state.staggered) {
+        api.triggerDamage();
+        return { ok: false, feedback: 'In diesem Szenario (Versuchsbalken) liegen $100\\,\\%$ der Stäbe unversetzt im selben Schnitt – prüfe Fußnote b) in Tab. 6-10!' };
       }
       if (Math.abs(state.alpha6 - userRes.alpha6) > 0.05) {
         api.triggerDamage();

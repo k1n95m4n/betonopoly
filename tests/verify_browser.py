@@ -46,9 +46,19 @@ def run():
         page.goto(URL, wait_until="load")
         page.wait_for_timeout(350)
 
-        # 1. Title screen screenshot + Koop radio visible
+        # 1. Title screen screenshot + Koop radio + difficulty selector visible & fits 1280x720
         assert page.locator("#screen-title").is_visible()
         assert page.locator('input[name="game-mode"][value="coop"]').is_visible()
+        assert page.locator('input[name="task-difficulty"][value="basis"]').is_checked(), "Basis difficulty must be preselected by default!"
+        assert page.locator('input[name="task-difficulty"][value="vertiefung"]').is_visible()
+        assert not page.locator('input[name="task-difficulty"][value="vertiefung"]').is_checked()
+        title_fit = page.evaluate("""() => {
+            const card = document.querySelector('#screen-title .title-card');
+            const rect = card.getBoundingClientRect();
+            return { scrollH: document.documentElement.scrollHeight, winH: window.innerHeight, cardH: rect.height };
+        }""")
+        assert title_fit["scrollH"] <= title_fit["winH"] + 2, f"Start screen overflows 1280x720: {title_fit}"
+        assert title_fit["cardH"] <= 705, f"Title card exceeds 705px height: {title_fit}"
         page.screenshot(path=f"{ARTIFACT_DIR}/01_title_screen.png")
 
         # 2. EC2 Handbook KaTeX rendering across all 4 tabs + Escape shortcut
@@ -178,8 +188,83 @@ def run():
         page.click("#btn-s2-done")
         page.wait_for_timeout(150)
 
+        # 4b. Switch Training menu to Vertiefung & solve h2-d1-1, h2-d2-1 (trap+pass), h2-d4-1 (Versuchsbalken)
+        page.click('button[data-tr-diff="vertiefung"]')
+        page.wait_for_timeout(180)
+        assert page.locator('button[data-tr-d]').count() == 15, "Vertiefung Training muss 15 Szenarien zeigen!"
+        assert_katex_clean(page, "#modal-body")
+
+        # h2-d1-1: h=800, y=420 (good), Ø40 -> eta_2=0.92 -> f_bd = 3.10 N/mm² (hideZoneGuide)
+        page.click('button[data-tr-d="d1"][data-tr-i="0"]')
+        page.wait_for_timeout(200)
+        assert_katex_clean(page, "#modal-body")
+        page.click('button[data-zone="good"]')
+        page.eval_on_selector("#ch-fbd-range", "el => { el.value = 3.10; el.dispatchEvent(new Event('input')); }")
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(200)
+        assert "Perfekt" in page.locator("#stage2-feedback").inner_text(), f"Expected h2-d1-1 pass, got: {page.locator('#stage2-feedback').inner_text()}"
+        page.click("#btn-s2-done")
+        page.wait_for_timeout(150)
+
+        # h2-d2-1: c_d=45 < 3*Ø=60 trap (hook90 + direct support -> alpha1=1.0, l_bd=538 mm; trap alpha1=0.7 -> 377 mm)
+        page.click('button[data-tr-d="d2"][data-tr-i="0"]')
+        page.wait_for_timeout(200)
+        assert_katex_clean(page, "#modal-body")
+        page.click('button[data-form="hook90"]')
+        page.check("#ch-direct-sup")
+        page.eval_on_selector("#ch-lbd-range", "el => { el.value = 377; el.dispatchEvent(new Event('input')); }")
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(180)
+        trap_fb = page.locator("#stage2-feedback").inner_text()
+        assert "Betondeckung" in trap_fb or "c_d" in trap_fb or "3·Ø" in trap_fb or "Schadensbild" in trap_fb, f"Expected cd<3d trap fail, got: {trap_fb}"
+        page.click("#btn-s2-retry")
+        page.wait_for_timeout(180)
+        page.click('button[data-form="hook90"]')
+        page.check("#ch-direct-sup")
+        page.eval_on_selector("#ch-lbd-range", "el => { el.value = 538; el.dispatchEvent(new Event('input')); }")
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(180)
+        assert "Normgerecht" in page.locator("#stage2-feedback").inner_text()
+        page.click("#btn-s2-done")
+        page.wait_for_timeout(150)
+
+        # h2-d4-1: Lernkarten-Versuchsbalken (100% unversetzt, alpha6=1.4, l_0=801 mm, Querbewehrung)
+        page.click('button[data-tr-d="d4"][data-tr-i="0"]')
+        page.wait_for_timeout(220)
+        assert_katex_clean(page, "#modal-body")
+        page.select_option("#ch-stagger-sel", "100")
+        page.select_option("#ch-a6-sel", "1.4")
+        page.eval_on_selector("#ch-l0-range", "el => { el.value = 801; el.dispatchEvent(new Event('input')); }")
+        page.check("#ch-trans-st")
+        page.screenshot(path=f"{ARTIFACT_DIR}/20_challenge_vertiefung_versuchsbalken.png")
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(200)
+        assert "perfekt ausgebildet" in page.locator("#stage2-feedback").inner_text()
+        page.click("#btn-s2-done")
+        page.wait_for_timeout(150)
+
         page.click("#btn-train-close")
         page.wait_for_timeout(150)
+
+        # 4c. Review Modal (#rv-diff-tabs): Alle (110), Basis (55), Vertiefung (55)
+        page.click("#btn-title-review")
+        page.wait_for_timeout(220)
+        assert page.locator("#drawer-backdrop").is_visible()
+        assert "110" in page.locator('button[data-rv-diff="all"]').inner_text()
+        assert "55" in page.locator('button[data-rv-diff="basis"]').inner_text()
+        assert "55" in page.locator('button[data-rv-diff="vertiefung"]').inner_text()
+        assert_katex_clean(page, "#drawer-body")
+        page.click('button[data-rv-diff="basis"]')
+        page.wait_for_timeout(160)
+        assert page.locator('#rv-table tbody input[data-rid^="h"]').count() == 0
+        assert_katex_clean(page, "#drawer-body")
+        page.click('button[data-rv-diff="vertiefung"]')
+        page.wait_for_timeout(160)
+        assert page.locator('#rv-table tbody input[data-rid^="h"]').count() == 55
+        assert_katex_clean(page, "#drawer-body")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(150)
+        assert not page.locator("#drawer-backdrop").is_visible()
 
         # 5. Start Hot-Seat 2-player game -> 64-Bit Character Selection Screen (8 unique characters)!
         page.click("#btn-start-game")
@@ -506,6 +591,75 @@ def run():
         ai_chars = page.evaluate("window.BETONOPOLY_UI.getEngine().getState().players.map(p => p.characterId)")
         assert ai_chars[0] == "bot", f"Human chose B500B-Bot, got {ai_chars}"
         assert len(set(ai_chars)) == len(ai_chars), f"AI opponents must receive unique remaining characters: {ai_chars}"
+
+        # 12c. Test Vertiefung + Compete Mode end-to-end (HUD pill, h*-tasks, 60s/120s timers, Autosave restore)
+        page.click("#btn-top-menu")
+        page.wait_for_timeout(180)
+        page.click('input[name="game-mode"][value="solo"]')
+        page.click('input[name="didactic-mode"][value="compete"]')
+        page.click('input[name="task-difficulty"][value="vertiefung"]')
+        page.click("#btn-start-game")
+        page.wait_for_timeout(200)
+        page.click("#btn-cs-quickstart")
+        page.wait_for_timeout(280)
+        assert "Vertiefung" in page.locator("#hud-diff-pill").inner_text(), "HUD pill must display Vertiefung!"
+        diff_check = page.evaluate("""() => {
+            const eng = window.BETONOPOLY_UI.getEngine();
+            return {
+                diff: eng.getState().difficulty,
+                t1: eng.pickTask('d1', 1).id,
+                t2: eng.pickTask('d2', 2).id,
+                t3: eng.pickTask('d4', 3).id
+            };
+        }""")
+        assert diff_check["diff"] == "vertiefung", f"Expected vertiefung state: {diff_check}"
+        assert diff_check["t1"].startswith("h1-") and diff_check["t2"].startswith("h2-") and diff_check["t3"].startswith("h3-"), diff_check
+
+        # Verify 60s Compete MC timer on Stage-1 Vertiefung buy + answer + advance to next turn
+        page.evaluate("""() => {
+            const eng = window.BETONOPOLY_UI.getEngine();
+            eng.getState().nextForcedRoll = 1;
+            eng.getCurrentPlayer().tools = ['spickzettel'];
+        }""")
+        page.click("#btn-roll-dice")
+        page.wait_for_selector("#btn-site-buy", timeout=7000)
+        page.click("#btn-site-buy")
+        page.wait_for_selector("#choice-list", timeout=2000)
+        assert "Vertiefung" in page.locator("#modal-badge").inner_text()
+        mc_timer_txt = page.locator("#modal-timer-pill").inner_text()
+        mc_sec = int(re.search(r"(\d+)", mc_timer_txt).group(1))
+        assert 55 <= mc_sec <= 60, f"Expected ~60s Vertiefung MC timer, got: {mc_timer_txt}"
+        v_correct = int(page.locator("#choice-list").get_attribute("data-correct-idx"))
+        page.click(f'.choice-btn[data-opt="{v_correct}"]')
+        page.wait_for_timeout(160)
+        page.click("#btn-fb-continue")
+        page.wait_for_timeout(240)
+
+        # Verify 120s Compete Challenge timer via pre-roll free build on bought site 1
+        assert page.locator("#btn-free-build").is_visible(), "Free build button expected on turn 2 after buying site 1!"
+        page.click("#btn-free-build")
+        page.wait_for_selector('button[data-rm-idx="1"]', timeout=2000)
+        page.click('button[data-rm-idx="1"]')
+        page.wait_for_selector("#modal-timer-pill", timeout=2000)
+        assert "Vertiefung" in page.locator("#modal-badge").inner_text()
+        s2_timer_txt = page.locator("#modal-timer-pill").inner_text()
+        s2_sec = int(re.search(r"(\d+)", s2_timer_txt).group(1))
+        assert 115 <= s2_sec <= 120, f"Expected ~120s Vertiefung Stage-2 timer, got: {s2_timer_txt}"
+        page.click('button[data-zone="good"]')
+        page.click("#btn-challenge-submit")
+        page.wait_for_timeout(180)
+        page.click("#btn-s2-done")
+        page.wait_for_timeout(200)
+
+        # Verify Autosave banner shows Vertiefung and restores difficulty after reload
+        page.reload(wait_until="load")
+        page.wait_for_timeout(250)
+        assert page.locator("#resume-save-bar").is_visible()
+        assert "Vertiefung" in page.locator("#resume-save-bar").inner_text()
+        page.click("#btn-resume-save")
+        page.wait_for_timeout(260)
+        assert page.evaluate("window.BETONOPOLY_UI.getEngine().getState().difficulty") == "vertiefung"
+        assert "Vertiefung" in page.locator("#hud-diff-pill").inner_text()
 
         # 13. Test Mobile Portrait Viewport (390x844)
         page.set_viewport_size({"width": 390, "height": 844})

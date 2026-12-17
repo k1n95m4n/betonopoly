@@ -20,6 +20,14 @@
     return root.MATH_RENDER ? root.MATH_RENDER.renderRichText(str) : escapeHtml(str);
   }
 
+  function getActiveDifficulty(deps) {
+    var eng = deps && deps.getEngine ? deps.getEngine() : null;
+    var st = eng ? eng.getState() : null;
+    if (st && st.difficulty) return st.difficulty;
+    var el = typeof document !== 'undefined' ? document.querySelector('input[name="task-difficulty"]:checked') : null;
+    return el ? el.value : 'basis';
+  }
+
   function openQuickGuideModal(deps, opts) {
     opts = opts || {};
     var isStart = !!opts.isStartBriefing;
@@ -28,7 +36,7 @@
 
     var html =
       '<div class="guide-hero">' +
-        '<strong>🎯 Spielziel:</strong> Sichert Baustellen in den 5 Hamburger EC2-Stadtbezirken, baut sie über 3 Prüfungsstufen zur <b>Großbaustelle ★</b> aus und holt euch den <b>🏆 Goldenen Bauhelm</b> (Sofortsieg ab 3 Großbaustellen ★ · Koop: 4 ★ gemeinsam) sowie die <b>🦺 Goldene Warnweste</b> (≥ 55 % EC2-Quote).' +
+        '<strong>🎯 Spielziel:</strong> Sichert Baustellen in den 5 Hamburger EC2-Stadtbezirken, baut sie über 3 Prüfungsstufen (<b>Basis</b> oder <b>Vertiefung · Klausur &amp; Lernkarte</b>) zur <b>Großbaustelle ★</b> aus und holt euch <b>🏆 Goldenen Bauhelm</b> (3 ★ · Koop: 4 ★) sowie <b>🦺 Goldene Warnweste</b> (≥ 55 % EC2-Quote).' +
       '</div>' +
       '<div class="guide-grid">' +
         '<div class="guide-card guide-card-gold">' +
@@ -121,13 +129,23 @@
     deps.openOverlayDrawer(tile.name, html);
   }
 
-  function openTrainingMenu(deps) {
+  function openTrainingMenu(deps, selectedDiff) {
     var CB = root.CONTENT_BANK;
-    var html = '<p>Starte jede der 5 interaktiven 64-Bit-Bau-Challenges direkt zum Üben oder Vorführen im Seminar (ohne Würfeln):</p><div class="depot-grid">';
+    var activeDiff = selectedDiff === 'vertiefung' ? 'vertiefung' : (selectedDiff === 'basis' ? 'basis' : getActiveDifficulty(deps));
+    var pools = CB.getTaskPools ? CB.getTaskPools(activeDiff) : { stage2: CB.CHALLENGES_STAGE2 };
+    var diffMeta = (CB.DIFFICULTIES && CB.DIFFICULTIES[activeDiff]) || { label: activeDiff, desc: '' };
+
+    var html =
+      '<div class="tabs-bar" id="tr-diff-tabs">' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'basis' ? ' active' : '') + '" data-tr-diff="basis">📘 Basis (15)</button>' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'vertiefung' ? ' active' : '') + '" data-tr-diff="vertiefung">🔥 Vertiefung · Klausur &amp; Lernkarte (15)</button>' +
+      '</div>' +
+      '<p class="muted-small" style="margin-top:0"><b>' + escapeHtml(diffMeta.label) + ':</b> ' + escapeHtml(diffMeta.desc) + '</p>' +
+      '<div class="depot-grid">';
     var dKeys = ['d1', 'd2', 'd3', 'd4', 'd5'];
     dKeys.forEach(function (dk) {
       var d = CB.DISTRICTS[dk];
-      var scenarios = CB.CHALLENGES_STAGE2[dk];
+      var scenarios = pools.stage2[dk];
       html += '<div class="depot-card" style="border-top:3px solid ' + d.color + '">' +
         '<strong>' + rt(d.challengeName) + '</strong>' +
         '<div class="muted-small">' + rt(d.topic) + '</div>' +
@@ -138,15 +156,25 @@
         '</div></div>';
     });
     html += '</div><div class="btn-row" style="margin-top:12px"><button type="button" id="btn-train-close" class="btn btn-secondary">✕ Training schließen</button></div>';
-    var body = deps.openModal('🎯 Challenge-Training (Direktstart)', '<span class="pill pill-teal">5 Bau-Challenges</span>', html, true, true);
+    var badge = '<span class="pill ' + (activeDiff === 'vertiefung' ? 'pill-amber' : 'pill-teal') + '">' + escapeHtml(diffMeta.shortLabel || activeDiff) + ' · 5 Bau-Challenges</span>';
+    var body = deps.openModal('🎯 Challenge-Training (Direktstart)', badge, html, true, true);
     $('btn-train-close').addEventListener('click', deps.closeModal);
+
+    var dTabs = body.querySelectorAll('[data-tr-diff]');
+    for (var dt = 0; dt < dTabs.length; dt++) {
+      dTabs[dt].addEventListener('click', function () {
+        if (root.SOUND_FX) root.SOUND_FX.playClick();
+        openTrainingMenu(deps, this.getAttribute('data-tr-diff'));
+      });
+    }
+
     var btns = body.querySelectorAll('[data-tr-d]');
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener('click', function () {
         var dk = this.getAttribute('data-tr-d');
         var idx = parseInt(this.getAttribute('data-tr-i'), 10);
-        deps.presentStage2Challenge(dk, CB.CHALLENGES_STAGE2[dk][idx], null, null, function () {
-          openTrainingMenu(deps);
+        deps.presentStage2Challenge(dk, pools.stage2[dk][idx], null, null, function () {
+          openTrainingMenu(deps, activeDiff);
         }, true);
       });
     }
@@ -235,41 +263,68 @@
     }
   }
 
-  function openReviewModal(deps) {
+  function openReviewModal(deps, selectedDiff) {
     var CB = root.CONTENT_BANK;
     var hb = CB.EC2_HANDBOOK_DATA;
+    var activeDiff = selectedDiff || 'all';
     var allTasks = [];
-    ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(function (dk) {
-      var d = CB.DISTRICTS[dk];
-      CB.TASKS_STAGE1[dk].forEach(function (t) {
-        allTasks.push({ id: t.id, group: d.name + ' (St.1)', title: t.title, val: t.options[t.answerIdx], ref: t.skriptRef });
+
+    ['basis', 'vertiefung'].forEach(function (diffId) {
+      var pools = CB.getTaskPools ? CB.getTaskPools(diffId) : {
+        ec2Events: CB.EC2_EVENTS, stage1: CB.TASKS_STAGE1, stage2: CB.CHALLENGES_STAGE2, stage3: CB.TASKS_STAGE3
+      };
+      var diffLbl = diffId === 'vertiefung' ? 'Vertiefung' : 'Basis';
+      ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(function (dk) {
+        var d = CB.DISTRICTS[dk];
+        pools.stage1[dk].forEach(function (t) {
+          allTasks.push({ id: t.id, diff: diffId, diffLabel: diffLbl, group: d.name + ' (St.1)', title: t.title, val: t.options[t.answerIdx], ref: t.skriptRef });
+        });
+        pools.stage2[dk].forEach(function (t) {
+          allTasks.push({ id: t.id, diff: diffId, diffLabel: diffLbl, group: d.name + ' (St.2)', title: t.title, val: t.hint, ref: t.skriptRef });
+        });
+        pools.stage3[dk].forEach(function (t) {
+          var v = t.type === 'choice' ? t.options[t.answerIdx] : (t.expected + ' ' + t.unit);
+          allTasks.push({ id: t.id, diff: diffId, diffLabel: diffLbl, group: d.name + ' (St.3)', title: t.title, val: v, ref: t.skriptRef });
+        });
       });
-      CB.CHALLENGES_STAGE2[dk].forEach(function (t) {
-        allTasks.push({ id: t.id, group: d.name + ' (St.2)', title: t.title, val: t.hint, ref: t.skriptRef });
+      pools.ec2Events.forEach(function (e) {
+        allTasks.push({ id: e.id, diff: diffId, diffLabel: diffLbl, group: 'EC2-Check', title: e.title, val: e.options[e.answerIdx], ref: e.skriptRef });
       });
-      CB.TASKS_STAGE3[dk].forEach(function (t) {
-        var v = t.type === 'choice' ? t.options[t.answerIdx] : (t.expected + ' ' + t.unit);
-        allTasks.push({ id: t.id, group: d.name + ' (St.3)', title: t.title, val: v, ref: t.skriptRef });
-      });
-    });
-    CB.EC2_EVENTS.forEach(function (e) {
-      allTasks.push({ id: e.id, group: 'EC2-Check', title: e.title, val: e.options[e.answerIdx], ref: e.skriptRef });
     });
 
+    var basisCount = allTasks.filter(function (t) { return t.diff === 'basis'; }).length;
+    var vertCount = allTasks.filter(function (t) { return t.diff === 'vertiefung'; }).length;
+    var filteredTasks = activeDiff === 'all' ? allTasks : allTasks.filter(function (t) { return t.diff === activeDiff; });
+
     var html =
+      '<div class="tabs-bar" id="rv-diff-tabs">' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'all' ? ' active' : '') + '" data-rv-diff="all">📚 Alle (' + allTasks.length + ')</button>' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'basis' ? ' active' : '') + '" data-rv-diff="basis">📘 Basis (' + basisCount + ')</button>' +
+        '<button type="button" class="tab-btn' + (activeDiff === 'vertiefung' ? ' active' : '') + '" data-rv-diff="vertiefung">🔥 Vertiefung (' + vertCount + ')</button>' +
+      '</div>' +
       '<p>Alle Formeln und Aufgaben sind direkt aus <code>CONTENT_BANK</code> geladen. Hake geprüfte Einträge ab und exportiere sie bei Bedarf für eure Prüfnotiz:</p>' +
       '<div class="btn-row" style="margin-bottom:10px"><button type="button" id="btn-copy-md" class="btn btn-sm btn-primary">📋 Checkliste als Markdown kopieren</button><span id="copy-status" class="muted-small"></span></div>' +
-      '<div class="tbl-scroll" style="max-height:54vh"><table class="ec2-tbl"><thead><tr><th>OK</th><th>Bereich</th><th>Aufgabe / Regel</th><th>Soll-Lösung / Formel</th><th>Skript</th></tr></thead><tbody>' +
+      '<div class="tbl-scroll" style="max-height:50vh"><table class="ec2-tbl" id="rv-table"><thead><tr><th>OK</th><th>Niveau</th><th>Bereich</th><th>Aufgabe / Regel</th><th>Soll-Lösung / Formel / Ansatz</th><th>Skript</th></tr></thead><tbody>' +
       hb.formulas.map(function (f, idx) {
         var fid = 'f-' + idx;
-        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + fid + '"' + (checkVerifiedState[fid] ? ' checked' : '') + '/></td><td>EC2-Formel</td><td>' + rt(f.name) + '</td><td><span class="formula-box">' + rt(f.eq) + '</span></td><td>' + rt(f.ref) + '</td></tr>';
+        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + fid + '"' + (checkVerifiedState[fid] ? ' checked' : '') + '/></td><td><span class="pill">Norm</span></td><td>EC2-Formel</td><td>' + rt(f.name) + '</td><td><span class="formula-box">' + rt(f.eq) + '</span></td><td>' + rt(f.ref) + '</td></tr>';
       }).join('') +
-      allTasks.map(function (t) {
-        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + t.id + '"' + (checkVerifiedState[t.id] ? ' checked' : '') + '/></td><td>' + escapeHtml(t.group) + '</td><td>' + rt(t.title) + '</td><td>' + rt(t.val) + '</td><td>' + rt(t.ref) + '</td></tr>';
+      filteredTasks.map(function (t) {
+        var pillCls = t.diff === 'vertiefung' ? 'pill-amber' : 'pill-teal';
+        return '<tr><td><input type="checkbox" class="rv-chk" data-rid="' + t.id + '"' + (checkVerifiedState[t.id] ? ' checked' : '') + '/></td><td><span class="pill ' + pillCls + '">' + escapeHtml(t.diffLabel) + '</span></td><td>' + escapeHtml(t.group) + '</td><td>' + rt(t.title) + '</td><td>' + rt(t.val) + '</td><td>' + rt(t.ref) + '</td></tr>';
       }).join('') +
       '</tbody></table></div>';
 
     deps.openOverlayDrawer('🔍 Prüfmodus / Fachkontrolle (EC2 + NA(D))', html);
+
+    var rTabs = $('rv-diff-tabs') ? $('rv-diff-tabs').querySelectorAll('[data-rv-diff]') : [];
+    for (var rtIdx = 0; rtIdx < rTabs.length; rtIdx++) {
+      rTabs[rtIdx].addEventListener('click', function () {
+        if (root.SOUND_FX) root.SOUND_FX.playClick();
+        openReviewModal(deps, this.getAttribute('data-rv-diff'));
+      });
+    }
+
     var chks = $('drawer-body').querySelectorAll('.rv-chk');
     for (var i = 0; i < chks.length; i++) {
       chks[i].addEventListener('change', function () {
@@ -277,17 +332,17 @@
       });
     }
     $('btn-copy-md').addEventListener('click', function () {
-      var lines = ['# BETONOPOLY – Fachliche Prüfung', '', '| Status | Bereich | Titel | Referenz |', '| :---: | :--- | :--- | :--- |'];
-      allTasks.forEach(function (t) {
-        lines.push('| ' + (checkVerifiedState[t.id] ? '[x]' : '[ ]') + ' | ' + t.group + ' | ' + t.title + ' | ' + t.ref + ' |');
+      var lines = ['# BETONOPOLY – Fachliche Prüfung (' + activeDiff + ')', '', '| Status | Niveau | Bereich | Titel | Referenz |', '| :---: | :---: | :--- | :--- | :--- |'];
+      filteredTasks.forEach(function (t) {
+        lines.push('| ' + (checkVerifiedState[t.id] ? '[x]' : '[ ]') + ' | ' + t.diffLabel + ' | ' + t.group + ' | ' + t.title + ' | ' + t.ref + ' |');
       });
       var md = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(md).then(function () {
           $('copy-status').textContent = '✓ In Zwischenablage kopiert!';
-        }).catch(function () { $('copy-status').textContent = 'Export bereit (' + allTasks.length + ' Einträge).'; });
+        }).catch(function () { $('copy-status').textContent = 'Export bereit (' + filteredTasks.length + ' Einträge).'; });
       } else {
-        $('copy-status').textContent = 'Checkliste erzeugt (' + allTasks.length + ' Einträge).';
+        $('copy-status').textContent = 'Checkliste erzeugt (' + filteredTasks.length + ' Einträge).';
       }
     });
   }
@@ -302,6 +357,8 @@
     var engine = deps.getEngine();
     var st = engine.getState();
     var info = st.winnerInfo;
+    var diffId = st.difficulty || 'basis';
+    var diffMeta = (CB.DIFFICULTIES && CB.DIFFICULTIES[diffId]) || { label: 'Basis (Einstieg)', shortLabel: 'Basis', badgeClass: 'pill-teal' };
 
     var rankRows = info.rankings.map(function (r, idx) {
       var acc = r.player.stats.answered > 0 ? Math.round(r.accuracy * 100) + '%' : '—';
@@ -391,7 +448,8 @@
         '</div>' +
       '</div>';
 
-    deps.openModal('🏆 Siegerehrung & Bauabnahme-Bericht', '<span class="pill pill-gold">Spielende</span>', html, true, false);
+    var vicBadges = '<span class="pill ' + diffMeta.badgeClass + '">' + escapeHtml(diffMeta.shortLabel) + '</span> <span class="pill pill-gold">Spielende</span>';
+    deps.openModal('🏆 Siegerehrung & Bauabnahme-Bericht', vicBadges, html, true, false);
 
     function renderCubePrompt() {
       if (!cube[activeCubeIdx]) return;
@@ -428,6 +486,7 @@
           '# BETONOPOLY – Bauabnahme- & Lernbericht',
           '',
           '- **Modus:** ' + st.mode + ' (' + st.maxRounds + ' Runden)',
+          '- **Schwierigkeitsgrad:** ' + diffMeta.label,
           '- **Abschluss:** ' + info.reason,
           '',
           '## Rangliste',

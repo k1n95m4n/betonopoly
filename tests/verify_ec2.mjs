@@ -82,41 +82,80 @@ const b4Ten = EC2.calcBundleDia(25, 4, false);
 assert.strictEqual(b4Ten.valid, false, '4 Stäbe im Zug-Unterzug unzulässig');
 const b4Comp = EC2.calcBundleDia(25, 4, true);
 assert.strictEqual(b4Comp.valid, true, '4 Stäbe in Druckstütze zulässig');
-console.log('PASS: Alle NA(D)-Sonderregeln (α₁–α₇, a_l, F_sd, Bündel, Matten) verifiziert.');
 
-console.log('=== 4. Schema- & Konsistenzprüfung CONTENT_BANK ===');
+// Lernkarte- & Vertiefung-Helfer (alpha2, f_ctm, f_bm, Rückwärtsrechnung sigma_sd)
+assert(Math.abs(EC2.calcAlpha2BasisEC2(32, 16) - 0.85) < 1e-6, 'Basis-EC2 alpha2(cd=32, Ø16)=0.85');
+assert(Math.abs(EC2.calcFctm(30) - 2.90) <= 0.01, 'f_ctm(C30/37) ≈ 2.90 N/mm²');
+assert(Math.abs(EC2.calcFbm(30, true, 16) - 6.525) <= 0.02, 'f_bm(C30/37 gut) ≈ 6.525 N/mm²');
+assert(Math.abs(EC2.calcMaxSigmaSdForL0(800, 16, 30, true, 1, 1, 2.0) - 304.1) <= 0.5, 'sigma_sd(l0=800, alpha6=2.0)');
+assert(Math.abs(EC2.calcMaxSigmaSdForL0(800, 16, 30, true, 1, 1, 1.4) - 434.5) <= 0.5, 'sigma_sd(l0=800, alpha6=1.4) ≈ f_yd');
+console.log('PASS: Alle NA(D)-Sonderregeln (α₁–α₇, a_l, F_sd, Bündel, Matten) & Lernkarte-Helfer verifiziert.');
+
+console.log('=== 4. Schema- & Konsistenzprüfung CONTENT_BANK (Basis + Vertiefung = 110 Aufgaben) ===');
 assert.strictEqual(CB.BOARD_TILES.length, 24, '24 Spielfelder erwartet');
 assert.strictEqual(CB.TUHH_EVENTS.length, 18, '18 TUHH/HH Ereigniskarten erwartet');
-assert.strictEqual(CB.EC2_EVENTS.length, 10, '10 EC2-Check Karten erwartet');
+assert.strictEqual(CB.EC2_EVENTS.length, 10, '10 Basis EC2-Check Karten erwartet');
+assert.strictEqual(CB.EC2_EVENTS_HARD.length, 10, '10 Vertiefung EC2-Check Karten erwartet');
+assert(CB.DIFFICULTIES && CB.DIFFICULTIES.basis && CB.DIFFICULTIES.vertiefung, 'DIFFICULTIES Metadaten fehlen');
+assert.strictEqual(CB.DIFFICULTIES.basis.timers.mc, 45);
+assert.strictEqual(CB.DIFFICULTIES.basis.timers.stage3, 75);
+assert.strictEqual(CB.DIFFICULTIES.vertiefung.timers.mc, 60);
+assert.strictEqual(CB.DIFFICULTIES.vertiefung.timers.stage3, 120);
+assert.strictEqual(typeof CB.getTaskPools, 'function', 'CB.getTaskPools fehlt');
 
-let totalTasks = 0;
-for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
-  assert(CB.TASKS_STAGE1[dk].length >= 3);
-  assert(CB.CHALLENGES_STAGE2[dk].length >= 3);
-  assert(CB.TASKS_STAGE3[dk].length >= 3);
+const seenIds = new Set();
+function validatePool(poolLabel, pools) {
+  let count = 0;
+  pools.ec2Events.forEach(t => {
+    assert(t.id && !seenIds.has(t.id), `Doppelte/fehlende ID: ${t.id}`);
+    seenIds.add(t.id);
+    assert(t.options && t.options.length === 4 && t.answerIdx >= 0 && t.answerIdx < 4, `${t.id}: 4 Optionen erwartet`);
+    assert(t.skriptRef && (t.skriptRef.includes('S.') || t.skriptRef.includes('Lernkarte')), `${t.id}: skriptRef fehlt`);
+    count++;
+  });
+  for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
+    assert(pools.stage1[dk].length >= 3, `${poolLabel} stage1 ${dk}`);
+    assert(pools.stage2[dk].length >= 3, `${poolLabel} stage2 ${dk}`);
+    assert(pools.stage3[dk].length >= 3, `${poolLabel} stage3 ${dk}`);
 
-  CB.TASKS_STAGE1[dk].forEach(t => {
-    assert(t.options && t.options.length === 4);
-    assert(t.answerIdx >= 0 && t.answerIdx < 4);
-    assert(t.skriptRef && t.skriptRef.includes('S.'));
-    totalTasks++;
-  });
-  CB.CHALLENGES_STAGE2[dk].forEach(t => {
-    assert(t.skriptRef && t.skriptRef.includes('S.'));
-    assert(t.hint && t.hint.length > 10);
-    totalTasks++;
-  });
-  CB.TASKS_STAGE3[dk].forEach(t => {
-    assert(t.skriptRef && t.skriptRef.includes('S.'));
-    if (t.type === 'numeric') {
-      assert(typeof t.expected === 'number' && !isNaN(t.expected));
-    } else {
-      assert(t.options && t.options.length === 4 && t.answerIdx >= 0 && t.answerIdx < 4);
-    }
-    totalTasks++;
-  });
+    pools.stage1[dk].forEach(t => {
+      assert(t.id && !seenIds.has(t.id), `Doppelte/fehlende ID: ${t.id}`);
+      seenIds.add(t.id);
+      assert(t.options && t.options.length === 4 && t.answerIdx >= 0 && t.answerIdx < 4, `${t.id}: 4 Optionen erwartet`);
+      assert(t.skriptRef && (t.skriptRef.includes('S.') || t.skriptRef.includes('Lernkarte')), `${t.id}: skriptRef fehlt`);
+      count++;
+    });
+    pools.stage2[dk].forEach(t => {
+      assert(t.id && !seenIds.has(t.id), `Doppelte/fehlende ID: ${t.id}`);
+      seenIds.add(t.id);
+      assert(t.skriptRef && (t.skriptRef.includes('S.') || t.skriptRef.includes('Lernkarte')), `${t.id}: skriptRef fehlt`);
+      assert(t.hint && t.hint.length > 10, `${t.id}: hint fehlt`);
+      count++;
+    });
+    pools.stage3[dk].forEach(t => {
+      assert(t.id && !seenIds.has(t.id), `Doppelte/fehlende ID: ${t.id}`);
+      seenIds.add(t.id);
+      assert(t.skriptRef && (t.skriptRef.includes('S.') || t.skriptRef.includes('Lernkarte')), `${t.id}: skriptRef fehlt`);
+      if (t.type === 'numeric') {
+        assert(typeof t.expected === 'number' && !isNaN(t.expected), `${t.id}: numeric expected fehlt`);
+      } else {
+        assert(t.options && t.options.length === 4 && t.answerIdx >= 0 && t.answerIdx < 4, `${t.id}: 4 Optionen erwartet`);
+      }
+      count++;
+    });
+  }
+  return count;
 }
-// Gegenprüfung aller numerischen Stage-3 Werte gegen EC2_ENGINE
+
+const basisPools = CB.getTaskPools('basis');
+const vertPools = CB.getTaskPools('vertiefung');
+const basisCount = validatePool('basis', basisPools);
+const vertCount = validatePool('vertiefung', vertPools);
+assert.strictEqual(basisCount, 55, 'Basis-Pool muss 55 Aufgaben umfassen');
+assert.strictEqual(vertCount, 55, 'Vertiefung-Pool muss 55 Aufgaben umfassen');
+assert.strictEqual(seenIds.size, 110, 'Insgesamt 110 eindeutige Aufgaben-IDs erwartet');
+
+// Gegenprüfung aller numerischen Stage-3 Basis-Werte gegen EC2_ENGINE
 assert(Math.abs(EC2.calcFbd(30, false, 20) - 2.13) <= 0.01); // s3-d1-1
 assert(Math.abs(EC2.calcFbd(25, true, 40) - 2.48) <= 0.01);  // s3-d1-2
 assert(Math.abs(EC2.calcLbRqd(20, 30, false) - 1021) <= 1);   // s3-d2-1
@@ -130,7 +169,33 @@ assert.strictEqual(Math.round(EC2.calcL0({ dia: 12, fck: 45, isGoodBond: true, i
 assert(Math.abs(EC2.calcMeshL0(8.0, 150, 10, 30, true).l0 - 500) <= 1); // s3-d5-1
 assert(Math.abs(EC2.calcBundleDia(25, 4, true).diaN - 50) <= 0.1); // s3-d5-2
 
-console.log(`PASS: ${totalTasks} Bezirks-Aufgaben + 10 EC2-Checks + 18 TUHH-Karten vollständig verifiziert.`);
+// Gegenprüfung aller 12 numerischen Stage-3 Vertiefung-Werte gegen EC2_ENGINE
+const findHardS3 = (id) => {
+  for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
+    const found = CB.TASKS_STAGE3_HARD[dk].find(t => t.id === id);
+    if (found) return found;
+  }
+  throw new Error(`Missing hard stage3 task ${id}`);
+};
+const assertHardNum = (id, calcVal) => {
+  const t = findHardS3(id);
+  const tol = Math.max(0.05, Math.abs(t.expected) * ((t.tolPct || 2.5) / 100));
+  assert(Math.abs(calcVal - t.expected) <= tol, `${id}: calc=${calcVal}, expected=${t.expected}, tol=${tol}`);
+};
+assertHardNum('h3-d1-1', EC2.calcFbd(30, false, 40));
+assertHardNum('h3-d1-2', (16 * 500) / (4 * EC2.calcFbm(30, true, 16)));
+assertHardNum('h3-d2-1', EC2.calcAlpha2BasisEC2(32, 16) * EC2.calcLbRqd(16, 30, true));
+assertHardNum('h3-d2-2', EC2.calcLbd({ dia: 16, fck: 30, isGoodBond: true, isTension: true, form: 'straight', asRatio: 13.0 / 87.4, isDirectSupport: true }).lbd);
+assertHardNum('h3-d2-3', EC2.calcLbd({ dia: 20, fck: 30, isGoodBond: true, isTension: true, form: 'straight', alpha3: EC2.calcAlpha3(0.10, 7.07, 0.25 * 3.14, 3.14) }).lbd);
+assertHardNum('h3-d3-1', EC2.calcShiftAndSupport({ zMm: 247, cotTheta: 1.2, cotAlpha: 0, vEdKn: 21.6 / 1.0, nEdKn: 0 }).fsdKn);
+assertHardNum('h3-d3-2', EC2.calcShiftAndSupport({ zMm: 500, cotTheta: 2.0, cotAlpha: 0.5, vEdKn: 220, nEdKn: 45 }).fsdKn);
+assertHardNum('h3-d4-1', EC2.calcMaxSigmaSdForL0(800, 16, 30, true, 1, 1, 2.0));
+assertHardNum('h3-d4-2', EC2.calcL0({ dia: 20, fck: 30, isGoodBond: false, isTension: true, spliceSharePct: 33, largeSpacing: false, asRatio: 0.85, clearGapMm: 130 }).l0);
+assertHardNum('h3-d5-1', EC2.calcMeshL0(9.6, 150, 12, 25, false).l0);
+assertHardNum('h3-d5-2', EC2.calcFbd(35, true, EC2.calcBundleDia(25, 3, false).diaN));
+assertHardNum('h3-d5-3', EC2.calcMeshL0(3.2, 250, 6, 45, true).l0);
+
+console.log(`PASS: ${basisCount} Basis + ${vertCount} Vertiefung = ${seenIds.size} Aufgaben + alle 24 numerischen Stage-3-Ziele + 18 TUHH-Karten verifiziert.`);
 
 console.log('=== 5. Prüfung CSP-sicherer Rechner-Parser (src/calc_parser.js) ===');
 const CALC = require('../src/calc_parser.js');
@@ -153,22 +218,59 @@ const sprReport = SPR.verifyAllSprites();
 assert(sprReport.total >= 63, `Erwartet >= 63 64-Bit-Sprites, erhalten: ${sprReport.total}`);
 console.log(`PASS: Alle ${sprReport.total} 64-Bit Pixel-Sprites (${SPR.CHARACTERS.length} Charaktere × 4 Posen + Trophäen-Overlays, Prüfstatiker, 11 Wahrzeichen & 7 Spezialfeld-Icons) verifiziert.`);
 
-console.log('=== 7. Psychometrie- & Debriefing-Cube-Prüfung (Katsarov) ===');
-const allMc = [...CB.EC2_EVENTS];
-for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
-  allMc.push(...CB.TASKS_STAGE1[dk]);
-  CB.TASKS_STAGE3[dk].forEach(t => { if (t.type === 'choice') allMc.push(t); });
+console.log('=== 7. Psychometrie- & Debriefing-Cube-Prüfung (Basis, Vertiefung & Gesamt) ===');
+function checkPsychometry(label, pools) {
+  const mc = [...pools.ec2Events];
+  for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
+    mc.push(...pools.stage1[dk]);
+    pools.stage3[dk].forEach(t => { if (t.type === 'choice') mc.push(t); });
+  }
+  const idxDist = [0, 0, 0, 0];
+  let longestCorrect = 0;
+  mc.forEach(t => {
+    idxDist[t.answerIdx]++;
+    const lens = t.options.map(o => o.length);
+    if (lens[t.answerIdx] === Math.max(...lens)) longestCorrect++;
+  });
+  assert(idxDist.every(c => c >= 4), `${label} unbalancierte answerIdx-Verteilung: ${JSON.stringify(idxDist)}`);
+  assert(longestCorrect <= Math.ceil(mc.length * 0.55), `${label} zu viele längste Optionen korrekt: ${longestCorrect}/${mc.length}`);
+  return { count: mc.length, idxDist, longestCorrect };
 }
-const idxDist = [0, 0, 0, 0];
-let longestCorrect = 0;
-allMc.forEach(t => {
-  idxDist[t.answerIdx]++;
-  const lens = t.options.map(o => o.length);
-  if (lens[t.answerIdx] === Math.max(...lens)) longestCorrect++;
-});
-assert(idxDist.every(c => c >= 4), `Unbalancierte answerIdx-Verteilung: ${JSON.stringify(idxDist)}`);
-assert(longestCorrect <= Math.ceil(allMc.length * 0.55), `Zu viele längste Optionen korrekt: ${longestCorrect}/${allMc.length}`);
+const pBasis = checkPsychometry('Basis', basisPools);
+const pVert = checkPsychometry('Vertiefung', vertPools);
+const allMcMerged = {
+  ec2Events: [...basisPools.ec2Events, ...vertPools.ec2Events],
+  stage1: Object.fromEntries(['d1','d2','d3','d4','d5'].map(dk => [dk, [...basisPools.stage1[dk], ...vertPools.stage1[dk]]])),
+  stage3: Object.fromEntries(['d1','d2','d3','d4','d5'].map(dk => [dk, [...basisPools.stage3[dk], ...vertPools.stage3[dk]]]))
+};
+const pTotal = checkPsychometry('Gesamt', allMcMerged);
 assert.strictEqual(CB.DEBRIEFING_CUBE.length, 6, '6 Debriefing-Cube-Perspektiven erwartet');
 assert.strictEqual(CB.DEBRIEFING_CUBE[0].id, 'emotions', 'Debriefing Cube muss mit Emotionen starten');
-console.log(`PASS: MC-Antwortpositionen balanciert ${JSON.stringify(idxDist)}, Längste-Antwort-Quote ${longestCorrect}/${allMc.length}, 6-Perspektiven-Debriefing-Cube aktiv.`);
+console.log(`PASS: Psychometrie Basis ${JSON.stringify(pBasis.idxDist)} (${pBasis.longestCorrect}/${pBasis.count}), Vertiefung ${JSON.stringify(pVert.idxDist)} (${pVert.longestCorrect}/${pVert.count}), Gesamt ${JSON.stringify(pTotal.idxDist)} (${pTotal.longestCorrect}/${pTotal.count}).`);
+
+console.log('=== 8. Prüfung GAME_ENGINE Schwierigkeits-Routing & Autosave-Fallback ===');
+globalThis.CONTENT_BANK = CB;
+const GE = require('../src/game_engine.js');
+const engVert = GE.createGameEngine();
+engVert.initGame({ mode: 'solo', maxRounds: 8, learningMode: false, difficulty: 'vertiefung', players: [{ name: 'Test' }] });
+assert.strictEqual(engVert.getState().difficulty, 'vertiefung');
+for (const dk of ['d1', 'd2', 'd3', 'd4', 'd5']) {
+  assert(engVert.pickTask(dk, 1).id.startsWith('h1-'), `Vertiefung Stage1 ${dk} muss h1-* liefern`);
+  assert(engVert.pickTask(dk, 2).id.startsWith('h2-'), `Vertiefung Stage2 ${dk} muss h2-* liefern`);
+  assert(engVert.pickTask(dk, 3).id.startsWith('h3-'), `Vertiefung Stage3 ${dk} muss h3-* liefern`);
+}
+assert(engVert.pickRescueOrEc2Event(engVert.getCurrentPlayer(), 'd2').id.startsWith('hev-'), 'Vertiefung EC2-Deck muss hev-* liefern');
+
+const engBasis = GE.createGameEngine();
+engBasis.initGame({ mode: 'solo', maxRounds: 8, learningMode: true, difficulty: 'basis', players: [{ name: 'Basis' }] });
+assert.strictEqual(engBasis.getState().difficulty, 'basis');
+assert(!engBasis.pickTask('d1', 1).id.startsWith('h'), 'Basis Stage1 darf keine h*-Aufgabe liefern');
+assert(!engBasis.pickTask('d4', 2).id.startsWith('h'), 'Basis Stage2 darf keine h*-Aufgabe liefern');
+
+const legacySnap = JSON.parse(JSON.stringify({ state: engBasis.getState() }));
+delete legacySnap.state.difficulty;
+engBasis.restoreState(legacySnap);
+assert.strictEqual(engBasis.getState().difficulty, 'basis', 'Legacy-Autosave ohne difficulty muss auf basis fallen');
+console.log('PASS: GAME_ENGINE trennt Basis/Vertiefung-Aufgabenpools sauber und sichert Legacy-Autosaves.');
+
 

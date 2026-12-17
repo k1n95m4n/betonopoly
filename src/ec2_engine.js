@@ -355,6 +355,40 @@
     };
   }
 
+  /**
+   * Basis-EC2 Beiwert α_2 (Betondeckung, Tab. 8.2; im NA(D) = 1,0 gesetzt)
+   */
+  function calcAlpha2BasisEC2(cdMm, dia, isStraight) {
+    var ref = isStraight === false ? 3 * dia : dia;
+    return clamp(1 - 0.15 * (cdMm - ref) / dia, 0.7, 1.0);
+  }
+
+  /**
+   * Mittlere Betonzugfestigkeit f_ctm [N/mm²] nach EC2 Tab. 3.1 (für f_ck ≤ 50 MPa)
+   */
+  function calcFctm(fck) {
+    return 0.30 * Math.pow(fck, 2 / 3);
+  }
+
+  /**
+   * Mittlere Verbundfestigkeit f_bm [N/mm²] für Versuchsprognosen ohne γ_C (Lernkarte S. 3)
+   */
+  function calcFbm(fck, isGoodBond, dia) {
+    var eta1 = isGoodBond === false ? 0.7 : 1.0;
+    var d = dia || 16;
+    var eta2 = d <= 32 ? 1.0 : (132 - d) / 100;
+    return 2.25 * eta1 * eta2 * calcFctm(fck);
+  }
+
+  /**
+   * Rückwärtsrechnung der nach Norm übertragbaren Stahlspannung σ_sd [N/mm²] bei gegebener Stoßlänge l_0
+   */
+  function calcMaxSigmaSdForL0(l0Mm, dia, fck, isGoodBond, alpha1, alpha5, alpha6) {
+    var fbd = calcFbd(fck, isGoodBond !== false, dia);
+    var prod = (alpha1 || 1) * (alpha5 || 1) * (alpha6 || 1);
+    return (l0Mm / prod) * (4 * fbd / dia);
+  }
+
   var EC2_ENGINE = {
     FYK: FYK,
     GAMMA_S: GAMMA_S,
@@ -376,7 +410,11 @@
     calcMeshAlpha7: calcMeshAlpha7,
     calcMeshL0: calcMeshL0,
     getMeshTransverseMinLap: getMeshTransverseMinLap,
-    calcBundleDia: calcBundleDia
+    calcBundleDia: calcBundleDia,
+    calcAlpha2BasisEC2: calcAlpha2BasisEC2,
+    calcFctm: calcFctm,
+    calcFbm: calcFbm,
+    calcMaxSigmaSdForL0: calcMaxSigmaSdForL0
   };
 
   root.EC2_ENGINE = EC2_ENGINE;

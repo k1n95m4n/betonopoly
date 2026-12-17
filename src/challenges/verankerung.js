@@ -21,6 +21,8 @@
       asRatio: scenario.asRatio
     });
 
+    var maxLen = scenario.maxLenMm || 1150;
+
     // Neutrale Startwerte (nicht die Lösung!)
     var state = {
       form: 'straight',
@@ -43,7 +45,7 @@
         '<label>2. Länge ' + rt('$l_{bd}$') + ': <strong id="ch-lbd-val" class="mono">450 mm</strong></label>' +
       '</div>' +
       '<div class="ctrl-group">' +
-        '<input type="range" id="ch-lbd-range" min="120" max="1150" step="5" value="450" />' +
+        '<input type="range" id="ch-lbd-range" min="120" max="' + maxLen + '" step="5" value="450" />' +
       '</div>';
 
     var fBtns = controls.querySelectorAll('[data-form]');
@@ -100,7 +102,7 @@
       }
 
       var barY = 142;
-      var pxLen = Math.round((state.lengthMm / 1150) * 184);
+      var pxLen = Math.round((state.lengthMm / maxLen) * 184);
       var startX = 46;
       var anchorStart = 228;
       var endX = Math.min(406, anchorStart + pxLen);
@@ -136,13 +138,17 @@
       ctx.fillStyle = '#CBD5E1';
       var infoFont = 'bold 12px Consolas, monospace';
       ctx.font = infoFont;
-      ctx.fillText('Beton: ' + scenario.concrete, 434, 58);
-      ctx.fillText('Stab: Ø ' + scenario.dia + ' mm', 434, 78);
-      ctx.fillText(scenario.isTension ? 'Beanspr.: ZUG' : 'Beanspr.: DRUCK', 434, 98);
-      drawMath(ctx, 'c_d = ' + scenario.cdMm + ' mm', 434, 118, infoFont);
-      ctx.fillText('Verbund: ' + (scenario.isGoodBond ? 'gut' : 'mäßig'), 434, 138);
+      ctx.fillText('Beton: ' + scenario.concrete, 434, 48);
+      ctx.fillText('Stab: Ø ' + scenario.dia + ' mm', 434, 68);
+      ctx.fillText(scenario.isTension ? 'Beanspr.: ZUG' : 'Beanspr.: DRUCK', 434, 88);
+      drawMath(ctx, 'c_d = ' + scenario.cdMm + ' mm', 434, 108, infoFont);
+      ctx.fillText('Verbund: ' + (scenario.isGoodBond ? 'gut' : 'mäßig'), 434, 128);
+      if (scenario.asRatio !== undefined && scenario.asRatio < 1) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText('Ausnutzung: ' + Math.round(scenario.asRatio * 100) + ' %', 434, 148);
+      }
       ctx.fillStyle = '#FACC15';
-      drawMath(ctx, 'l_bd = ' + state.lengthMm + ' mm', 434, 168, infoFont);
+      drawMath(ctx, 'l_bd = ' + state.lengthMm + ' mm', 434, 170, infoFont);
       ctx.fillStyle = '#34D399';
       ctx.font = 'bold 10px Consolas, monospace';
       ctx.fillText('≤108% Soll: +20k € Bonus', 434, 214, 140);
@@ -174,9 +180,13 @@
         api.triggerDamage();
         return { ok: false, feedback: 'Hier ist die Schlaufenverankerung ($\\alpha_1 = 0{,}5$ bei $D \\ge 15\\,\\varnothing$, $c_d > 3\\,\\varnothing$) gefordert!' };
       }
+      if (scenario.requiredForm === 'straight' && scenario.isTension && state.form !== 'straight') {
+        api.triggerDamage();
+        return { ok: false, feedback: 'Hier ist eine gerade Verankerung gefordert (wie am Versuchsbalken der Lernkarte)!' };
+      }
       if (scenario.allowAnyBentTension && state.form === 'straight') {
         api.triggerDamage();
-        return { ok: false, feedback: 'Gerade Verankerung passt hier nicht platzsparend – wähle Winkelhaken, Haken oder Schlaufe ($\\alpha_1 = 0{,}7$)!' };
+        return { ok: false, feedback: 'Gerade Verankerung passt hier nicht platzsparend – wähle Winkelhaken, Haken oder Schlaufe!' };
       }
       if (scenario.isDirectSupport && !state.directSupport) {
         api.triggerDamage();
@@ -187,10 +197,17 @@
         return { ok: false, feedback: 'Hier liegt KEINE direkte Auflagerung vor – $\\alpha_5 = \\frac{2}{3}$ wäre unsicher/unzulässig!' };
       }
 
-      var minAllowed = Math.max(targetRes.lbMin, targetRes.lbd * 0.93);
-      var maxAllowed = targetRes.lbd * 1.28;
+      var isVertiefung = scenario.difficulty === 'vertiefung';
+      var minAllowed = Math.max(targetRes.lbMin, targetRes.lbd * (isVertiefung ? 0.95 : 0.93));
+      var maxAllowed = targetRes.lbd * (isVertiefung ? 1.18 : 1.28);
       if (state.lengthMm < minAllowed) {
         api.triggerDamage();
+        if (scenario.isTension && (state.form === 'hook90' || state.form === 'hook150' || state.form === 'loop') && scenario.cdMm < 3 * scenario.dia) {
+          return {
+            ok: false,
+            feedback: 'Zu kurz! Weil $c_d = ' + scenario.cdMm + '\\text{ mm} < 3\\,\\varnothing = ' + (3 * scenario.dia) + '\\text{ mm}$, entfällt die Haken-Abminderung ($\\alpha_1 = 1{,}0$ statt $0{,}7$)! Erforderlich: $l_{bd} = ' + Math.round(targetRes.lbd) + '\\text{ mm}$.'
+          };
+        }
         return {
           ok: false,
           feedback: 'Zu kurz! Mit $' + state.lengthMm + '\\text{ mm}$ versagt der Verbund. Erforderlich: $l_{bd} = ' + Math.round(targetRes.lbd) + '\\text{ mm}$ ($l_{b,\\min} = ' + Math.round(targetRes.lbMin) + '\\text{ mm}$).'
