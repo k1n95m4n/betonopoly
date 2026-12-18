@@ -3168,19 +3168,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     {
       id: 'hev-2',
       district: 'd1',
-      title: 'Stoß im mäßigen Verbund konstruktiv vermeiden',
-      prompt: 'Auf einer Deckenbaustelle liegt ein geplanter Übergreifungsstoß im mäßigen Verbundbereich ($\\eta_1 = 0{,}7$). Welche zwei konstruktiven Maßnahmen vermeiden die Verlängerung um $\\frac{1}{0{,}7}$ am sinnvollsten?',
+      title: 'Verankerung & Stoß im mäßigen Verbund optimieren',
+      prompt: 'In einer $400\\text{ mm}$ dicken Decke liegt die obere Stützbewehrung zwangsläufig im mäßigen Verbund ($\\eta_1 = 0{,}7$, $+43\\,\\%$ Länge). Welche Maßnahme verkürzt $l_{bd}$ bzw. $l_0$ normgerecht?',
       options: [
-        'Stoß in die untere Zuglage bzw. gering beanspruchte Zone legen oder Stäbe versetzen/durchführen',
-        'Betondeckung auf $5\\text{ mm}$ verringern und alle Längsstäbe aufbiegen',
-        'Stabdurchmesser von $\\varnothing\\,12$ auf $\\varnothing\\,40$ erhöhen, um eine größere Einzelstab-Mantelfläche zu nutzen',
-        'Den Beton beim Einbau bewusst unverdichtet belassen, um Reibung zu erhöhen'
+        'Kleinere Stabdurchmesser bei gleichem $A_s$ wählen oder Stoß in gering beanspruchte Zone legen',
+        'Obere Zugbewehrung im Stützbereich einfach in die untere Lage mit gutem Verbund verlegen',
+        'Stabdurchmesser von $\\varnothing\\,12$ auf $\\varnothing\\,25$ erhöhen, um eine größere Einzelstab-Mantelfläche zu nutzen',
+        'Betondeckung am oberen Rand auf $10\\text{ mm}$ verringern, damit der Stab näher am Kernbeton liegt'
       ],
       answerIdx: 0,
-      formula: '$\\eta_1 = 0{,}7 \\Rightarrow l_0 \\text{ steigt um } +43\\,\\%\\text{ (besser: Verbundzone wechseln / weniger stoßen)}$',
-      skriptRef: 'Lernkarte MB II (S. 2) & MB II Abb. 6-16 (S. 168)',
-      hint: 'Überlege anhand der Lernkarte Schritt 3, wie sich sowohl Lage als auch Momentenbeanspruchung beeinflussen lassen.',
-      explanation: 'Statt $l_0$ im mäßigen Verbund zu verlängern, legt man den Stoß bevorzugt in Zonen guten Verbunds (untere Lage / Steg) oder in gering beanspruchte Querschnitte (Ausnutzung reduzieren / Stäbe versetzen).'
+      formula: '$l_{bd},\\,l_0 \\propto \\varnothing \\cdot \\frac{A_{s,\\mathrm{erf}}}{A_{s,\\mathrm{vorh}}} \\quad (\\text{zusätzlich: Stoßversatz } \\le 33\\,\\%\\text{, } \\alpha_1 = 0{,}7\\text{ oder Muffe})$',
+      skriptRef: 'MB II Kap. 6.7.3–6.7.5 & 6.8.2 (S. 165–168, 179)',
+      hint: 'Die obere Lage wird durch das negative Stützmoment erzwungen – prüfe stattdessen die Faktoren $\\varnothing$, $A_{s,\\mathrm{erf}}/A_{s,\\mathrm{vorh}}$, $\\alpha_1$ und $\\alpha_6$.',
+      explanation: 'Die obere Stützbewehrung kann nicht in die untere Druckzone verlegt werden. Stattdessen verkürzen kleinere Stabdurchmesser ($l_{b,\\mathrm{rqd}} \\propto \\varnothing$), eine geringere Ausnutzung $A_{s,\\mathrm{erf}}/A_{s,\\mathrm{vorh}}$ (Lage nahe Momentennullpunkt), Stoßversatz ($\\le 33\\,\\%$), Winkelhaken ($c_d \\ge 3\\,\\varnothing$) oder Muffen die Länge wirksam.'
     },
     {
       id: 'hev-3',
